@@ -1,0 +1,37 @@
+{
+  "databaseVersion": 1,
+  "lastUpdateDate": "2026-07-24",
+  "companies": [
+    {
+      "id": 1,
+      "name": "SM Entertainment",
+      "description": "Sample company record."
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "Hearts2Hearts",
+      "koreanName": "하츠투하츠",
+      "type": "GIRL",
+      "companyId": 1,
+      "debutDate": "2025-02-24",
+      "generation": "5",
+      "representativeWorks": "The Chase",
+      "description": "Sample group record for the offline library."
+    }
+  ],
+  "artists": [
+    {
+      "id": 1,
+      "name": "Jiwoo",
+      "koreanName": "지우",
+      "birthday": "2006-09-07",
+      "debutDate": "2025-02-24",
+      "groupId": 1,
+      "companyId": 1,
+      "representativeWorks": "The Chase",
+      "description": "Sample artist record."
+    }
+  ]
+}

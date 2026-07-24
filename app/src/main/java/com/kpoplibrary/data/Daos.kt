@@ -1,0 +1,45 @@
+package com.kpoplibrary.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.paging.PagingSource
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface LibraryDao {
+    @Query("SELECT id, name FROM artists WHERE name LIKE '%' || :query || '%' OR koreanName LIKE '%' || :query || '%' LIMIT 30")
+    fun searchArtists(query: String): Flow<List<ArtistSearchItem>>
+    @Query("SELECT id, name, type FROM groups WHERE name LIKE '%' || :query || '%' OR koreanName LIKE '%' || :query || '%' LIMIT 30")
+    fun searchGroups(query: String): Flow<List<GroupSearchItem>>
+    @Query("SELECT id, name FROM companies WHERE name LIKE '%' || :query || '%' LIMIT 30")
+    fun searchCompanies(query: String): Flow<List<CompanySearchItem>>
+    @Query("SELECT * FROM artists WHERE id = :id") fun artist(id: Long): Flow<Artist?>
+    @Query("SELECT * FROM groups WHERE id = :id") fun group(id: Long): Flow<Group?>
+    @Query("SELECT * FROM companies WHERE id = :id") fun company(id: Long): Flow<Company?>
+    @Query("SELECT id, name FROM artists WHERE groupId = :groupId ORDER BY name") fun members(groupId: Long): Flow<List<ArtistLinkItem>>
+    @Query("SELECT id, name FROM groups WHERE companyId = :companyId ORDER BY name") fun companyGroups(companyId: Long): Flow<List<GroupLinkItem>>
+    @Query("SELECT * FROM database_info WHERE id = 1") fun databaseInfo(): Flow<DatabaseInfo?>
+    @Query("SELECT COUNT(*) FROM database_info") suspend fun databaseInfoCount(): Int
+    @Query("SELECT c.id, c.name, COUNT(g.id) AS groupCount FROM companies c LEFT JOIN groups g ON g.companyId = c.id GROUP BY c.id ORDER BY c.name")
+    fun pagedCompanies(): PagingSource<Int, CompanyBrowseItem>
+    @Query("SELECT COALESCE(SUM(CASE WHEN type = 'BOY' THEN 1 ELSE 0 END), 0) AS boyGroupCount, COALESCE(SUM(CASE WHEN type = 'GIRL' THEN 1 ELSE 0 END), 0) AS girlGroupCount, (SELECT COUNT(*) FROM artists WHERE companyId = :companyId AND groupId IS NULL) AS soloCount FROM groups WHERE companyId = :companyId")
+    fun companyCategoryCounts(companyId: Long): Flow<CompanyCategoryCounts>
+    @Query("SELECT g.id, g.name, g.debutDate, COUNT(a.id) AS memberCount FROM groups g LEFT JOIN artists a ON a.groupId = g.id WHERE g.companyId = :companyId AND g.type = :type GROUP BY g.id ORDER BY g.debutDate DESC, g.name")
+    fun pagedGroups(companyId: Long, type: String): PagingSource<Int, GroupBrowseItem>
+    @Query("SELECT a.id, a.name, g.name AS groupName FROM artists a LEFT JOIN groups g ON a.groupId = g.id WHERE a.companyId = :companyId AND a.groupId IS NULL ORDER BY a.name")
+    fun pagedSoloArtists(companyId: Long): PagingSource<Int, ArtistBrowseItem>
+    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE targetId = :targetId AND targetType = :targetType)")
+    fun isFavorite(targetId: Long, targetType: String): Flow<Boolean>
+    @Query("SELECT targetId, targetType, COALESCE(a.name, g.name, c.name) AS targetName FROM favorites f LEFT JOIN artists a ON f.targetType = 'artist' AND f.targetId = a.id LEFT JOIN groups g ON f.targetType = 'group' AND f.targetId = g.id LEFT JOIN companies c ON f.targetType = 'company' AND f.targetId = c.id WHERE f.targetType = :targetType ORDER BY f.createdTime DESC")
+    fun favorites(targetType: String): Flow<List<FavoriteListItem>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertCompanies(items: List<Company>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertGroups(items: List<Group>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertArtists(items: List<Artist>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertDatabaseInfo(item: DatabaseInfo)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertFavorite(item: Favorite)
+    @Query("DELETE FROM favorites WHERE targetId = :targetId AND targetType = :targetType")
+    suspend fun removeFavorite(targetId: Long, targetType: String)
+}
