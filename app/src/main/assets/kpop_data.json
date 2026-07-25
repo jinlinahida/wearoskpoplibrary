@@ -1,11 +1,26 @@
 {
-  "databaseVersion": 1,
-  "lastUpdateDate": "2026-07-24",
+  "databaseVersion": 3,
+  "lastUpdateDate": "2026-07-25",
   "companies": [
     {
       "id": 1,
       "name": "SM Entertainment",
+      "description": "the Culture,the Future."
+    },
+    {
+      "id": 2,
+      "name": "YG Entertainment",
       "description": "Sample company record."
+    },
+    {
+      "id": 3,
+      "name": "JYP Entertainment",
+      "description": "Sample company record."
+    },
+    {
+      "id": 4,
+      "name": "HYBE Corporation",
+      "description": "We believe in music."
     }
   ],
   "groups": [
@@ -16,22 +31,104 @@
       "type": "GIRL",
       "companyId": 1,
       "debutDate": "2025-02-24",
-      "generation": "5",
+      "generation": "6",
       "representativeWorks": "The Chase",
-      "description": "Sample group record for the offline library."
+      "description": "打断骨头连着筋，藕断丝连心连心"
     }
   ],
   "artists": [
     {
       "id": 1,
       "name": "Jiwoo",
+      "chineseName": "崔志宇",
       "koreanName": "지우",
+      "nationality": "Korea",
+      "mbti": "ISFJ-T",
+      "emoji": "🍓",
+      "position": "队长，门面，领舞，领唱",
+      "favoriteFood": "草莓味意大利冰淇淋",
+      "favoriteColor": "深蓝色，深绿色",
+      "animalSymbol": "小鹿",
+      "funFacts": "生气时会变出八字眉，辨识度很高的短发，会芭蕾和日语，很喜欢自己的宠物狗Kong，很反差的大姐姐",
+      "tags": [
+        "草莓",
+        "队长",
+        "短发"
+      ],
       "birthday": "2006-09-07",
       "debutDate": "2025-02-24",
       "groupId": 1,
       "companyId": 1,
-      "representativeWorks": "The Chase",
-      "description": "Sample artist record."
+      "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
+      "description": "秋水鹿眸"
+    },
+    {
+      "id": 2,
+      "name": "Carmen",
+      "chineseName": "卡门",
+      "koreanName": "카르멘",
+      "nationality": "Indonesia",
+      "mbti": "ESFP",
+      "emoji": "🌴",
+      "position": "主唱",
+      "favoriteFood": "披萨",
+      "favoriteColor": "粉色",
+      "animalSymbol": "鸟",
+      "tags": [
+        "巴厘岛"
+      ],
+      "birthday": "2006-03-28",
+      "debutDate": "2025-02-24",
+      "groupId": 1,
+      "companyId": 1,
+      "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
+      "description": "巴厘岛岛花"
+    },
+    {
+      "id": 3,
+      "name": "Yuha",
+      "chineseName": "柳河岚",
+      "koreanName": "유하",
+      "nationality": "Korea",
+      "mbti": "INTJ",
+      "emoji": "🎀",
+      "position": "主唱，舞担，ace",
+      "favoriteFood": "面包",
+      "favoriteColor": "白色，天蓝色，粉色",
+      "animalSymbol": "兔子",
+      "tags": [
+        "兔子"
+      ],
+      "birthday": "2007-04-12",
+      "debutDate": "2025-02-24",
+      "groupId": 1,
+      "companyId": 1,
+      "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
+      "description": "河南人"
+    },
+    {
+      "id": 4,
+      "name": "Stella",
+      "chineseName": "金多绚",
+      "koreanName": "스텔라",
+      "nationality": "Canada,Korea",
+      "mbti": "ENTP",
+      "emoji": "🧁",
+      "position": "主唱",
+      "favoriteFood": "纸杯蛋糕",
+      "favoriteColor": "粉色",
+      "animalSymbol": "狐狸",
+      "funFacts": "加韩双国籍，左撇子，会吉他贝斯鼓",
+      "tags": [
+        "加拿大"
+      ],
+      "birthday": "2007-06-18",
+      "debutDate": "2025-02-24",
+      "groupId": 1,
+      "companyId": 1,
+      "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
+      "description": "果汁美貌心萌一"
     }
+
   ]
 }

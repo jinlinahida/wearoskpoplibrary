@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.room.withTransaction
 import com.kpoplibrary.data.DatabaseSeedLoader
 import com.kpoplibrary.data.LibraryDatabase
+import com.kpoplibrary.data.ArtistTag
+import com.kpoplibrary.data.Tag
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -14,12 +16,46 @@ class KPopLibraryApp : Application() {
         val database = LibraryDatabase.get(this)
         CoroutineScope(Dispatchers.IO).launch {
             val dao = database.libraryDao()
-            if (dao.databaseInfoCount() == 0) {
-                val seed = DatabaseSeedLoader.load(assets)
+            val seed = DatabaseSeedLoader.load(assets)
+            val current = dao.databaseInfoValue()
+            if (current == null || current.databaseVersion < seed.databaseInfo.databaseVersion) {
                 database.withTransaction {
                     dao.insertCompanies(seed.companies)
                     dao.insertGroups(seed.groups)
                     dao.insertArtists(seed.artists)
+                    // Legacy definitions are still accepted, while new JSON only needs artist.tags.
+                    dao.insertTags(seed.legacyTags)
+                    val tagNames = seed.artistTagNames.values
+                        .flatten()
+                        .map(String::trim)
+                        .filter(String::isNotBlank)
+                        .distinct()
+                    val tagIds = mutableMapOf<String, Long>()
+                    var nextTagId = dao.nextTagId()
+                    val createdTags = buildList {
+                        tagNames.forEach { name ->
+                            val existing = dao.tagByName(name)
+                            if (existing != null) {
+                                tagIds[name] = existing.id
+                            } else {
+                                val tag = Tag(
+                                    id = nextTagId++,
+                                    name = name,
+                                    emoji = null,
+                                    category = "general"
+                                )
+                                tagIds[name] = tag.id
+                                add(tag)
+                            }
+                        }
+                    }
+                    dao.insertTags(createdTags)
+                    val artistIds = seed.artists.map { it.id }
+                    dao.deleteArtistTagsForArtists(artistIds)
+                    val generatedArtistTags = seed.artistTagNames.flatMap { (artistId, names) ->
+                        names.mapNotNull { tagIds[it]?.let { tagId -> ArtistTag(artistId = artistId, tagId = tagId) } }
+                    }
+                    dao.insertArtistTags(seed.legacyArtistTags + generatedArtistTags)
                     dao.insertDatabaseInfo(seed.databaseInfo)
                 }
             }

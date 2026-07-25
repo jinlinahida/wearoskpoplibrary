@@ -1,6 +1,7 @@
 package com.kpoplibrary.data
 
 import androidx.room.Entity
+import androidx.room.ForeignKey
 
 enum class GroupType { BOY, GIRL, MIXED }
 
@@ -46,7 +47,52 @@ data class Artist(
     val groupId: Long?,
     val companyId: Long,
     val representativeWorks: String,
-    val description: String
+    val description: String,
+    val chineseName: String?,
+    val nationality: String?,
+    val mbti: String?,
+    val emoji: String?,
+    val position: String?,
+    val favoriteFood: String?,
+    val favoriteColor: String?,
+    val animalSymbol: String?,
+    val funFacts: String?
+)
+
+@Entity(tableName = "tags")
+data class Tag(
+    @androidx.room.PrimaryKey val id: Long,
+    val name: String,
+    val emoji: String?,
+    val category: String
+)
+
+@Entity(
+    tableName = "artist_tags",
+    foreignKeys = [
+        ForeignKey(
+            entity = Artist::class,
+            parentColumns = ["id"],
+            childColumns = ["artistId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = Tag::class,
+            parentColumns = ["id"],
+            childColumns = ["tagId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [
+        androidx.room.Index("artistId"),
+        androidx.room.Index("tagId"),
+        androidx.room.Index(value = ["artistId", "tagId"], unique = true)
+    ]
+)
+data class ArtistTag(
+    @androidx.room.PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val artistId: Long,
+    val tagId: Long
 )
 
 @Entity(tableName = "database_info")

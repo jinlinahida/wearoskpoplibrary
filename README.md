@@ -1,6 +1,6 @@
 # K-POP Library
 
-完全离线的 Wear OS K-pop 信息查询库工程骨架，目标设备为 Galaxy Watch5。
+完全离线的 Wear OS K-pop 信息查询库,在腕上轻松tour糊团
 
 ## 技术结构
 
