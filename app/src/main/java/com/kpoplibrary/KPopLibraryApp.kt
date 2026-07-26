@@ -3,6 +3,7 @@ package com.kpoplibrary
 import android.app.Application
 import androidx.room.withTransaction
 import com.kpoplibrary.data.DatabaseSeedLoader
+import com.kpoplibrary.data.DatabaseSourcePreferences
 import com.kpoplibrary.data.LibraryDatabase
 import com.kpoplibrary.data.ArtistTag
 import com.kpoplibrary.data.Tag
@@ -16,10 +17,17 @@ class KPopLibraryApp : Application() {
         val database = LibraryDatabase.get(this)
         CoroutineScope(Dispatchers.IO).launch {
             val dao = database.libraryDao()
-            val seed = DatabaseSeedLoader.load(assets)
             val current = dao.databaseInfoValue()
-            if (current == null || current.databaseVersion < seed.databaseInfo.databaseVersion) {
+            val customDatabase = DatabaseSourcePreferences.isCustom(this@KPopLibraryApp)
+            if (current == null || !customDatabase) {
+                val seed = DatabaseSeedLoader.load(assets)
+                if (current != null && current.databaseVersion >= seed.databaseInfo.databaseVersion) {
+                    return@launch
+                }
                 database.withTransaction {
+                    if (DatabaseSourcePreferences.isCustom(this@KPopLibraryApp)) {
+                        return@withTransaction
+                    }
                     dao.insertCompanies(seed.companies)
                     dao.insertGroups(seed.groups)
                     dao.insertArtists(seed.artists)

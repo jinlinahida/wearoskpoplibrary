@@ -1,6 +1,8 @@
 package com.kpoplibrary.ui
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -18,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -56,11 +60,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import com.kpoplibrary.BuildConfig
 import com.kpoplibrary.data.GroupSearchItem
 import com.kpoplibrary.data.GroupType
 import com.kpoplibrary.data.RandomTarget
 import androidx.wear.compose.material3.*
+import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
+import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
+import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
@@ -76,7 +85,8 @@ fun LibraryApp(vm: LibraryViewModel) {
     val scale = when (prefs.scale) { "小" -> .9f; "大" -> 1.1f; else -> 1f }
     CompositionLocalProvider(
         LocalDensity provides Density(density.density * scale, density.fontScale * scale),
-        LocalRoundMode provides prefs.roundMode
+        LocalRoundMode provides prefs.roundMode,
+        LocalRotaryEnabled provides prefs.rotaryEnabled
     ) {
       KPopTheme(themeColor) {
         NavHost(
@@ -131,8 +141,15 @@ fun LibraryApp(vm: LibraryViewModel) {
                         themeScope.launch { context.saveThemeColor(selected) }
                     },
                     close = { nav.popBackStack() },
-                    openAbout = { nav.navigate("about") }
+                    openAbout = { nav.navigate("about") },
+                    openDatabaseManagement = { nav.navigate("database_management") }
                 )
+            }
+            composable("database_management") {
+                DatabaseManagementScreen(vm) {
+                    vm.cancelDatabaseTransfer()
+                    nav.popBackStack()
+                }
             }
             composable("about") { AboutScreen { nav.popBackStack() } }
         }
@@ -183,17 +200,30 @@ class AppPreferences(context: Context) {
         private set
     var animations by mutableStateOf(store.getBoolean("animations", true))
         private set
+    var rotaryEnabled by mutableStateOf(store.getBoolean("rotary", true))
+        private set
     fun persistScale(value: String) { scale = value; store.edit().putString("scale", value).apply() }
     fun persistRoundMode(value: Boolean) { roundMode = value; store.edit().putBoolean("round", value).apply() }
     fun persistFilter(value: String) { filter = value; store.edit().putString("filter", value).apply() }
     fun persistAnimations(value: Boolean) { animations = value; store.edit().putBoolean("animations", value).apply() }
+    fun persistRotaryEnabled(value: Boolean) { rotaryEnabled = value; store.edit().putBoolean("rotary", value).apply() }
 }
 
 private val LocalRoundMode = staticCompositionLocalOf { true }
+private val LocalRotaryEnabled = staticCompositionLocalOf { true }
 
 @Composable
 private fun WearList(content: LazyListScope.() -> Unit) {
     val state = rememberLazyListState()
+    val focusRequester = remember { FocusRequester() }
+    val rotaryBehavior = RotaryScrollableDefaults.behavior(state)
+    val rotaryModifier = if (LocalRotaryEnabled.current) {
+        Modifier
+            .requestFocusOnHierarchyActive()
+            .rotaryScrollable(rotaryBehavior, focusRequester)
+    } else {
+        Modifier
+    }
     ScreenScaffold(
         scrollState = state,
         timeText = { TimeText() },
@@ -211,7 +241,8 @@ private fun WearList(content: LazyListScope.() -> Unit) {
                     .align(Alignment.Center)
                     .fillMaxWidth()
                     .widthIn(max = 280.dp)
-                    .padding(horizontal = edgePadding),
+                    .padding(horizontal = edgePadding)
+                    .then(rotaryModifier),
                 state = state,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -224,6 +255,15 @@ private fun WearList(content: LazyListScope.() -> Unit) {
 @Composable
 private fun HomeColumn(content: @Composable () -> Unit) {
     val state = rememberScrollState()
+    val focusRequester = remember { FocusRequester() }
+    val rotaryBehavior = RotaryScrollableDefaults.behavior(state)
+    val rotaryModifier = if (LocalRotaryEnabled.current) {
+        Modifier
+            .requestFocusOnHierarchyActive()
+            .rotaryScrollable(rotaryBehavior, focusRequester)
+    } else {
+        Modifier
+    }
     ScreenScaffold(
         scrollState = state,
         timeText = { TimeText() },
@@ -241,6 +281,7 @@ private fun HomeColumn(content: @Composable () -> Unit) {
                     .align(Alignment.Center)
                     .fillMaxWidth()
                     .widthIn(max = 280.dp)
+                    .then(rotaryModifier)
                     .verticalScroll(state)
                     .padding(horizontal = edgePadding),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -304,7 +345,8 @@ fun BrowseCompaniesScreen(
         item { Text("公司", style = MaterialTheme.typography.titleMedium) }
         items(
             count = companies.itemCount,
-            key = { index -> companies.peek(index)?.id ?: index }
+            key = companies.itemKey { it.id },
+            contentType = companies.itemContentType { "company" }
         ) { index ->
             companies[index]?.let { company ->
                 BrowseCard(company.name, "旗下团体 ${company.groupCount} 个") { openCompany(company.id) }
@@ -353,7 +395,11 @@ fun BrowseCategoryScreen(vm: LibraryViewModel, companyId: Long, type: String, na
         val artists = flow.collectAsLazyPagingItems()
         WearList {
             item { Text("Solo 艺人", style = MaterialTheme.typography.titleLarge) }
-            items(count = artists.itemCount, key = { index -> artists.peek(index)?.id ?: index }) { index ->
+            items(
+                count = artists.itemCount,
+                key = artists.itemKey { it.id },
+                contentType = artists.itemContentType { "artist" }
+            ) { index ->
                 artists[index]?.let { artist ->
                     BrowseCard(artist.name, "Solo 艺人") { nav.navigate("artist/${artist.id}") }
                 }
@@ -365,7 +411,11 @@ fun BrowseCategoryScreen(vm: LibraryViewModel, companyId: Long, type: String, na
         val groups = flow.collectAsLazyPagingItems()
         WearList {
             item { Text(if (type == "BOY") "男团" else "女团", style = MaterialTheme.typography.titleLarge) }
-            items(count = groups.itemCount, key = { index -> groups.peek(index)?.id ?: index }) { index ->
+            items(
+                count = groups.itemCount,
+                key = groups.itemKey { it.id },
+                contentType = groups.itemContentType { "group" }
+            ) { index ->
                 groups[index]?.let { group ->
                     val year = group.debutDate.take(4).ifBlank { "未知" }
                     BrowseCard(group.name, "出道 $year · ${group.memberCount} 位成员") {
@@ -508,11 +558,15 @@ private fun RandomPreview(
     open: () -> Unit,
     reroll: () -> Unit
 ) {
+    val visibleLines = remember(lines) { lines.filter(String::isNotBlank) }
     WearList {
         item { Text("随机发现 · $kind", style = MaterialTheme.typography.titleLarge) }
         item(key = "random-result") { BrowseCard(name, subtitle.ifBlank { kind }, open) }
-        lines.filter { it.isNotBlank() }.forEachIndexed { index, line ->
-            item(key = "random-line-$index") { Text(line) }
+        itemsIndexed(
+            items = visibleLines,
+            key = { index, line -> "random-line-$index-${line.hashCode()}" }
+        ) { _, line ->
+            Text(line)
         }
         item(key = "random-again") { NavButton("换一个", "重新随机发现", reroll) }
     }
@@ -544,26 +598,29 @@ private fun NavButton(label: String, secondary: String? = null, onClick: () -> U
 @Composable
 fun SearchScreen(vm: LibraryViewModel, prefs: AppPreferences, open: (String) -> Unit) {
     val results by vm.results.collectAsStateWithLifecycle()
+    val visibleGroups = remember(results, prefs.filter) {
+        results?.groups?.filter {
+            prefs.filter == "全部" ||
+                (prefs.filter == "仅女团" && it.type == GroupType.GIRL) ||
+                (prefs.filter == "仅男团" && it.type == GroupType.BOY)
+        }.orEmpty()
+    }
     WearList {
         item(key = "search-field") { SearchField(vm) }
         if (results == null) {
-            item { Text("请输入搜索内容") }
+            item(key = "search-prompt") { Text("请输入搜索内容") }
         } else {
-            item { Text("艺人", style = MaterialTheme.typography.titleMedium) }
-            results!!.artists.forEach { artist ->
-                item(key = "search-artist-${artist.id}") { NavButton(artist.name, "艺人") { open("artist/${artist.id}") } }
+            item(key = "search-artists-title") { Text("艺人", style = MaterialTheme.typography.titleMedium) }
+            items(results!!.artists, key = { "search-artist-${it.id}" }) { artist ->
+                NavButton(artist.name, "艺人") { open("artist/${artist.id}") }
             }
-            item { Text("团体", style = MaterialTheme.typography.titleMedium) }
-            results!!.groups.filter {
-                prefs.filter == "全部" ||
-                    (prefs.filter == "仅女团" && it.type.name == "GIRL") ||
-                    (prefs.filter == "仅男团" && it.type.name == "BOY")
-            }.forEach { group ->
-                item(key = "search-group-${group.id}") { NavButton(group.name, group.type.name) { open("group/${group.id}") } }
+            item(key = "search-groups-title") { Text("团体", style = MaterialTheme.typography.titleMedium) }
+            items(visibleGroups, key = { "search-group-${it.id}" }) { group ->
+                NavButton(group.name, group.type.name) { open("group/${group.id}") }
             }
-            item { Text("公司", style = MaterialTheme.typography.titleMedium) }
-            results!!.companies.forEach { company ->
-                item(key = "search-company-${company.id}") { NavButton(company.name) { open("company/${company.id}") } }
+            item(key = "search-companies-title") { Text("公司", style = MaterialTheme.typography.titleMedium) }
+            items(results!!.companies, key = { "search-company-${it.id}" }) { company ->
+                NavButton(company.name) { open("company/${company.id}") }
             }
         }
     }
@@ -598,10 +655,7 @@ fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val artistFlow = remember(id) { vm.artist(id) }
     val item by artistFlow.collectAsStateWithLifecycle(null)
     val tags by remember(id) { vm.artistTags(id) }.collectAsStateWithLifecycle(emptyList())
-    DetailList(
-        vm,
-        FavoriteTarget(id, "artist"),
-        item?.name ?: "艺人",
+    val lines = remember(item, tags) {
         buildList {
             item?.chineseName?.let { add("中文名：$it") }
             add("韩文名：${item?.koreanName.orEmpty()}")
@@ -617,11 +671,21 @@ fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
             add("代表作品：${item?.representativeWorks.orEmpty()}")
             item?.funFacts?.let { add("趣闻：$it") }
             add(item?.description.orEmpty())
-        } + tags.map { "标签：${formatTag(it.emoji, it.name)}" },
+            tags.forEach { add("标签：${formatTag(it.emoji, it.name)}") }
+        }
+    }
+    val links = remember(item?.groupId, item?.companyId) {
         listOfNotNull(
             item?.groupId?.let { DetailLink("所属团体", "group/$it", "查看团体详情") },
             item?.companyId?.let { DetailLink("所属公司", "company/$it", "查看公司详情") }
-        ),
+        )
+    }
+    DetailList(
+        vm,
+        remember(id) { FavoriteTarget(id, "artist") },
+        item?.name ?: "艺人",
+        lines,
+        links,
         nav
     )
 }
@@ -635,9 +699,12 @@ fun TagLibraryScreen(vm: LibraryViewModel, nav: NavHostController) {
     WearList {
         item { Text("标签探索库", style = MaterialTheme.typography.titleLarge) }
         if (tags.isEmpty()) {
-            item { Text("暂无标签数据") }
+            item(key = "tags-empty") { Text("暂无标签数据") }
         } else {
-            items((tags.size + 1) / 2) { row ->
+            items(
+                count = (tags.size + 1) / 2,
+                key = { row -> "tag-row-${tags[row * 2].id}" }
+            ) { row ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -677,10 +744,8 @@ fun TagDetailScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
         if (artists.isEmpty()) {
             item { Text("暂无艺人") }
         } else {
-            artists.forEach { artist ->
-                item(key = "tag-artist-${artist.id}") {
-                    BrowseCard(artist.name, "艺人") { nav.navigate("artist/${artist.id}") }
-                }
+            items(artists, key = { "tag-artist-${it.id}" }) { artist ->
+                BrowseCard(artist.name, "艺人") { nav.navigate("artist/${artist.id}") }
             }
         }
     }
@@ -692,13 +757,28 @@ fun GroupScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val membersFlow = remember(id) { vm.members(id) }
     val item by groupFlow.collectAsStateWithLifecycle(null)
     val members by membersFlow.collectAsStateWithLifecycle(emptyList())
+    val lines = remember(item) {
+        listOf(
+            "韩文名：${item?.koreanName.orEmpty()}",
+            "出道：${item?.debutDate.orEmpty()}",
+            "世代：${item?.generation.orEmpty()}",
+            "代表作品：${item?.representativeWorks.orEmpty()}",
+            item?.description.orEmpty()
+        )
+    }
+    val links = remember(item?.companyId, item?.name, members) {
+        listOfNotNull(
+            item?.companyId?.let { DetailLink("所属公司", "company/$it", "查看公司详情") }
+        ) + members.map {
+            DetailLink(it.name, "artist/${it.id}", "所属团体：${item?.name.orEmpty()}")
+        }
+    }
     DetailList(
         vm,
-        FavoriteTarget(id, "group"),
+        remember(id) { FavoriteTarget(id, "group") },
         item?.name ?: "团体",
-        listOf("韩文名：${item?.koreanName.orEmpty()}", "出道：${item?.debutDate.orEmpty()}", "世代：${item?.generation.orEmpty()}", "代表作品：${item?.representativeWorks.orEmpty()}", item?.description.orEmpty()),
-        listOfNotNull(item?.companyId?.let { DetailLink("所属公司", "company/$it", "查看公司详情") }) +
-            members.map { DetailLink(it.name, "artist/${it.id}", "所属团体：${item?.name.orEmpty()}") },
+        lines,
+        links,
         nav
     )
 }
@@ -709,23 +789,31 @@ fun CompanyScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val groupsFlow = remember(id) { vm.companyGroups(id) }
     val item by companyFlow.collectAsStateWithLifecycle(null)
     val groups by groupsFlow.collectAsStateWithLifecycle(emptyList())
+    val lines = remember(item?.description) { listOf(item?.description.orEmpty()) }
+    val links = remember(groups) {
+        groups.map { DetailLink(it.name, "group/${it.id}", "旗下团体") }
+    }
     DetailList(
         vm,
-        FavoriteTarget(id, "company"),
+        remember(id) { FavoriteTarget(id, "company") },
         item?.name ?: "公司",
-        listOf(item?.description.orEmpty()),
-        groups.map { DetailLink(it.name, "group/${it.id}", "旗下团体") },
+        lines,
+        links,
         nav
     )
 }
 
+@Immutable
 private data class FavoriteTarget(val id: Long, val type: String)
+
+@Immutable
 private data class DetailLink(val label: String, val route: String, val subtitle: String)
 
 @Composable
 private fun DetailList(vm: LibraryViewModel, target: FavoriteTarget, title: String, lines: List<String>, links: List<DetailLink>, nav: NavHostController) {
     val favoriteFlow = remember(target.id, target.type) { vm.isFavorite(target.id, target.type) }
     val isFavorite by favoriteFlow.collectAsStateWithLifecycle(false)
+    val visibleLines = remember(lines) { lines.filter(String::isNotBlank) }
     WearList {
         item { Text(title, style = MaterialTheme.typography.titleLarge) }
         item {
@@ -733,11 +821,14 @@ private fun DetailList(vm: LibraryViewModel, target: FavoriteTarget, title: Stri
                 vm.toggleFavorite(target.id, target.type, !isFavorite)
             }
         }
-        lines.filter { it.isNotBlank() }.forEachIndexed { index, line ->
-            item(key = "detail-line-$index") { Text(line) }
+        itemsIndexed(
+            items = visibleLines,
+            key = { index, line -> "detail-line-$index-${line.hashCode()}" }
+        ) { _, line ->
+            Text(line)
         }
-        links.forEach { link ->
-            item(key = link.route) { BrowseCard(link.label, link.subtitle) { nav.navigate(link.route) } }
+        items(links, key = DetailLink::route) { link ->
+            BrowseCard(link.label, link.subtitle) { nav.navigate(link.route) }
         }
     }
 }
@@ -753,11 +844,17 @@ fun FavoritesScreen(vm: LibraryViewModel, open: (String) -> Unit) {
     WearList {
         item { Text("收藏夹", style = MaterialTheme.typography.titleLarge) }
         item { Text("收藏艺人", style = MaterialTheme.typography.titleMedium) }
-        artists.forEach { item(key = "favorite-artist-${it.targetId}") { NavButton(it.targetName) { open("artist/${it.targetId}") } } }
+        items(artists, key = { "favorite-artist-${it.targetId}" }) {
+            NavButton(it.targetName) { open("artist/${it.targetId}") }
+        }
         item { Text("收藏团体", style = MaterialTheme.typography.titleMedium) }
-        groups.forEach { item(key = "favorite-group-${it.targetId}") { NavButton(it.targetName) { open("group/${it.targetId}") } } }
+        items(groups, key = { "favorite-group-${it.targetId}" }) {
+            NavButton(it.targetName) { open("group/${it.targetId}") }
+        }
         item { Text("收藏公司", style = MaterialTheme.typography.titleMedium) }
-        companies.forEach { item(key = "favorite-company-${it.targetId}") { NavButton(it.targetName) { open("company/${it.targetId}") } } }
+        items(companies, key = { "favorite-company-${it.targetId}" }) {
+            NavButton(it.targetName) { open("company/${it.targetId}") }
+        }
         if (artists.isEmpty() && groups.isEmpty() && companies.isEmpty()) {
             item { Text("还没有收藏内容") }
         }
@@ -770,7 +867,8 @@ fun SettingsScreen(
     themeColor: ThemeColor,
     onThemeColorChange: (ThemeColor) -> Unit,
     close: () -> Unit,
-    openAbout: () -> Unit
+    openAbout: () -> Unit,
+    openDatabaseManagement: () -> Unit
 ) {
     WearList {
         item { Text("设置", style = MaterialTheme.typography.titleLarge) }
@@ -786,7 +884,84 @@ fun SettingsScreen(
         item { Text("内容筛选", style = MaterialTheme.typography.titleMedium) }
         item { NavButton(prefs.filter) { prefs.persistFilter(when (prefs.filter) { "全部" -> "仅女团"; "仅女团" -> "仅男团"; else -> "全部" }) } }
         item { SwitchButton(checked = prefs.animations, onCheckedChange = { prefs.persistAnimations(it) }, label = { Text("启用动画") }) }
+        item {
+            SwitchButton(
+                checked = prefs.rotaryEnabled,
+                onCheckedChange = prefs::persistRotaryEnabled,
+                label = { Text("旋转表冠滚动") }
+            )
+        }
+        item { Text("数据库管理", style = MaterialTheme.typography.titleMedium) }
+        item { NavButton("导入或导出数据库", "使用 kpop_data.json", openDatabaseManagement) }
         item { NavButton("关于 K-POP Library", "查看项目、作者与许可信息", openAbout) }
+    }
+}
+
+@Composable
+fun DatabaseManagementScreen(vm: LibraryViewModel, close: () -> Unit) {
+    val state by vm.databaseTransferState.collectAsStateWithLifecycle()
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        uri?.let(vm::exportDatabase)
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri?.let(vm::inspectImport)
+    }
+
+    WearList {
+        item(key = "database-title") {
+            Text("数据库管理", style = MaterialTheme.typography.titleLarge)
+        }
+        item(key = "database-export") {
+            NavButton("导出数据库", "保存为 kpop_data.json") {
+                exportLauncher.launch("kpop_data.json")
+            }
+        }
+        item(key = "database-import") {
+            NavButton("导入数据库", "选择并严格校验 JSON 文件") {
+                importLauncher.launch(arrayOf("application/json", "text/json", "text/plain"))
+            }
+        }
+        when (val current = state) {
+            DatabaseTransferUiState.Idle -> Unit
+            is DatabaseTransferUiState.Working -> {
+                item(key = "database-working") { Text(current.message) }
+            }
+            is DatabaseTransferUiState.ImportPreview -> {
+                item(key = "database-preview") {
+                    Text(
+                        "发现：\n" +
+                            "${current.counts.companies} 个公司\n" +
+                            "${current.counts.groups} 个团体\n" +
+                            "${current.counts.artists} 个艺人\n" +
+                            "${current.counts.tags} 个标签\n" +
+                            "${current.counts.artistTags} 个标签关系"
+                    )
+                }
+                item(key = "database-confirm") {
+                    NavButton("确认应用", "通过 Room 事务替换资料数据", vm::confirmImport)
+                }
+                item(key = "database-cancel") {
+                    NavButton("取消导入", onClick = vm::cancelDatabaseTransfer)
+                }
+            }
+            is DatabaseTransferUiState.Success -> {
+                item(key = "database-success") { Text(current.message) }
+                item(key = "database-dismiss-success") {
+                    NavButton("完成", onClick = vm::cancelDatabaseTransfer)
+                }
+            }
+            is DatabaseTransferUiState.Failure -> {
+                item(key = "database-failure") { Text(current.message) }
+                item(key = "database-dismiss-failure") {
+                    NavButton("返回", onClick = vm::cancelDatabaseTransfer)
+                }
+            }
+        }
+        item(key = "database-back") { NavButton("返回设置", onClick = close) }
     }
 }
 

@@ -2,6 +2,7 @@ package com.kpoplibrary.ui
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -41,17 +42,19 @@ fun Preferences.storedThemeColor(): ThemeColor =
 @Composable
 fun KPopTheme(theme: ThemeColor, content: @Composable () -> Unit) {
     val base = MaterialTheme.colorScheme
-    val themed = base.copy(
-        primary = theme.accent,
-        primaryDim = theme.accent,
-        primaryContainer = theme.accent,
-        onPrimary = Color.White,
-        onPrimaryContainer = Color.White,
-        secondary = theme.accent,
-        secondaryDim = theme.accent,
-        secondaryContainer = theme.accent,
-        onSecondary = Color.White,
-        onSecondaryContainer = Color.White
-    )
+    val themed = remember(base, theme) {
+        base.copy(
+            primary = theme.accent,
+            primaryDim = theme.accent,
+            primaryContainer = theme.accent,
+            onPrimary = Color.White,
+            onPrimaryContainer = Color.White,
+            secondary = theme.accent,
+            secondaryDim = theme.accent,
+            secondaryContainer = theme.accent,
+            onSecondary = Color.White,
+            onSecondaryContainer = Color.White
+        )
+    }
     MaterialTheme(colorScheme = themed, content = content)
 }

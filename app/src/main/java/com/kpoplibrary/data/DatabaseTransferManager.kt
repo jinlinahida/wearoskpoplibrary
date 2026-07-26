@@ -1,0 +1,489 @@
+package com.kpoplibrary.data
+
+import android.content.ContentResolver
+import android.content.Context
+import android.net.Uri
+import androidx.room.withTransaction
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import org.json.JSONTokener
+import java.io.InputStreamReader
+
+data class DatabaseSnapshot(
+    val databaseInfo: DatabaseInfo,
+    val companies: List<Company>,
+    val groups: List<Group>,
+    val artists: List<Artist>,
+    val tags: List<Tag>,
+    val artistTags: List<ArtistTag>
+)
+
+data class DatabaseImportCounts(
+    val companies: Int,
+    val groups: Int,
+    val artists: Int,
+    val tags: Int,
+    val artistTags: Int
+)
+
+class DatabaseImportException(message: String, cause: Throwable? = null) :
+    IllegalArgumentException(message, cause)
+
+object DatabaseSnapshotValidator {
+    fun validate(snapshot: DatabaseSnapshot) {
+        if (snapshot.databaseInfo.databaseVersion <= 0) {
+            invalid("databaseVersion 必须大于 0")
+        }
+        if (snapshot.databaseInfo.lastUpdateDate.isBlank()) {
+            invalid("lastUpdateDate 不能为空")
+        }
+
+        requireUniquePositiveIds("Company", snapshot.companies.map(Company::id))
+        requireUniquePositiveIds("Group", snapshot.groups.map(Group::id))
+        requireUniquePositiveIds("Artist", snapshot.artists.map(Artist::id))
+        requireUniquePositiveIds("Tag", snapshot.tags.map(Tag::id))
+        requireUniquePositiveIds("ArtistTag", snapshot.artistTags.map(ArtistTag::id))
+
+        snapshot.companies.forEach {
+            if (it.name.isBlank()) invalid("Company ${it.id} 的 name 不能为空")
+        }
+        snapshot.groups.forEach {
+            if (it.name.isBlank()) invalid("Group ${it.id} 的 name 不能为空")
+        }
+        snapshot.artists.forEach {
+            if (it.name.isBlank()) invalid("Artist ${it.id} 的 name 不能为空")
+        }
+        snapshot.tags.forEach {
+            if (it.name.isBlank()) invalid("Tag ${it.id} 的 name 不能为空")
+            if (it.category.isBlank()) invalid("Tag ${it.id} 的 category 不能为空")
+        }
+
+        val companyIds = snapshot.companies.mapTo(hashSetOf(), Company::id)
+        val groupsById = snapshot.groups.associateBy(Group::id)
+        val artistIds = snapshot.artists.mapTo(hashSetOf(), Artist::id)
+        val tagIds = snapshot.tags.mapTo(hashSetOf(), Tag::id)
+
+        snapshot.groups.forEach { group ->
+            if (group.companyId !in companyIds) {
+                invalid("Group ${group.id} 引用了不存在的 Company ${group.companyId}")
+            }
+        }
+        snapshot.artists.forEach { artist ->
+            if (artist.companyId !in companyIds) {
+                invalid("Artist ${artist.id} 引用了不存在的 Company ${artist.companyId}")
+            }
+            artist.groupId?.let { groupId ->
+                val group = groupsById[groupId]
+                    ?: invalid("Artist ${artist.id} 引用了不存在的 Group $groupId")
+                if (group.companyId != artist.companyId) {
+                    invalid("Artist ${artist.id} 的 companyId 与 Group $groupId 不一致")
+                }
+            }
+        }
+
+        val tagNames = hashSetOf<String>()
+        snapshot.tags.forEach { tag ->
+            if (!tagNames.add(tag.name)) invalid("Tag name 重复：${tag.name}")
+        }
+        val relations = hashSetOf<Pair<Long, Long>>()
+        snapshot.artistTags.forEach { relation ->
+            if (relation.artistId !in artistIds) {
+                invalid("ArtistTag ${relation.id} 引用了不存在的 Artist ${relation.artistId}")
+            }
+            if (relation.tagId !in tagIds) {
+                invalid("ArtistTag ${relation.id} 引用了不存在的 Tag ${relation.tagId}")
+            }
+            if (!relations.add(relation.artistId to relation.tagId)) {
+                invalid("ArtistTag 关系重复：Artist ${relation.artistId} / Tag ${relation.tagId}")
+            }
+        }
+    }
+
+    private fun requireUniquePositiveIds(type: String, ids: List<Long>) {
+        val seen = hashSetOf<Long>()
+        ids.forEach { id ->
+            if (id <= 0) invalid("$type id 必须大于 0：$id")
+            if (!seen.add(id)) invalid("$type id 重复：$id")
+        }
+    }
+
+    private fun invalid(message: String): Nothing = throw DatabaseImportException(message)
+}
+
+object DatabaseJsonCodec {
+    fun decode(text: String): DatabaseSnapshot {
+        val root = try {
+            val tokener = JSONTokener(text)
+            val value = tokener.nextValue()
+            if (value !is JSONObject) invalid("JSON 根节点必须是对象")
+            if (tokener.nextClean() != 0.toChar()) invalid("JSON 根对象后存在多余内容")
+            value
+        } catch (error: JSONException) {
+            throw DatabaseImportException("JSON 格式不合法：${error.message}", error)
+        }
+
+        try {
+            val companies = root.requiredArray("companies", "根对象").mapObjects("Company") { item, path ->
+                Company(
+                    id = item.requiredLong("id", path),
+                    name = item.requiredString("name", path),
+                    description = item.requiredString("description", path)
+                )
+            }
+            val groups = root.requiredArray("groups", "根对象").mapObjects("Group") { item, path ->
+                val rawType = item.requiredString("type", path)
+                val type = try {
+                    GroupType.valueOf(rawType)
+                } catch (_: IllegalArgumentException) {
+                    invalid("$path.type 无效：$rawType")
+                }
+                Group(
+                    id = item.requiredLong("id", path),
+                    name = item.requiredString("name", path),
+                    koreanName = item.requiredString("koreanName", path),
+                    type = type,
+                    companyId = item.requiredLong("companyId", path),
+                    debutDate = item.requiredString("debutDate", path),
+                    generation = item.requiredString("generation", path),
+                    representativeWorks = item.requiredString("representativeWorks", path),
+                    description = item.requiredString("description", path)
+                )
+            }
+            val embeddedTagNames = linkedMapOf<Long, List<String>>()
+            val artists = root.requiredArray("artists", "根对象").mapObjects("Artist") { item, path ->
+                val artistId = item.requiredLong("id", path)
+                embeddedTagNames[artistId] = item.optionalStringArray("tags", path)
+                Artist(
+                    id = artistId,
+                    name = item.requiredString("name", path),
+                    koreanName = item.requiredString("koreanName", path),
+                    birthday = item.requiredString("birthday", path),
+                    debutDate = item.requiredString("debutDate", path),
+                    groupId = item.requiredNullableLong("groupId", path),
+                    companyId = item.requiredLong("companyId", path),
+                    representativeWorks = item.requiredString("representativeWorks", path),
+                    description = item.requiredString("description", path),
+                    chineseName = item.optionalNullableString("chineseName", path),
+                    nationality = item.optionalNullableString("nationality", path),
+                    mbti = item.optionalNullableString("mbti", path),
+                    emoji = item.optionalNullableString("emoji", path),
+                    position = item.optionalNullableString("position", path),
+                    favoriteFood = item.optionalNullableString("favoriteFood", path),
+                    favoriteColor = item.optionalNullableString("favoriteColor", path),
+                    animalSymbol = item.optionalNullableString("animalSymbol", path),
+                    funFacts = item.optionalNullableString("funFacts", path)
+                )
+            }
+
+            val tags = root.optJSONArray("tags")?.mapObjects("Tag") { item, path ->
+                Tag(
+                    id = item.requiredLong("id", path),
+                    name = item.requiredString("name", path),
+                    emoji = item.requiredNullableString("emoji", path),
+                    category = item.requiredString("category", path)
+                )
+            }?.toMutableList() ?: mutableListOf()
+            val topLevelRelations = root.optJSONArray("artistTags")?.mapObjects("ArtistTag") { item, path ->
+                ArtistTag(
+                    id = item.requiredLong("id", path),
+                    artistId = item.requiredLong("artistId", path),
+                    tagId = item.requiredLong("tagId", path)
+                )
+            }?.toMutableList() ?: mutableListOf()
+
+            val tagIdsByName = tags.associate { it.name to it.id }.toMutableMap()
+            var nextTagId = (tags.maxOfOrNull(Tag::id) ?: 0) + 1
+            var nextRelationId = (topLevelRelations.maxOfOrNull(ArtistTag::id) ?: 0) + 1
+            val knownRelations = topLevelRelations.mapTo(hashSetOf()) { it.artistId to it.tagId }
+            embeddedTagNames.forEach { (artistId, names) ->
+                names.forEach { name ->
+                    val tagId = tagIdsByName.getOrPut(name) {
+                        val id = nextTagId++
+                        tags += Tag(id = id, name = name, emoji = null, category = "general")
+                        id
+                    }
+                    if (knownRelations.add(artistId to tagId)) {
+                        topLevelRelations += ArtistTag(
+                            id = nextRelationId++,
+                            artistId = artistId,
+                            tagId = tagId
+                        )
+                    }
+                }
+            }
+
+            val snapshot = DatabaseSnapshot(
+                databaseInfo = DatabaseInfo(
+                    databaseVersion = root.requiredInt("databaseVersion", "根对象"),
+                    lastUpdateDate = root.requiredString("lastUpdateDate", "根对象")
+                ),
+                companies = companies,
+                groups = groups,
+                artists = artists,
+                tags = tags,
+                artistTags = topLevelRelations
+            )
+            DatabaseSnapshotValidator.validate(snapshot)
+            return snapshot
+        } catch (error: DatabaseImportException) {
+            throw error
+        } catch (error: JSONException) {
+            throw DatabaseImportException("JSON 字段格式不合法：${error.message}", error)
+        }
+    }
+
+    fun encode(snapshot: DatabaseSnapshot): String {
+        DatabaseSnapshotValidator.validate(snapshot)
+        return JSONObject().apply {
+            put("databaseVersion", snapshot.databaseInfo.databaseVersion)
+            put("lastUpdateDate", snapshot.databaseInfo.lastUpdateDate)
+            put("companies", JSONArray().apply {
+                snapshot.companies.forEach { company ->
+                    put(JSONObject().apply {
+                        put("id", company.id)
+                        put("name", company.name)
+                        put("description", company.description)
+                    })
+                }
+            })
+            put("groups", JSONArray().apply {
+                snapshot.groups.forEach { group ->
+                    put(JSONObject().apply {
+                        put("id", group.id)
+                        put("name", group.name)
+                        put("koreanName", group.koreanName)
+                        put("type", group.type.name)
+                        put("companyId", group.companyId)
+                        put("debutDate", group.debutDate)
+                        put("generation", group.generation)
+                        put("representativeWorks", group.representativeWorks)
+                        put("description", group.description)
+                    })
+                }
+            })
+            put("artists", JSONArray().apply {
+                snapshot.artists.forEach { artist ->
+                    put(JSONObject().apply {
+                        put("id", artist.id)
+                        put("name", artist.name)
+                        putNullable("chineseName", artist.chineseName)
+                        put("koreanName", artist.koreanName)
+                        putNullable("nationality", artist.nationality)
+                        putNullable("mbti", artist.mbti)
+                        putNullable("emoji", artist.emoji)
+                        putNullable("position", artist.position)
+                        putNullable("favoriteFood", artist.favoriteFood)
+                        putNullable("favoriteColor", artist.favoriteColor)
+                        putNullable("animalSymbol", artist.animalSymbol)
+                        putNullable("funFacts", artist.funFacts)
+                        put("birthday", artist.birthday)
+                        put("debutDate", artist.debutDate)
+                        putNullable("groupId", artist.groupId)
+                        put("companyId", artist.companyId)
+                        put("representativeWorks", artist.representativeWorks)
+                        put("description", artist.description)
+                    })
+                }
+            })
+            put("tags", JSONArray().apply {
+                snapshot.tags.forEach { tag ->
+                    put(JSONObject().apply {
+                        put("id", tag.id)
+                        put("name", tag.name)
+                        putNullable("emoji", tag.emoji)
+                        put("category", tag.category)
+                    })
+                }
+            })
+            put("artistTags", JSONArray().apply {
+                snapshot.artistTags.forEach { relation ->
+                    put(JSONObject().apply {
+                        put("id", relation.id)
+                        put("artistId", relation.artistId)
+                        put("tagId", relation.tagId)
+                    })
+                }
+            })
+        }.toString(2)
+    }
+
+    private fun JSONObject.requiredArray(key: String, path: String): JSONArray {
+        if (!has(key)) invalid("$path 缺少必需字段 $key")
+        return optJSONArray(key) ?: invalid("$path.$key 必须是数组")
+    }
+
+    private fun JSONObject.requiredString(key: String, path: String): String {
+        if (!has(key)) invalid("$path 缺少必需字段 $key")
+        val value = get(key)
+        if (value !is String) invalid("$path.$key 必须是字符串")
+        return value
+    }
+
+    private fun JSONObject.requiredNullableString(key: String, path: String): String? {
+        if (!has(key)) invalid("$path 缺少必需字段 $key")
+        return optionalNullableString(key, path)
+    }
+
+    private fun JSONObject.optionalNullableString(key: String, path: String): String? {
+        if (!has(key) || isNull(key)) return null
+        val value = get(key)
+        if (value !is String) invalid("$path.$key 必须是字符串或 null")
+        return value
+    }
+
+    private fun JSONObject.requiredLong(key: String, path: String): Long {
+        if (!has(key)) invalid("$path 缺少必需字段 $key")
+        val value = get(key)
+        if (value !is Number) invalid("$path.$key 必须是整数")
+        val number = value.toDouble()
+        if (!number.isFinite() || number % 1.0 != 0.0) invalid("$path.$key 必须是整数")
+        return value.toLong()
+    }
+
+    private fun JSONObject.requiredInt(key: String, path: String): Int {
+        val value = requiredLong(key, path)
+        if (value !in Int.MIN_VALUE..Int.MAX_VALUE) invalid("$path.$key 超出整数范围")
+        return value.toInt()
+    }
+
+    private fun JSONObject.requiredNullableLong(key: String, path: String): Long? {
+        if (!has(key)) invalid("$path 缺少必需字段 $key")
+        return if (isNull(key)) null else requiredLong(key, path)
+    }
+
+    private fun JSONObject.optionalStringArray(key: String, path: String): List<String> {
+        if (!has(key)) return emptyList()
+        val array = optJSONArray(key) ?: invalid("$path.$key 必须是字符串数组")
+        val result = ArrayList<String>(array.length())
+        val seen = hashSetOf<String>()
+        repeat(array.length()) { index ->
+            val value = array.get(index)
+            if (value !is String || value.isBlank()) {
+                invalid("$path.$key[$index] 必须是非空字符串")
+            }
+            if (!seen.add(value)) invalid("$path.$key 中存在重复标签：$value")
+            result += value
+        }
+        return result
+    }
+
+    private inline fun <T> JSONArray.mapObjects(
+        type: String,
+        transform: (JSONObject, String) -> T
+    ): List<T> = List(length()) { index ->
+        val value = get(index)
+        if (value !is JSONObject) invalid("$type[$index] 必须是对象")
+        transform(value, "$type[$index]")
+    }
+
+    private fun JSONObject.putNullable(key: String, value: Any?) {
+        put(key, value ?: JSONObject.NULL)
+    }
+
+    private fun invalid(message: String): Nothing = throw DatabaseImportException(message)
+}
+
+class DatabaseTransferManager(
+    context: Context,
+    private val database: LibraryDatabase
+) {
+    private val appContext = context.applicationContext
+    private val resolver: ContentResolver = context.contentResolver
+    private val dao = database.libraryDao()
+
+    suspend fun readAndValidate(uri: Uri): DatabaseSnapshot {
+        val text = resolver.openInputStream(uri)?.use { input ->
+            InputStreamReader(input, Charsets.UTF_8).use { reader ->
+                val result = StringBuilder()
+                val buffer = CharArray(DEFAULT_BUFFER_SIZE)
+                while (true) {
+                    val count = reader.read(buffer)
+                    if (count < 0) break
+                    result.append(buffer, 0, count)
+                    if (result.length > MAX_JSON_CHARS) {
+                        throw DatabaseImportException("文件超过 5 MB 限制")
+                    }
+                }
+                result.toString()
+            }
+        } ?: throw DatabaseImportException("无法读取所选文件")
+        return DatabaseJsonCodec.decode(text)
+    }
+
+    suspend fun apply(snapshot: DatabaseSnapshot) {
+        DatabaseSnapshotValidator.validate(snapshot)
+        val wasCustom = DatabaseSourcePreferences.isCustom(appContext)
+        if (!DatabaseSourcePreferences.setCustom(appContext, true)) {
+            throw DatabaseImportException("无法保存自定义数据库状态")
+        }
+        try {
+            database.withTransaction {
+                dao.deleteAllArtistTags()
+                dao.deleteAllArtists()
+                dao.deleteAllGroups()
+                dao.deleteAllCompanies()
+                dao.deleteAllTags()
+                dao.deleteDatabaseInfo()
+
+                dao.insertCompanies(snapshot.companies)
+                dao.insertGroups(snapshot.groups)
+                dao.insertArtists(snapshot.artists)
+                dao.insertTags(snapshot.tags)
+                dao.insertArtistTags(snapshot.artistTags)
+                dao.insertDatabaseInfo(snapshot.databaseInfo)
+                dao.deleteInvalidFavorites()
+            }
+        } catch (error: Throwable) {
+            DatabaseSourcePreferences.setCustom(appContext, wasCustom)
+            throw error
+        }
+    }
+
+    suspend fun export(uri: Uri): DatabaseImportCounts {
+        val snapshot = database.withTransaction {
+            val info = dao.databaseInfoValue()
+                ?: throw DatabaseImportException("数据库信息不存在，无法导出")
+            DatabaseSnapshot(
+                databaseInfo = info,
+                companies = dao.allCompanies(),
+                groups = dao.allGroups(),
+                artists = dao.allArtists(),
+                tags = dao.allTags(),
+                artistTags = dao.allArtistTags()
+            )
+        }
+        val json = DatabaseJsonCodec.encode(snapshot)
+        resolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use {
+            it.write(json)
+        } ?: throw DatabaseImportException("无法写入所选文件")
+        return snapshot.counts()
+    }
+
+    companion object {
+        private const val MAX_JSON_CHARS = 5_000_000
+    }
+}
+
+object DatabaseSourcePreferences {
+    private const val PREFERENCES_NAME = "database_settings"
+    private const val CUSTOM_DATABASE_KEY = "custom_database"
+
+    fun isCustom(context: Context): Boolean =
+        context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+            .getBoolean(CUSTOM_DATABASE_KEY, false)
+
+    fun setCustom(context: Context, custom: Boolean): Boolean =
+        context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(CUSTOM_DATABASE_KEY, custom)
+            .commit()
+}
+
+fun DatabaseSnapshot.counts() = DatabaseImportCounts(
+    companies = companies.size,
+    groups = groups.size,
+    artists = artists.size,
+    tags = tags.size,
+    artistTags = artistTags.size
+)

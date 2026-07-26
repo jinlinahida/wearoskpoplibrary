@@ -30,6 +30,11 @@ interface LibraryDao {
     @Query("SELECT id, name FROM groups WHERE companyId = :companyId ORDER BY name") fun companyGroups(companyId: Long): Flow<List<GroupLinkItem>>
     @Query("SELECT * FROM database_info WHERE id = 1") fun databaseInfo(): Flow<DatabaseInfo?>
     @Query("SELECT * FROM database_info WHERE id = 1") suspend fun databaseInfoValue(): DatabaseInfo?
+    @Query("SELECT * FROM companies ORDER BY id") suspend fun allCompanies(): List<Company>
+    @Query("SELECT * FROM groups ORDER BY id") suspend fun allGroups(): List<Group>
+    @Query("SELECT * FROM artists ORDER BY id") suspend fun allArtists(): List<Artist>
+    @Query("SELECT * FROM tags ORDER BY id") suspend fun allTags(): List<Tag>
+    @Query("SELECT * FROM artist_tags ORDER BY id") suspend fun allArtistTags(): List<ArtistTag>
     @Query("SELECT c.id, c.name, COUNT(g.id) AS groupCount FROM companies c LEFT JOIN groups g ON g.companyId = c.id GROUP BY c.id ORDER BY c.name")
     fun pagedCompanies(): PagingSource<Int, CompanyBrowseItem>
     @Query("SELECT COALESCE(SUM(CASE WHEN type = 'BOY' THEN 1 ELSE 0 END), 0) AS boyGroupCount, COALESCE(SUM(CASE WHEN type = 'GIRL' THEN 1 ELSE 0 END), 0) AS girlGroupCount, (SELECT COUNT(*) FROM artists WHERE companyId = :companyId AND groupId IS NULL) AS soloCount FROM groups WHERE companyId = :companyId")
@@ -62,4 +67,19 @@ interface LibraryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertFavorite(item: Favorite)
     @Query("DELETE FROM favorites WHERE targetId = :targetId AND targetType = :targetType")
     suspend fun removeFavorite(targetId: Long, targetType: String)
+    @Query("DELETE FROM artist_tags") suspend fun deleteAllArtistTags()
+    @Query("DELETE FROM artists") suspend fun deleteAllArtists()
+    @Query("DELETE FROM groups") suspend fun deleteAllGroups()
+    @Query("DELETE FROM companies") suspend fun deleteAllCompanies()
+    @Query("DELETE FROM tags") suspend fun deleteAllTags()
+    @Query("DELETE FROM database_info") suspend fun deleteDatabaseInfo()
+    @Query(
+        """
+        DELETE FROM favorites
+        WHERE (targetType = 'artist' AND targetId NOT IN (SELECT id FROM artists))
+           OR (targetType = 'group' AND targetId NOT IN (SELECT id FROM groups))
+           OR (targetType = 'company' AND targetId NOT IN (SELECT id FROM companies))
+        """
+    )
+    suspend fun deleteInvalidFavorites()
 }

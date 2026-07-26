@@ -1,9 +1,15 @@
 package com.kpoplibrary.ui
 
 import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
+import com.kpoplibrary.data.DatabaseImportCounts
+import com.kpoplibrary.data.DatabaseSnapshot
+import com.kpoplibrary.data.DatabaseTransferManager
+import com.kpoplibrary.data.counts
 import com.kpoplibrary.data.LibraryDatabase
 import com.kpoplibrary.data.LibraryRepository
 import com.kpoplibrary.data.ArtistSearchItem
@@ -21,10 +27,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @OptIn(kotlinx.coroutines.FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class LibraryViewModel(app: Application) : AndroidViewModel(app) {
-    private val repo = LibraryRepository(LibraryDatabase.get(app).libraryDao())
+    private val database = LibraryDatabase.get(app)
+    private val repo = LibraryRepository(database.libraryDao())
+    private val databaseTransfer = DatabaseTransferManager(app, database)
     val query = MutableStateFlow("")
     val results = query
         .debounce(250)
@@ -74,10 +84,83 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleFavorite(id: Long, type: String, favorite: Boolean) {
         viewModelScope.launch { repo.setFavorite(id, type, favorite) }
     }
+
+    private var pendingImport: DatabaseSnapshot? = null
+    private val _databaseTransferState =
+        MutableStateFlow<DatabaseTransferUiState>(DatabaseTransferUiState.Idle)
+    val databaseTransferState = _databaseTransferState.asStateFlow()
+
+    fun inspectImport(uri: Uri) {
+        if (_databaseTransferState.value is DatabaseTransferUiState.Working) return
+        viewModelScope.launch {
+            pendingImport = null
+            _databaseTransferState.value = DatabaseTransferUiState.Working("正在校验导入文件…")
+            runCatching {
+                withContext(Dispatchers.IO) { databaseTransfer.readAndValidate(uri) }
+            }.onSuccess { snapshot ->
+                pendingImport = snapshot
+                _databaseTransferState.value = DatabaseTransferUiState.ImportPreview(snapshot.counts())
+            }.onFailure { error ->
+                _databaseTransferState.value = DatabaseTransferUiState.Failure(
+                    "导入失败：${error.message ?: "未知错误"}"
+                )
+            }
+        }
+    }
+
+    fun confirmImport() {
+        if (_databaseTransferState.value !is DatabaseTransferUiState.ImportPreview) return
+        val snapshot = pendingImport ?: return
+        viewModelScope.launch {
+            _databaseTransferState.value = DatabaseTransferUiState.Working("正在应用数据库…")
+            runCatching {
+                withContext(Dispatchers.IO) { databaseTransfer.apply(snapshot) }
+            }.onSuccess {
+                pendingImport = null
+                _databaseTransferState.value = DatabaseTransferUiState.Success("导入成功")
+            }.onFailure { error ->
+                _databaseTransferState.value = DatabaseTransferUiState.Failure(
+                    "导入失败：${error.message ?: "事务已回滚"}"
+                )
+            }
+        }
+    }
+
+    fun exportDatabase(uri: Uri) {
+        if (_databaseTransferState.value is DatabaseTransferUiState.Working) return
+        viewModelScope.launch {
+            _databaseTransferState.value = DatabaseTransferUiState.Working("正在导出数据库…")
+            runCatching {
+                withContext(Dispatchers.IO) { databaseTransfer.export(uri) }
+            }.onSuccess { counts ->
+                _databaseTransferState.value = DatabaseTransferUiState.Success(
+                    "导出成功：${counts.companies} 个公司，${counts.groups} 个团体，${counts.artists} 个艺人"
+                )
+            }.onFailure { error ->
+                _databaseTransferState.value = DatabaseTransferUiState.Failure(
+                    "导出失败：${error.message ?: "未知错误"}"
+                )
+            }
+        }
+    }
+
+    fun cancelDatabaseTransfer() {
+        pendingImport = null
+        _databaseTransferState.value = DatabaseTransferUiState.Idle
+    }
 }
 
+@Immutable
 data class SearchUiState(
     val artists: List<ArtistSearchItem>,
     val groups: List<GroupSearchItem>,
     val companies: List<CompanySearchItem>
 )
+
+sealed interface DatabaseTransferUiState {
+    data object Idle : DatabaseTransferUiState
+    data class Working(val message: String) : DatabaseTransferUiState
+    data class ImportPreview(val counts: DatabaseImportCounts) : DatabaseTransferUiState
+    data class Success(val message: String) : DatabaseTransferUiState
+    data class Failure(val message: String) : DatabaseTransferUiState
+}
