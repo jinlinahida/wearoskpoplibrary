@@ -32,15 +32,10 @@ class LibraryRepository(private val dao: LibraryDao) {
         val groupCount = dao.groupCount()
         val artistCount = dao.artistCount()
         val companyCount = dao.companyCount()
-        val weightedTypes = buildList {
-            if (groupCount > 0) repeat(50) { add("group") }
-            if (artistCount > 0) repeat(40) { add("artist") }
-            if (companyCount > 0) repeat(10) { add("company") }
-        }
-        return when (weightedTypes.randomOrNull()) {
-            "group" -> dao.groupAtOffset(Random.nextInt(groupCount))?.let { RandomTarget.GroupTarget(it) }
-            "artist" -> dao.artistAtOffset(Random.nextInt(artistCount))?.let { RandomTarget.ArtistTarget(it) }
-            "company" -> dao.companyAtOffset(Random.nextInt(companyCount))?.let { RandomTarget.CompanyTarget(it) }
+        return when (chooseRandomTargetType(groupCount, artistCount, companyCount)) {
+            RandomTargetType.GROUP -> dao.groupAtOffset(Random.nextInt(groupCount))?.let { RandomTarget.GroupTarget(it) }
+            RandomTargetType.ARTIST -> dao.artistAtOffset(Random.nextInt(artistCount))?.let { RandomTarget.ArtistTarget(it) }
+            RandomTargetType.COMPANY -> dao.companyAtOffset(Random.nextInt(companyCount))?.let { RandomTarget.CompanyTarget(it) }
             else -> null
         }
     }
@@ -49,6 +44,28 @@ class LibraryRepository(private val dao: LibraryDao) {
     suspend fun setFavorite(targetId: Long, targetType: String, favorite: Boolean) {
         if (favorite) dao.insertFavorite(Favorite(targetId = targetId, targetType = targetType, createdTime = System.currentTimeMillis()))
         else dao.removeFavorite(targetId, targetType)
+    }
+}
+
+internal enum class RandomTargetType { GROUP, ARTIST, COMPANY }
+
+internal fun chooseRandomTargetType(
+    groupCount: Int,
+    artistCount: Int,
+    companyCount: Int,
+    random: Random = Random.Default
+): RandomTargetType? {
+    val groupWeight = if (groupCount > 0) 50 else 0
+    val artistWeight = if (artistCount > 0) 40 else 0
+    val companyWeight = if (companyCount > 0) 10 else 0
+    val totalWeight = groupWeight + artistWeight + companyWeight
+    if (totalWeight == 0) return null
+
+    val roll = random.nextInt(totalWeight)
+    return when {
+        roll < groupWeight -> RandomTargetType.GROUP
+        roll < groupWeight + artistWeight -> RandomTargetType.ARTIST
+        else -> RandomTargetType.COMPANY
     }
 }
 

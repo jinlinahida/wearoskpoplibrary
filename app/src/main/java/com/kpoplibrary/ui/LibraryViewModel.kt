@@ -29,6 +29,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.CancellationException
 
 @OptIn(kotlinx.coroutines.FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class LibraryViewModel(app: Application) : AndroidViewModel(app) {
@@ -71,18 +74,32 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     val randomTarget = _randomTarget.asStateFlow()
     private val _randomLoading = MutableStateFlow(false)
     val randomLoading = _randomLoading.asStateFlow()
+    private val _randomError = MutableStateFlow<String?>(null)
+    val randomError = _randomError.asStateFlow()
+    private val favoriteMutex = Mutex()
     fun discoverRandom() {
         if (_randomLoading.value) return
         viewModelScope.launch {
             _randomLoading.value = true
-            _randomTarget.value = repo.randomTarget()
-            _randomLoading.value = false
+            _randomError.value = null
+            try {
+                _randomTarget.value = repo.randomTarget()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                _randomTarget.value = null
+                _randomError.value = error.message ?: "随机发现失败，请重试"
+            } finally {
+                _randomLoading.value = false
+            }
         }
     }
     fun isFavorite(id: Long, type: String) = repo.isFavorite(id, type)
     fun favorites(type: String) = repo.favorites(type)
     fun toggleFavorite(id: Long, type: String, favorite: Boolean) {
-        viewModelScope.launch { repo.setFavorite(id, type, favorite) }
+        viewModelScope.launch {
+            favoriteMutex.withLock { repo.setFavorite(id, type, favorite) }
+        }
     }
 
     private var pendingImport: DatabaseSnapshot? = null

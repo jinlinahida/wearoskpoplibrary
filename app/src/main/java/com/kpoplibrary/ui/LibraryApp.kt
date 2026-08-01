@@ -481,6 +481,7 @@ private fun LazyListScope.generationSection(
 fun RandomDiscoveryScreen(vm: LibraryViewModel, nav: NavHostController) {
     val target by vm.randomTarget.collectAsStateWithLifecycle()
     val loading by vm.randomLoading.collectAsStateWithLifecycle()
+    val error by vm.randomError.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         if (target == null && !loading) vm.discoverRandom()
     }
@@ -543,7 +544,7 @@ fun RandomDiscoveryScreen(vm: LibraryViewModel, nav: NavHostController) {
         }
         null -> WearList {
             item { Text("随机发现", style = MaterialTheme.typography.titleLarge) }
-            item { Text(if (loading) "正在发现…" else "暂无可用数据") }
+            item { Text(if (loading) "正在发现…" else error?.let { "发现失败：$it" } ?: "暂无可用数据") }
             if (!loading) item { NavButton("再试一次", onClick = vm::discoverRandom) }
         }
     }
