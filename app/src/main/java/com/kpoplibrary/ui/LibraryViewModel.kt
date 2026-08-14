@@ -56,19 +56,32 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val databaseInfo = repo.databaseInfo().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    fun getArtist(id: Long) = repo.getArtist(id)
     fun artist(id: Long) = repo.artist(id)
+    fun getTagsList() = repo.getTagsList()
     fun tags() = repo.tags()
+    fun getTag(id: Long) = repo.getTag(id)
     fun tag(id: Long) = repo.tag(id)
+    fun getArtistTags(id: Long) = repo.getArtistTags(id)
     fun artistTags(id: Long) = repo.artistTags(id)
+    fun getArtistsByTag(id: Long) = repo.getArtistsByTag(id)
     fun artistsByTag(id: Long) = repo.artistsByTag(id)
+    fun getGroup(id: Long) = repo.getGroup(id)
     fun group(id: Long) = repo.group(id)
+    fun getCompany(id: Long) = repo.getCompany(id)
     fun company(id: Long) = repo.company(id)
+    fun getMembers(id: Long) = repo.getMembers(id)
     fun members(id: Long) = repo.members(id)
+    fun getCompanyGroups(id: Long) = repo.getCompanyGroups(id)
     fun companyGroups(id: Long) = repo.companyGroups(id)
-    val pagedCompanies = repo.pagedCompanies().cachedIn(viewModelScope)
+    fun getCompaniesList() = repo.getCompaniesList()
+    val pagedCompanies = repo.pagedCompanies()
+    fun getCompanyCategoryCounts(id: Long) = repo.getCompanyCategoryCounts(id)
     fun companyCategoryCounts(id: Long) = repo.companyCategoryCounts(id)
-    fun pagedGroups(companyId: Long, type: String) = repo.pagedGroups(companyId, type).cachedIn(viewModelScope)
-    fun pagedSoloArtists(companyId: Long) = repo.pagedSoloArtists(companyId).cachedIn(viewModelScope)
+    fun getCategoryGroups(companyId: Long, type: String) = repo.getCategoryGroups(companyId, type)
+    fun pagedGroups(companyId: Long, type: String) = repo.pagedGroups(companyId, type)
+    fun getSoloArtists(companyId: Long) = repo.getSoloArtists(companyId)
+    fun pagedSoloArtists(companyId: Long) = repo.pagedSoloArtists(companyId)
     fun groupsByGeneration(generation: String) = repo.groupsByGeneration(generation)
     private val _randomTarget = MutableStateFlow<RandomTarget?>(null)
     val randomTarget = _randomTarget.asStateFlow()
@@ -131,7 +144,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _databaseTransferState.value = DatabaseTransferUiState.Working("正在应用数据库…")
             runCatching {
-                withContext(Dispatchers.IO) { databaseTransfer.apply(snapshot) }
+                withContext(Dispatchers.IO) {
+                    databaseTransfer.apply(snapshot)
+                    repo.reloadCacheSync()
+                }
             }.onSuccess {
                 pendingImport = null
                 _databaseTransferState.value = DatabaseTransferUiState.Success("导入成功")

@@ -55,6 +55,7 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.wear.compose:compose-material3:1.6.2")
     implementation("androidx.wear.compose:compose-foundation:1.6.2")
+    implementation("com.google.android.horologist:horologist-compose-layout:0.6.22")
     implementation("androidx.navigation:navigation-compose:2.8.5")
 
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
@@ -69,4 +70,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.11.1")
+    testImplementation("androidx.test:core:1.5.0")
 }
