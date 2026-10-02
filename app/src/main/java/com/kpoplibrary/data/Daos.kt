@@ -37,12 +37,18 @@ interface LibraryDao {
     @Query("SELECT * FROM artist_tags ORDER BY id") suspend fun allArtistTags(): List<ArtistTag>
     @Query("SELECT c.id, c.name, COUNT(g.id) AS groupCount FROM companies c LEFT JOIN groups g ON g.companyId = c.id GROUP BY c.id ORDER BY c.name")
     fun pagedCompanies(): PagingSource<Int, CompanyBrowseItem>
+    @Query("SELECT c.id, c.name, COUNT(g.id) AS groupCount FROM companies c LEFT JOIN groups g ON g.companyId = c.id GROUP BY c.id ORDER BY c.name")
+    fun companiesBrowse(): Flow<List<CompanyBrowseItem>>
     @Query("SELECT COALESCE(SUM(CASE WHEN type = 'BOY' THEN 1 ELSE 0 END), 0) AS boyGroupCount, COALESCE(SUM(CASE WHEN type = 'GIRL' THEN 1 ELSE 0 END), 0) AS girlGroupCount, (SELECT COUNT(*) FROM artists WHERE companyId = :companyId AND groupId IS NULL) AS soloCount FROM groups WHERE companyId = :companyId")
     fun companyCategoryCounts(companyId: Long): Flow<CompanyCategoryCounts>
     @Query("SELECT g.id, g.name, g.debutDate, COUNT(a.id) AS memberCount FROM groups g LEFT JOIN artists a ON a.groupId = g.id WHERE g.companyId = :companyId AND g.type = :type GROUP BY g.id ORDER BY g.debutDate DESC, g.name")
     fun pagedGroups(companyId: Long, type: String): PagingSource<Int, GroupBrowseItem>
+    @Query("SELECT g.id, g.name, g.debutDate, COUNT(a.id) AS memberCount FROM groups g LEFT JOIN artists a ON a.groupId = g.id WHERE g.companyId = :companyId AND g.type = :type GROUP BY g.id ORDER BY g.debutDate DESC, g.name")
+    fun categoryGroups(companyId: Long, type: String): Flow<List<GroupBrowseItem>>
     @Query("SELECT a.id, a.name, g.name AS groupName FROM artists a LEFT JOIN groups g ON a.groupId = g.id WHERE a.companyId = :companyId AND a.groupId IS NULL ORDER BY a.name")
     fun pagedSoloArtists(companyId: Long): PagingSource<Int, ArtistBrowseItem>
+    @Query("SELECT a.id, a.name, g.name AS groupName FROM artists a LEFT JOIN groups g ON a.groupId = g.id WHERE a.companyId = :companyId AND a.groupId IS NULL ORDER BY a.name")
+    fun soloArtists(companyId: Long): Flow<List<ArtistBrowseItem>>
     @Query("SELECT id, name, type FROM groups WHERE TRIM(generation) = :generation ORDER BY type, name")
     fun groupsByGeneration(generation: String): Flow<List<GroupSearchItem>>
     @Query("SELECT COUNT(*) FROM groups") suspend fun groupCount(): Int
@@ -82,4 +88,27 @@ interface LibraryDao {
         """
     )
     suspend fun deleteInvalidFavorites()
+
+    @Query(
+        """
+        SELECT a.id, a.name, a.koreanName, a.birthday, a.groupId, g.name AS groupName,
+               EXISTS(SELECT 1 FROM favorites f WHERE f.targetType = 'artist' AND f.targetId = a.id) AS isFavorite
+        FROM artists a
+        LEFT JOIN groups g ON a.groupId = g.id
+        WHERE length(a.birthday) = 10 AND SUBSTR(a.birthday, 6, 5) IN (:monthDays)
+        ORDER BY isFavorite DESC, a.name ASC
+        """
+    )
+    fun todayBirthdays(monthDays: List<String>): Flow<List<TodayBirthdayItem>>
+
+    @Query(
+        """
+        SELECT g.id, g.name, g.koreanName, g.type, g.debutDate,
+               EXISTS(SELECT 1 FROM favorites f WHERE f.targetType = 'group' AND f.targetId = g.id) AS isFavorite
+        FROM groups g
+        WHERE length(g.debutDate) = 10 AND SUBSTR(g.debutDate, 6, 5) IN (:monthDays)
+        ORDER BY isFavorite DESC, g.debutDate ASC, g.name ASC
+        """
+    )
+    fun todayDebuts(monthDays: List<String>): Flow<List<TodayDebutItem>>
 }

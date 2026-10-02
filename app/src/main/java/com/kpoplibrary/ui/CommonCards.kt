@@ -1,0 +1,214 @@
+package com.kpoplibrary.ui
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonColors
+import androidx.wear.compose.material3.ButtonDefaults
+
+/**
+ * 手表端平滑走马灯修饰符：
+ * - 文本未超出容器宽度时：完全静止，0 渲染开销；
+ * - 文本超出容器宽度时：停留 1.2 秒后平滑向左循环滚动；
+ * - 动画开关关闭时平滑降级。
+ */
+fun Modifier.wearMarquee(
+    animationsEnabled: Boolean = true,
+    initialDelayMillis: Int = 1200,
+    repeatDelayMillis: Int = 1200,
+    iterations: Int = Int.MAX_VALUE,
+): Modifier {
+    return if (animationsEnabled) {
+        this.basicMarquee(
+            iterations = iterations,
+            initialDelayMillis = initialDelayMillis,
+            repeatDelayMillis = repeatDelayMillis,
+        )
+    } else {
+        this
+    }
+}
+
+val CardBorderColor: Color = Color(54, 54, 54, 255)
+val CardBorderWidth: Dp = 0.4.dp
+val CardBackgroundColor: Color = Color(38, 38, 38, 77)
+val CardShape: Shape = RoundedCornerShape(12.dp)
+
+private const val PRESS_SPRING_DAMPING = 0.5f
+private const val PRESS_SPRING_STIFFNESS = 300f
+private const val PRESS_SCALE_TARGET = 0.96f
+
+/**
+ * 紧凑灵动的触觉按压反馈修饰符：
+ * - 按下时平滑缩放至 0.96f，松手 150ms 弹性回弹；
+ * - 消除系统默认水波纹涟漪，联动触觉马达直驱。
+ */
+@Composable
+fun Modifier.wearPressFeedback(
+    interactionSource: MutableInteractionSource,
+    enabled: Boolean = true,
+    hapticEnabled: Boolean = LocalHapticEnabled.current,
+    intensity: HapticIntensity = LocalHapticIntensity.current,
+): Modifier {
+    if (!enabled) return this
+
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val context = LocalContext.current
+
+    LaunchedEffect(interactionSource, hapticEnabled, intensity) {
+        if (hapticEnabled) {
+            interactionSource.interactions.collect { interaction ->
+                if (interaction is PressInteraction.Press) {
+                    AppHaptics.click(context, intensity = intensity, enabled = hapticEnabled)
+                }
+            }
+        }
+    }
+
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) PRESS_SCALE_TARGET else 1.0f,
+        animationSpec = spring(
+            dampingRatio = PRESS_SPRING_DAMPING,
+            stiffness = PRESS_SPRING_STIFFNESS,
+            visibilityThreshold = 0.001f,
+        ),
+        label = "wearPressScale",
+    )
+
+    return this.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
+object KPopCardDefaults {
+    val borderStroke: BorderStroke
+        get() = BorderStroke(
+            width = CardBorderWidth,
+            brush = Brush.linearGradient(
+                colors = listOf(CardBorderColor, Color.Transparent),
+                start = Offset.Zero,
+                end = Offset.Infinite,
+            ),
+        )
+
+    @Composable
+    fun buttonColors(
+        containerColor: Color = CardBackgroundColor,
+        contentColor: Color = Color.White,
+        disabledContainerColor: Color = CardBackgroundColor.copy(alpha = 0.2f),
+        disabledContentColor: Color = Color.White.copy(alpha = 0.38f),
+    ): ButtonColors = ButtonDefaults.buttonColors(
+        containerColor = containerColor,
+        contentColor = contentColor,
+        disabledContainerColor = disabledContainerColor,
+        disabledContentColor = disabledContentColor,
+    )
+}
+
+/**
+ * 微光渐变边框 + 半透明底色的通用卡片按钮。
+ */
+@Composable
+fun KPopCardButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape = ButtonDefaults.shape,
+    colors: ButtonColors = KPopCardDefaults.buttonColors(),
+    border: BorderStroke? = KPopCardDefaults.borderStroke,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    content: @Composable RowScope.() -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.wearPressFeedback(interactionSource, enabled = enabled),
+        enabled = enabled,
+        shape = shape,
+        colors = colors,
+        border = border,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
+
+/**
+ * 具有对角微光渐变边框和半透明暗色背景的展示卡片。
+ */
+@Composable
+fun KPopCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    shape: Shape = CardShape,
+    borderColor: Color = CardBorderColor,
+    borderWidth: Dp = CardBorderWidth,
+    backgroundColor: Color = CardBackgroundColor,
+    innerPaddingValues: PaddingValues = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+    contentAlignment: Alignment = Alignment.TopStart,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val clickableModifier = if (onClick != null) {
+        Modifier
+            .wearPressFeedback(interactionSource, enabled = true)
+            .clickable(
+                indication = null,
+                interactionSource = interactionSource,
+                onClick = onClick,
+            )
+    } else {
+        Modifier
+    }
+
+    Box(
+        modifier = modifier
+            .then(clickableModifier)
+            .clip(shape)
+            .border(
+                width = borderWidth,
+                shape = shape,
+                brush = Brush.linearGradient(
+                    listOf(borderColor, Color.Transparent),
+                    start = Offset.Zero,
+                    end = Offset.Infinite,
+                ),
+            )
+            .background(color = backgroundColor)
+            .padding(innerPaddingValues),
+        contentAlignment = contentAlignment,
+    ) {
+        content()
+    }
+}

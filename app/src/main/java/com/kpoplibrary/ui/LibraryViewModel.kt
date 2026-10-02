@@ -12,10 +12,13 @@ import com.kpoplibrary.data.DatabaseTransferManager
 import com.kpoplibrary.data.counts
 import com.kpoplibrary.data.LibraryDatabase
 import com.kpoplibrary.data.LibraryRepository
+import com.kpoplibrary.data.BirthdayUiModel
+import com.kpoplibrary.data.DebutUiModel
 import com.kpoplibrary.data.ArtistSearchItem
 import com.kpoplibrary.data.GroupSearchItem
 import com.kpoplibrary.data.CompanySearchItem
 import com.kpoplibrary.data.RandomTarget
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -56,31 +59,68 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val databaseInfo = repo.databaseInfo().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    fun getArtist(id: Long) = repo.getArtist(id)
+
+    val daysMatterState = combine(
+        repo.todayBirthdays(),
+        repo.todayDebuts()
+    ) { birthdays, debuts ->
+        val today = LocalDate.now()
+        val dayOfWeek = when (today.dayOfWeek) {
+            java.time.DayOfWeek.MONDAY -> "星期一"
+            java.time.DayOfWeek.TUESDAY -> "星期二"
+            java.time.DayOfWeek.WEDNESDAY -> "星期三"
+            java.time.DayOfWeek.THURSDAY -> "星期四"
+            java.time.DayOfWeek.FRIDAY -> "星期五"
+            java.time.DayOfWeek.SATURDAY -> "星期六"
+            java.time.DayOfWeek.SUNDAY -> "星期日"
+        }
+        val dateText = "${today.monthValue}月${today.dayOfMonth}日 · $dayOfWeek"
+        DaysMatterUiState(
+            dateText = dateText,
+            birthdays = birthdays,
+            debuts = debuts,
+            isLoaded = true
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        DaysMatterUiState()
+    )
+
+    private val _favoriteAlert = MutableStateFlow<FavoriteAlertInfo?>(null)
+    val favoriteAlert = _favoriteAlert.asStateFlow()
+
+    fun dismissFavoriteAlert() {
+        _favoriteAlert.value = null
+    }
+
+    fun checkFavoriteAlertIfNeeded(prefs: AppPreferences) {
+        val todayStr = LocalDate.now().toString()
+        if (!prefs.shouldShowAnniversaryAlert(todayStr)) return
+
+        val state = daysMatterState.value
+        if (!state.isLoaded) return
+
+        if (state.hasFavoriteEvents) {
+            _favoriteAlert.value = FavoriteAlertInfo(
+                favoriteBirthdays = state.favoriteBirthdays,
+                favoriteDebuts = state.favoriteDebuts
+            )
+        }
+        prefs.persistLastAnniversaryAlertDate(todayStr)
+    }
     fun artist(id: Long) = repo.artist(id)
-    fun getTagsList() = repo.getTagsList()
     fun tags() = repo.tags()
-    fun getTag(id: Long) = repo.getTag(id)
     fun tag(id: Long) = repo.tag(id)
-    fun getArtistTags(id: Long) = repo.getArtistTags(id)
     fun artistTags(id: Long) = repo.artistTags(id)
-    fun getArtistsByTag(id: Long) = repo.getArtistsByTag(id)
     fun artistsByTag(id: Long) = repo.artistsByTag(id)
-    fun getGroup(id: Long) = repo.getGroup(id)
     fun group(id: Long) = repo.group(id)
-    fun getCompany(id: Long) = repo.getCompany(id)
     fun company(id: Long) = repo.company(id)
-    fun getMembers(id: Long) = repo.getMembers(id)
     fun members(id: Long) = repo.members(id)
-    fun getCompanyGroups(id: Long) = repo.getCompanyGroups(id)
     fun companyGroups(id: Long) = repo.companyGroups(id)
-    fun getCompaniesList() = repo.getCompaniesList()
     val pagedCompanies = repo.pagedCompanies()
-    fun getCompanyCategoryCounts(id: Long) = repo.getCompanyCategoryCounts(id)
     fun companyCategoryCounts(id: Long) = repo.companyCategoryCounts(id)
-    fun getCategoryGroups(companyId: Long, type: String) = repo.getCategoryGroups(companyId, type)
     fun pagedGroups(companyId: Long, type: String) = repo.pagedGroups(companyId, type)
-    fun getSoloArtists(companyId: Long) = repo.getSoloArtists(companyId)
     fun pagedSoloArtists(companyId: Long) = repo.pagedSoloArtists(companyId)
     fun groupsByGeneration(generation: String) = repo.groupsByGeneration(generation)
     private val _randomTarget = MutableStateFlow<RandomTarget?>(null)
@@ -146,7 +186,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             runCatching {
                 withContext(Dispatchers.IO) {
                     databaseTransfer.apply(snapshot)
-                    repo.reloadCacheSync()
                 }
             }.onSuccess {
                 pendingImport = null
@@ -196,4 +235,25 @@ sealed interface DatabaseTransferUiState {
     data class ImportPreview(val counts: DatabaseImportCounts) : DatabaseTransferUiState
     data class Success(val message: String) : DatabaseTransferUiState
     data class Failure(val message: String) : DatabaseTransferUiState
+}
+
+@Immutable
+data class DaysMatterUiState(
+    val dateText: String = "",
+    val birthdays: List<BirthdayUiModel> = emptyList(),
+    val debuts: List<DebutUiModel> = emptyList(),
+    val isLoaded: Boolean = false
+) {
+    val favoriteBirthdays: List<BirthdayUiModel> get() = birthdays.filter { it.isFavorite }
+    val favoriteDebuts: List<DebutUiModel> get() = debuts.filter { it.isFavorite }
+    val hasFavoriteEvents: Boolean get() = favoriteBirthdays.isNotEmpty() || favoriteDebuts.isNotEmpty()
+    val isEmpty: Boolean get() = birthdays.isEmpty() && debuts.isEmpty()
+}
+
+@Immutable
+data class FavoriteAlertInfo(
+    val favoriteBirthdays: List<BirthdayUiModel>,
+    val favoriteDebuts: List<DebutUiModel>
+) {
+    val totalCount: Int get() = favoriteBirthdays.size + favoriteDebuts.size
 }

@@ -1,213 +1,64 @@
 package com.kpoplibrary.data
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+import java.time.Period
 import kotlin.random.Random
 
 class LibraryRepository(private val dao: LibraryDao) {
-    @Volatile private var companiesMap = mapOf<Long, Company>()
-    @Volatile private var groupsMap = mapOf<Long, Group>()
-    @Volatile private var artistsMap = mapOf<Long, Artist>()
-    @Volatile private var tagsMap = mapOf<Long, Tag>()
-    @Volatile private var artistTagsList = listOf<ArtistTag>()
-
-    private val scope = CoroutineScope(Dispatchers.IO)
-
-    init {
-        reloadCacheSync()
-    }
-
-    fun reloadCacheSync() {
-        runBlocking(Dispatchers.IO) {
-            try {
-                companiesMap = dao.allCompanies().associateBy { it.id }
-                groupsMap = dao.allGroups().associateBy { it.id }
-                artistsMap = dao.allArtists().associateBy { it.id }
-                tagsMap = dao.allTags().associateBy { it.id }
-                artistTagsList = dao.allArtistTags()
-            } catch (_: Exception) {
-                // Fallback if DB not ready
-            }
-        }
-    }
-
-    fun reloadCacheAsync() {
-        scope.launch {
-            try {
-                companiesMap = dao.allCompanies().associateBy { it.id }
-                groupsMap = dao.allGroups().associateBy { it.id }
-                artistsMap = dao.allArtists().associateBy { it.id }
-                tagsMap = dao.allTags().associateBy { it.id }
-                artistTagsList = dao.allArtistTags()
-            } catch (_: Exception) {}
-        }
-    }
-
-    private fun ensureCacheLoaded() {
-        if (companiesMap.isEmpty() && artistsMap.isEmpty()) {
-            reloadCacheSync()
-        }
-    }
-
-    fun getArtist(id: Long): Artist? {
-        ensureCacheLoaded()
-        return artistsMap[id]
-    }
-
-    fun getGroup(id: Long): Group? {
-        ensureCacheLoaded()
-        return groupsMap[id]
-    }
-
-    fun getCompany(id: Long): Company? {
-        ensureCacheLoaded()
-        return companiesMap[id]
-    }
-
-    fun getTag(id: Long): Tag? {
-        ensureCacheLoaded()
-        return tagsMap[id]
-    }
-
     fun artist(id: Long): Flow<Artist?> = dao.artist(id)
 
-    fun getArtistTags(artistId: Long): List<Tag> {
-        ensureCacheLoaded()
-        val tagIds = artistTagsList.filter { it.artistId == artistId }.map { it.tagId }.toSet()
-        return tagsMap.values.filter { tagIds.contains(it.id) }.sortedWith(compareBy({ it.category }, { it.name }))
-    }
+    fun artistTags(artistId: Long): Flow<List<Tag>> = dao.artistTags(artistId)
 
-    fun artistTags(artistId: Long): Flow<List<Tag>> = flowOf(getArtistTags(artistId))
+    fun artistsByTag(tagId: Long): Flow<List<ArtistLinkItem>> = dao.artistsByTag(tagId)
 
-    fun getArtistsByTag(tagId: Long): List<ArtistLinkItem> {
-        ensureCacheLoaded()
-        val artistIds = artistTagsList.filter { it.tagId == tagId }.map { it.artistId }.toSet()
-        return artistsMap.values.filter { artistIds.contains(it.id) }.map { ArtistLinkItem(it.id, it.name) }.sortedBy { it.name }
-    }
+    fun tags(): Flow<List<Tag>> = dao.tags()
 
-    fun artistsByTag(tagId: Long): Flow<List<ArtistLinkItem>> = flowOf(getArtistsByTag(tagId))
-
-    fun getTagsList(): List<Tag> {
-        ensureCacheLoaded()
-        return tagsMap.values.sortedWith(compareBy({ it.category }, { it.name }))
-    }
-
-    fun tags(): Flow<List<Tag>> = flowOf(getTagsList())
-
-    fun tag(id: Long): Flow<Tag?> = flowOf(getTag(id))
+    fun tag(id: Long): Flow<Tag?> = dao.tag(id)
 
     fun group(id: Long): Flow<Group?> = dao.group(id)
 
     fun company(id: Long): Flow<Company?> = dao.company(id)
 
-    fun getMembers(groupId: Long): List<ArtistLinkItem> {
-        ensureCacheLoaded()
-        return artistsMap.values.filter { it.groupId == groupId }.map { ArtistLinkItem(it.id, it.name) }.sortedBy { it.name }
-    }
+    fun members(groupId: Long): Flow<List<ArtistLinkItem>> = dao.members(groupId)
 
-    fun members(groupId: Long): Flow<List<ArtistLinkItem>> = flowOf(getMembers(groupId))
-
-    fun getCompanyGroups(companyId: Long): List<GroupLinkItem> {
-        ensureCacheLoaded()
-        return groupsMap.values.filter { it.companyId == companyId }.map { GroupLinkItem(it.id, it.name) }.sortedBy { it.name }
-    }
-
-    fun companyGroups(companyId: Long): Flow<List<GroupLinkItem>> = flowOf(getCompanyGroups(companyId))
+    fun companyGroups(companyId: Long): Flow<List<GroupLinkItem>> = dao.companyGroups(companyId)
 
     fun databaseInfo(): Flow<DatabaseInfo?> = dao.databaseInfo()
 
-    fun getCompaniesList(): List<CompanyBrowseItem> {
-        ensureCacheLoaded()
-        val groupCounts = groupsMap.values.groupBy { it.companyId }
-        return companiesMap.values.map { company ->
-            CompanyBrowseItem(company.id, company.name, groupCounts[company.id]?.size ?: 0)
-        }.sortedBy { it.name }
-    }
+    fun pagedCompanies(): Flow<List<CompanyBrowseItem>> = dao.companiesBrowse()
 
-    fun pagedCompanies(): Flow<List<CompanyBrowseItem>> = flowOf(getCompaniesList())
+    fun companyCategoryCounts(companyId: Long): Flow<CompanyCategoryCounts> = dao.companyCategoryCounts(companyId)
 
-    fun getCompanyCategoryCounts(companyId: Long): CompanyCategoryCounts {
-        ensureCacheLoaded()
-        val companyGroupsList = groupsMap.values.filter { it.companyId == companyId }
-        val boyCount = companyGroupsList.count { it.type == GroupType.BOY }
-        val girlCount = companyGroupsList.count { it.type == GroupType.GIRL }
-        val soloCount = artistsMap.values.count { it.companyId == companyId && it.groupId == null }
-        return CompanyCategoryCounts(boyCount, girlCount, soloCount)
-    }
+    fun pagedGroups(companyId: Long, type: String): Flow<List<GroupBrowseItem>> = dao.categoryGroups(companyId, type)
 
-    fun companyCategoryCounts(companyId: Long): Flow<CompanyCategoryCounts> = flowOf(getCompanyCategoryCounts(companyId))
+    fun pagedSoloArtists(companyId: Long): Flow<List<ArtistBrowseItem>> = dao.soloArtists(companyId)
 
-    fun getCategoryGroups(companyId: Long, type: String): List<GroupBrowseItem> {
-        ensureCacheLoaded()
-        val gType = runCatching { GroupType.valueOf(type) }.getOrNull()
-        val artistsByGroup = artistsMap.values.groupBy { it.groupId }
-        return groupsMap.values
-            .filter { it.companyId == companyId && (gType == null || it.type == gType) }
-            .map { g -> GroupBrowseItem(g.id, g.name, g.debutDate, artistsByGroup[g.id]?.size ?: 0) }
-            .sortedWith(compareByDescending<GroupBrowseItem> { it.debutDate }.thenBy { it.name })
-    }
-
-    fun pagedGroups(companyId: Long, type: String): Flow<List<GroupBrowseItem>> = flowOf(getCategoryGroups(companyId, type))
-
-    fun getSoloArtists(companyId: Long): List<ArtistBrowseItem> {
-        ensureCacheLoaded()
-        return artistsMap.values
-            .filter { it.companyId == companyId && it.groupId == null }
-            .map { ArtistBrowseItem(it.id, it.name, null) }
-            .sortedBy { it.name }
-    }
-
-    fun pagedSoloArtists(companyId: Long): Flow<List<ArtistBrowseItem>> = flowOf(getSoloArtists(companyId))
-
-    fun groupsByGeneration(generation: String): Flow<List<GroupSearchItem>> {
-        ensureCacheLoaded()
-        val gen = generation.trim()
-        val list = groupsMap.values
-            .filter { it.generation.trim() == gen }
-            .map { GroupSearchItem(it.id, it.name, it.type) }
-            .sortedWith(compareBy({ it.type }, { it.name }))
-        return flowOf(list)
-    }
+    fun groupsByGeneration(generation: String): Flow<List<GroupSearchItem>> =
+        dao.groupsByGeneration(generation.trim())
 
     fun search(query: String): SearchResults {
-        ensureCacheLoaded()
-        val text = query.trim().lowercase()
-        val matchedArtists = artistsMap.values
-            .filter { it.name.lowercase().contains(text) || it.koreanName.lowercase().contains(text) }
-            .take(30)
-            .map { ArtistSearchItem(it.id, it.name) }
-
-        val matchedGroups = groupsMap.values
-            .filter { it.name.lowercase().contains(text) || it.koreanName.lowercase().contains(text) }
-            .take(30)
-            .map { GroupSearchItem(it.id, it.name, it.type) }
-
-        val matchedCompanies = companiesMap.values
-            .filter { it.name.lowercase().contains(text) }
-            .take(30)
-            .map { CompanySearchItem(it.id, it.name) }
-
+        val text = query.trim()
         return SearchResults(
-            flowOf(matchedArtists),
-            flowOf(matchedGroups),
-            flowOf(matchedCompanies)
+            dao.searchArtists(text),
+            dao.searchGroups(text),
+            dao.searchCompanies(text)
         )
     }
 
     suspend fun randomTarget(): RandomTarget? {
-        ensureCacheLoaded()
-        val groups = groupsMap.values.toList()
-        val artists = artistsMap.values.toList()
-        val companies = companiesMap.values.toList()
-        val type = chooseRandomTargetType(groups.size, artists.size, companies.size) ?: return null
+        val groupCount = dao.groupCount()
+        val artistCount = dao.artistCount()
+        val companyCount = dao.companyCount()
+        val type = chooseRandomTargetType(groupCount, artistCount, companyCount) ?: return null
         return when (type) {
-            RandomTargetType.GROUP -> groups.randomOrNull()?.let { RandomTarget.GroupTarget(it) }
-            RandomTargetType.ARTIST -> artists.randomOrNull()?.let { RandomTarget.ArtistTarget(it) }
-            RandomTargetType.COMPANY -> companies.randomOrNull()?.let { RandomTarget.CompanyTarget(it) }
+            RandomTargetType.GROUP -> dao.groupAtOffset(Random.nextInt(groupCount))
+                ?.let { RandomTarget.GroupTarget(it) }
+            RandomTargetType.ARTIST -> dao.artistAtOffset(Random.nextInt(artistCount))
+                ?.let { RandomTarget.ArtistTarget(it) }
+            RandomTargetType.COMPANY -> dao.companyAtOffset(Random.nextInt(companyCount))
+                ?.let { RandomTarget.CompanyTarget(it) }
         }
     }
 
@@ -216,6 +67,43 @@ class LibraryRepository(private val dao: LibraryDao) {
     suspend fun setFavorite(targetId: Long, targetType: String, favorite: Boolean) {
         if (favorite) dao.insertFavorite(Favorite(targetId = targetId, targetType = targetType, createdTime = System.currentTimeMillis()))
         else dao.removeFavorite(targetId, targetType)
+    }
+
+    fun todayBirthdays(date: LocalDate = LocalDate.now()): Flow<List<BirthdayUiModel>> {
+        val monthDays = getMonthDaysForDate(date)
+        return dao.todayBirthdays(monthDays).map { list ->
+            list.map { item ->
+                BirthdayUiModel(
+                    id = item.id,
+                    name = item.name,
+                    koreanName = item.koreanName,
+                    birthday = item.birthday,
+                    groupId = item.groupId,
+                    groupName = item.groupName,
+                    age = calculateAge(item.birthday, date),
+                    isFavorite = item.isFavorite,
+                    isLeapDaySpecial = item.birthday.endsWith("-02-29") && !date.isLeapYear
+                )
+            }
+        }
+    }
+
+    fun todayDebuts(date: LocalDate = LocalDate.now()): Flow<List<DebutUiModel>> {
+        val monthDays = getMonthDaysForDate(date)
+        return dao.todayDebuts(monthDays).map { list ->
+            list.map { item ->
+                DebutUiModel(
+                    id = item.id,
+                    name = item.name,
+                    koreanName = item.koreanName,
+                    type = item.type,
+                    debutDate = item.debutDate,
+                    anniversaryYears = calculateDebutYears(item.debutDate, date),
+                    isFavorite = item.isFavorite,
+                    isLeapDaySpecial = item.debutDate.endsWith("-02-29") && !date.isLeapYear
+                )
+            }
+        }
     }
 }
 
@@ -246,3 +134,53 @@ data class SearchResults(
     val groups: Flow<List<GroupSearchItem>>,
     val companies: Flow<List<CompanySearchItem>>
 )
+
+data class BirthdayUiModel(
+    val id: Long,
+    val name: String,
+    val koreanName: String,
+    val birthday: String,
+    val groupId: Long?,
+    val groupName: String?,
+    val age: Int,
+    val isFavorite: Boolean,
+    val isLeapDaySpecial: Boolean = false
+)
+
+data class DebutUiModel(
+    val id: Long,
+    val name: String,
+    val koreanName: String,
+    val type: GroupType,
+    val debutDate: String,
+    val anniversaryYears: Int,
+    val isFavorite: Boolean,
+    val isLeapDaySpecial: Boolean = false
+)
+
+fun getMonthDaysForDate(date: LocalDate = LocalDate.now()): List<String> {
+    val mmDd = String.format("%02d-%02d", date.monthValue, date.dayOfMonth)
+    return if (!date.isLeapYear && date.monthValue == 2 && date.dayOfMonth == 28) {
+        listOf("02-28", "02-29")
+    } else {
+        listOf(mmDd)
+    }
+}
+
+fun calculateAge(birthday: String, today: LocalDate = LocalDate.now()): Int {
+    return try {
+        val birthDate = LocalDate.parse(birthday)
+        Period.between(birthDate, today).years.coerceAtLeast(0)
+    } catch (_: Exception) {
+        0
+    }
+}
+
+fun calculateDebutYears(debutDate: String, today: LocalDate = LocalDate.now()): Int {
+    return try {
+        val parsed = LocalDate.parse(debutDate)
+        (today.year - parsed.year).coerceAtLeast(0)
+    } catch (_: Exception) {
+        0
+    }
+}

@@ -149,3 +149,22 @@ data class GroupSearchItem(val id: Long, val name: String, val type: GroupType)
 data class CompanySearchItem(val id: Long, val name: String)
 data class ArtistLinkItem(val id: Long, val name: String)
 data class GroupLinkItem(val id: Long, val name: String)
+
+data class TodayBirthdayItem(
+    val id: Long,
+    val name: String,
+    val koreanName: String,
+    val birthday: String,
+    val groupId: Long?,
+    val groupName: String?,
+    val isFavorite: Boolean
+)
+
+data class TodayDebutItem(
+    val id: Long,
+    val name: String,
+    val koreanName: String,
+    val type: GroupType,
+    val debutDate: String,
+    val isFavorite: Boolean
+)
