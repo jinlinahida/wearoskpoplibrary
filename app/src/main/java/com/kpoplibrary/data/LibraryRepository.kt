@@ -1,6 +1,8 @@
 package com.kpoplibrary.data
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.Period
@@ -85,7 +87,7 @@ class LibraryRepository(private val dao: LibraryDao) {
                     isLeapDaySpecial = item.birthday.endsWith("-02-29") && !date.isLeapYear
                 )
             }
-        }
+        }.flowOn(Dispatchers.Default)
     }
 
     fun todayDebuts(date: LocalDate = LocalDate.now()): Flow<List<DebutUiModel>> {
@@ -103,7 +105,7 @@ class LibraryRepository(private val dao: LibraryDao) {
                     isLeapDaySpecial = item.debutDate.endsWith("-02-29") && !date.isLeapYear
                 )
             }
-        }
+        }.flowOn(Dispatchers.Default)
     }
 }
 

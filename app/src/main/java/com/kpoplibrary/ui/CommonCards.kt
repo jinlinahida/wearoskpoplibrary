@@ -83,17 +83,6 @@ fun Modifier.wearPressFeedback(
     if (!enabled) return this
 
     val isPressed by interactionSource.collectIsPressedAsState()
-    val context = LocalContext.current
-
-    LaunchedEffect(interactionSource, hapticEnabled, intensity) {
-        if (hapticEnabled) {
-            interactionSource.interactions.collect { interaction ->
-                if (interaction is PressInteraction.Press) {
-                    AppHaptics.click(context, intensity = intensity, enabled = hapticEnabled)
-                }
-            }
-        }
-    }
 
     val scale by animateFloatAsState(
         targetValue = if (isPressed) PRESS_SCALE_TARGET else 1.0f,
@@ -151,8 +140,17 @@ fun KPopCardButton(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     content: @Composable RowScope.() -> Unit,
 ) {
+    val hapticEnabled = LocalHapticEnabled.current
+    val intensity = LocalHapticIntensity.current
+    val context = LocalContext.current
+
     Button(
-        onClick = onClick,
+        onClick = {
+            if (hapticEnabled) {
+                AppHaptics.click(context, intensity = intensity, enabled = true)
+            }
+            onClick()
+        },
         modifier = modifier.wearPressFeedback(interactionSource, enabled = enabled),
         enabled = enabled,
         shape = shape,
@@ -180,13 +178,22 @@ fun KPopCard(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val hapticEnabled = LocalHapticEnabled.current
+    val intensity = LocalHapticIntensity.current
+    val context = LocalContext.current
+
     val clickableModifier = if (onClick != null) {
         Modifier
             .wearPressFeedback(interactionSource, enabled = true)
             .clickable(
                 indication = null,
                 interactionSource = interactionSource,
-                onClick = onClick,
+                onClick = {
+                    if (hapticEnabled) {
+                        AppHaptics.click(context, intensity = intensity, enabled = true)
+                    }
+                    onClick()
+                },
             )
     } else {
         Modifier

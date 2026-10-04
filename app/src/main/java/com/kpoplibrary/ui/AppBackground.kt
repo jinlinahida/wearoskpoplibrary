@@ -30,6 +30,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
+import androidx.compose.ui.graphics.graphicsLayer
+
 /**
  * 顶部环境光背景（Top Spotlight Ambient Background）。
  * - 纯黑底色保证 OLED 屏幕省电特性；
@@ -71,10 +73,6 @@ fun TopSpotlightBackground(
         remember { mutableFloatStateOf(1f) }
     }
 
-    val currentAlpha = ambientAlpha * breathingAlpha
-    val localDensity = LocalDensity.current
-    var circleHeight by remember { mutableStateOf(0.dp) }
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -83,19 +81,18 @@ fun TopSpotlightBackground(
         // 顶部光晕半圆：形成舞台漫反射光晕
         Box(
             modifier = Modifier
-                .offset(y = circleHeight * -0.5f)
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .alpha(currentAlpha)
+                .graphicsLayer {
+                    translationY = -size.height * 0.5f
+                    alpha = ambientAlpha * breathingAlpha
+                }
                 .background(
                     shape = CircleShape,
                     brush = Brush.radialGradient(
                         listOf(animatedColor, Color.Transparent),
                     ),
-                )
-                .onSizeChanged {
-                    circleHeight = with(localDensity) { it.height.toDp() }
-                },
+                ),
         )
         content()
     }
