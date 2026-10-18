@@ -291,7 +291,7 @@ class AppPreferences(private val context: Context) {
 private val LocalRoundMode = staticCompositionLocalOf { true }
 private val LocalRotaryEnabled = staticCompositionLocalOf { true }
 private val LocalThemeColor = staticCompositionLocalOf { ThemeColor.PURPLE }
-private val LocalAnimationsEnabled = staticCompositionLocalOf { true }
+internal val LocalAnimationsEnabled = staticCompositionLocalOf { true }
 
 @Composable
 private fun WearList(
@@ -605,12 +605,12 @@ fun RandomDiscoveryScreen(vm: LibraryViewModel, nav: NavHostController) {
                 kind = "团体",
                 name = current.item.name,
                 subtitle = current.item.koreanName,
-                lines = listOf(
-                    "所属公司：${company?.name.orEmpty()}",
-                    "出道日期：${current.item.debutDate}",
-                    "世代：第 ${current.item.generation} 代",
-                    "代表作：${current.item.representativeWorks}",
-                    current.item.description
+                fields = listOf(
+                    DetailField("所属公司", company?.name.orEmpty()),
+                    DetailField("出道日期", current.item.debutDate),
+                    DetailField("世代", formatGeneration(current.item.generation)),
+                    DetailField("代表作", current.item.representativeWorks, block = true),
+                    DetailField("简介", current.item.description, block = true),
                 ),
                 open = { nav.navigate("group/${current.item.id}") },
                 reroll = vm::discoverRandom
@@ -627,13 +627,13 @@ fun RandomDiscoveryScreen(vm: LibraryViewModel, nav: NavHostController) {
                 kind = "艺人",
                 name = current.item.name,
                 subtitle = current.item.koreanName,
-                lines = listOf(
-                    "生日：${current.item.birthday}",
-                    "所属团体：${group?.name ?: "Solo"}",
-                    "所属公司：${company?.name.orEmpty()}",
-                    "出道日期：${current.item.debutDate}",
-                    "代表作：${current.item.representativeWorks}",
-                    current.item.description
+                fields = listOf(
+                    DetailField("生日", current.item.birthday),
+                    DetailField("所属团体", group?.name ?: "Solo"),
+                    DetailField("所属公司", company?.name.orEmpty()),
+                    DetailField("出道日期", current.item.debutDate),
+                    DetailField("代表作", current.item.representativeWorks, block = true),
+                    DetailField("简介", current.item.description, block = true),
                 ),
                 open = { nav.navigate("artist/${current.item.id}") },
                 reroll = vm::discoverRandom
@@ -646,9 +646,9 @@ fun RandomDiscoveryScreen(vm: LibraryViewModel, nav: NavHostController) {
                 kind = "公司",
                 name = current.item.name,
                 subtitle = "旗下团体 ${groups.size} 个",
-                lines = listOf(
-                    current.item.description,
-                    "旗下团体：${groups.joinToString { it.name }.ifBlank { "暂无" }}"
+                fields = listOf(
+                    DetailField("旗下团体", groups.joinToString("、") { it.name }.ifBlank { "暂无" }, block = true),
+                    DetailField("简介", current.item.description, block = true),
                 ),
                 open = { nav.navigate("company/${current.item.id}") },
                 reroll = vm::discoverRandom
@@ -680,28 +680,21 @@ private fun RandomPreview(
     kind: String,
     name: String,
     subtitle: String,
-    lines: List<String>,
+    fields: List<DetailField>,
     open: () -> Unit,
     reroll: () -> Unit
 ) {
-    val visibleLines = remember(lines) { lines.filter(String::isNotBlank) }
+    val visibleFields = remember(fields) { fields.filter { it.value.isNotBlank() } }
     WearList {
         item(key = "random-title") {
             ListHeader { Text("随机发现 · $kind", style = MaterialTheme.typography.titleMedium) }
         }
         item(key = "random-card") { BrowseCard(name, subtitle.ifBlank { kind }, open) }
         items(
-            count = visibleLines.size,
-            key = { index -> "random-line-$index-${visibleLines[index].hashCode()}" }
+            count = visibleFields.size,
+            key = { index -> "random-field-$index-${visibleFields[index].label}" }
         ) { index ->
-            KPopCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = visibleLines[index],
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White,
-                    modifier = Modifier.wearMarquee()
-                )
-            }
+            DetailFieldCard(field = visibleFields[index])
         }
         item(key = "random-again") { NavButton("换一个", "重新随机发现", reroll) }
     }
@@ -1001,24 +994,28 @@ fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val artistFlow = remember(id) { vm.artist(id) }
     val item by artistFlow.collectAsStateWithLifecycle(null)
     val tags by remember(id) { vm.artistTags(id) }.collectAsStateWithLifecycle(emptyList())
-    val lines = remember(item, tags) {
-        buildList {
-            item?.chineseName?.let { add("中文名：$it") }
-            add("韩文名：${item?.koreanName.orEmpty()}")
-            item?.nationality?.let { add("国籍：$it") }
-            add("生日：${item?.birthday.orEmpty()}")
-            add("出道：${item?.debutDate.orEmpty()}")
-            item?.mbti?.let { add("MBTI：$it") }
-            item?.emoji?.let { add("代表 Emoji：$it") }
-            item?.position?.let { add("定位：$it") }
-            item?.favoriteFood?.let { add("喜欢的食物：$it") }
-            item?.favoriteColor?.let { add("喜欢的颜色：$it") }
-            item?.animalSymbol?.let { add("动物塑：$it") }
-            add("代表作品：${item?.representativeWorks.orEmpty()}")
-            item?.funFacts?.let { add("趣闻：$it") }
-            add(item?.description.orEmpty())
-            tags.forEach { add("标签：${formatTag(it.emoji, it.name)}") }
-        }
+    val fields = remember(item) {
+        item?.let { artist ->
+            listOfNotNull(
+                artist.chineseName?.let { DetailField("中文名", it) },
+                DetailField("韩文名", artist.koreanName),
+                artist.nationality?.let { DetailField("国籍", it) },
+                DetailField("生日", artist.birthday),
+                DetailField("出道", artist.debutDate),
+                artist.mbti?.let { DetailField("MBTI", it) },
+                artist.emoji?.let { DetailField("代表 Emoji", it) },
+                artist.position?.let { DetailField("定位", it) },
+                artist.favoriteFood?.let { DetailField("喜欢的食物", it) },
+                artist.favoriteColor?.let { DetailField("喜欢的颜色", it) },
+                artist.animalSymbol?.let { DetailField("动物塑", it) },
+                DetailField("代表作品", artist.representativeWorks, block = true),
+                artist.funFacts?.let { DetailField("趣闻", it, block = true) },
+                DetailField("简介", artist.description, block = true),
+            )
+        }.orEmpty()
+    }
+    val tagItems = remember(tags) {
+        tags.map { DetailTag(it.id, formatTag(it.emoji, it.name)) }
     }
     val links = remember(item?.groupId, item?.companyId) {
         listOfNotNull(
@@ -1026,18 +1023,26 @@ fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
             item?.companyId?.let { DetailLink("所属公司", "company/$it", "查看公司详情") }
         )
     }
+    val images = remember(id) { vm.artistImages(id) }
     DetailList(
         vm,
         remember(id) { FavoriteTarget(id, "artist") },
         item?.name ?: "艺人",
-        lines,
+        fields,
         links,
-        nav
+        nav,
+        images,
+        tagItems,
+        loading = item == null
     )
 }
 
 private fun formatTag(emoji: String?, name: String): String =
     if (emoji.isNullOrBlank()) "#$name" else "$emoji $name"
+
+/** 数据库里世代存的是纯数字字符串；非数字时原样展示，避免出现「第 三代 代」。 */
+private fun formatGeneration(value: String): String =
+    if (value.isNotBlank() && value.all { it.isDigit() }) "第 $value 代" else value
 
 @Composable
 fun TagLibraryScreen(vm: LibraryViewModel, nav: NavHostController) {
@@ -1118,14 +1123,16 @@ fun GroupScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val membersFlow = remember(id) { vm.members(id) }
     val item by groupFlow.collectAsStateWithLifecycle(null)
     val members by membersFlow.collectAsStateWithLifecycle(emptyList())
-    val lines = remember(item) {
-        listOf(
-            "韩文名：${item?.koreanName.orEmpty()}",
-            "出道：${item?.debutDate.orEmpty()}",
-            "世代：${item?.generation.orEmpty()}",
-            "代表作品：${item?.representativeWorks.orEmpty()}",
-            item?.description.orEmpty()
-        )
+    val fields = remember(item) {
+        item?.let { group ->
+            listOf(
+                DetailField("韩文名", group.koreanName),
+                DetailField("出道", group.debutDate),
+                DetailField("世代", formatGeneration(group.generation)),
+                DetailField("代表作品", group.representativeWorks, block = true),
+                DetailField("简介", group.description, block = true),
+            )
+        }.orEmpty()
     }
     val links = remember(item?.companyId, item?.name, members) {
         listOfNotNull(
@@ -1134,13 +1141,16 @@ fun GroupScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
             DetailLink(it.name, "artist/${it.id}", "所属团体：${item?.name.orEmpty()}")
         }
     }
+    val images = remember(id) { vm.groupImages(id) }
     DetailList(
         vm,
         remember(id) { FavoriteTarget(id, "group") },
         item?.name ?: "团体",
-        lines,
+        fields,
         links,
-        nav
+        nav,
+        images,
+        loading = item == null
     )
 }
 
@@ -1150,7 +1160,9 @@ fun CompanyScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val groupsFlow = remember(id) { vm.companyGroups(id) }
     val item by companyFlow.collectAsStateWithLifecycle(null)
     val groups by groupsFlow.collectAsStateWithLifecycle(emptyList())
-    val lines = remember(item?.description) { listOf(item?.description.orEmpty()) }
+    val fields = remember(item) {
+        item?.let { listOf(DetailField("简介", it.description, block = true)) }.orEmpty()
+    }
     val links = remember(groups) {
         groups.map { DetailLink(it.name, "group/${it.id}", "旗下团体") }
     }
@@ -1158,9 +1170,10 @@ fun CompanyScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
         vm,
         remember(id) { FavoriteTarget(id, "company") },
         item?.name ?: "公司",
-        lines,
+        fields,
         links,
-        nav
+        nav,
+        loading = item == null
     )
 }
 
@@ -1171,12 +1184,31 @@ private data class FavoriteTarget(val id: Long, val type: String)
 private data class DetailLink(val label: String, val route: String, val subtitle: String)
 
 @Composable
-private fun DetailList(vm: LibraryViewModel, target: FavoriteTarget, title: String, lines: List<String>, links: List<DetailLink>, nav: NavHostController) {
+private fun DetailList(
+    vm: LibraryViewModel,
+    target: FavoriteTarget,
+    title: String,
+    fields: List<DetailField>,
+    links: List<DetailLink>,
+    nav: NavHostController,
+    images: List<String> = emptyList(),
+    tags: List<DetailTag> = emptyList(),
+    loading: Boolean = false,
+) {
     val context = LocalContext.current
+    val animationsEnabled = LocalAnimationsEnabled.current
     val favoriteFlow = remember(target.id, target.type) { vm.isFavorite(target.id, target.type) }
     val isFavorite by favoriteFlow.collectAsStateWithLifecycle(false)
-    val visibleLines = remember(lines) { lines.filter(String::isNotBlank) }
+    val visibleFields = remember(fields) { fields.filter { it.value.isNotBlank() } }
     WearList {
+        if (images.isNotEmpty()) {
+            item(key = "detail-hero-image") {
+                HeroImageHeader(
+                    images = images,
+                    contentDescription = title
+                )
+            }
+        }
         item(key = "detail-header") {
             ListHeader { Text(title, style = MaterialTheme.typography.titleMedium) }
         }
@@ -1202,17 +1234,20 @@ private fun DetailList(vm: LibraryViewModel, target: FavoriteTarget, title: Stri
                 )
             }
         }
+        if (loading && visibleFields.isEmpty()) {
+            item(key = "detail-loading") {
+                WearLoadingIndicator("正在加载…", animationsEnabled = animationsEnabled)
+            }
+        }
         items(
-            count = visibleLines.size,
-            key = { index -> "detail-line-$index-${visibleLines[index].hashCode()}" }
+            count = visibleFields.size,
+            key = { index -> "detail-field-$index-${visibleFields[index].label}" }
         ) { index ->
-            KPopCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = visibleLines[index],
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White,
-                    modifier = Modifier.wearMarquee()
-                )
+            DetailFieldCard(field = visibleFields[index])
+        }
+        if (tags.isNotEmpty()) {
+            item(key = "detail-tags") {
+                DetailTagSection(tags = tags, onTagClick = { id -> nav.navigate("tag/$id") })
             }
         }
         items(

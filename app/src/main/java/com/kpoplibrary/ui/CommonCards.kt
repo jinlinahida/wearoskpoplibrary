@@ -37,13 +37,14 @@ import androidx.wear.compose.material3.ButtonColors
 import androidx.wear.compose.material3.ButtonDefaults
 
 /**
- * 手表端平滑走马灯修饰符：
+ * 手表端平滑走马灯修饰符：**只用于列表行里的一行式名称**，详情正文不要用它。
  * - 文本未超出容器宽度时：完全静止，0 渲染开销；
  * - 文本超出容器宽度时：停留 1.2 秒后平滑向左循环滚动；
- * - 动画开关关闭时平滑降级。
+ * - 默认跟随设置里的「启用动画」开关，关闭时保持静止截断。
  */
+@Composable
 fun Modifier.wearMarquee(
-    animationsEnabled: Boolean = true,
+    animationsEnabled: Boolean = LocalAnimationsEnabled.current,
     initialDelayMillis: Int = 1200,
     repeatDelayMillis: Int = 1200,
     iterations: Int = Int.MAX_VALUE,

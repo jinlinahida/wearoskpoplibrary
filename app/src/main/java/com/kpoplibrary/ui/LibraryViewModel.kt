@@ -110,11 +110,13 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         prefs.persistLastAnniversaryAlertDate(todayStr)
     }
     fun artist(id: Long) = repo.artist(id)
+    fun artistImages(id: Long): List<String> = com.kpoplibrary.data.ImageAssetManager.getArtistImages(id)
     fun tags() = repo.tags()
     fun tag(id: Long) = repo.tag(id)
     fun artistTags(id: Long) = repo.artistTags(id)
     fun artistsByTag(id: Long) = repo.artistsByTag(id)
     fun group(id: Long) = repo.group(id)
+    fun groupImages(id: Long): List<String> = com.kpoplibrary.data.ImageAssetManager.getGroupImages(id)
     fun company(id: Long) = repo.company(id)
     fun members(id: Long) = repo.members(id)
     fun companyGroups(id: Long) = repo.companyGroups(id)

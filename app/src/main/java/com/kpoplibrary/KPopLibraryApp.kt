@@ -2,8 +2,12 @@ package com.kpoplibrary
 
 import android.app.Application
 import androidx.room.withTransaction
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.memory.MemoryCache
 import com.kpoplibrary.data.DatabaseSeedLoader
 import com.kpoplibrary.data.DatabaseSourcePreferences
+import com.kpoplibrary.data.ImageAssetManager
 import com.kpoplibrary.data.LibraryDatabase
 import com.kpoplibrary.data.ArtistTag
 import com.kpoplibrary.data.Tag
@@ -11,9 +15,22 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class KPopLibraryApp : Application() {
+class KPopLibraryApp : Application(), ImageLoaderFactory {
+    override fun newImageLoader(): ImageLoader {
+        return ImageLoader.Builder(this)
+            .memoryCache {
+                MemoryCache.Builder(this@KPopLibraryApp)
+                    .maxSizePercent(0.15)
+                    .build()
+            }
+            .crossfade(200)
+            .respectCacheHeaders(false)
+            .build()
+    }
+
     override fun onCreate() {
         super.onCreate()
+        ImageAssetManager.init(assets)
         val database = LibraryDatabase.get(this)
         CoroutineScope(Dispatchers.IO).launch {
             val dao = database.libraryDao()
