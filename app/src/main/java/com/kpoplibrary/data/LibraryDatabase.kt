@@ -22,6 +22,7 @@ abstract class LibraryDatabase : RoomDatabase() {
         fun get(context: Context): LibraryDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(context, LibraryDatabase::class.java, "kpop_library.db")
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .fallbackToDestructiveMigration()
                 .build().also { INSTANCE = it }
         }
 

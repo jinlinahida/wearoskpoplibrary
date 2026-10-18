@@ -11,6 +11,8 @@ import com.kpoplibrary.data.ImageAssetManager
 import com.kpoplibrary.data.LibraryDatabase
 import com.kpoplibrary.data.ArtistTag
 import com.kpoplibrary.data.Tag
+import android.util.Log
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,8 +34,12 @@ class KPopLibraryApp : Application(), ImageLoaderFactory {
         super.onCreate()
         ImageAssetManager.init(assets)
         val database = LibraryDatabase.get(this)
-        CoroutineScope(Dispatchers.IO).launch {
-            val dao = database.libraryDao()
+        val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+            Log.e("KPopLibraryApp", "Uncaught exception in database initialization coroutine", throwable)
+        }
+        CoroutineScope(Dispatchers.IO + exceptionHandler).launch {
+            try {
+                val dao = database.libraryDao()
             val current = dao.databaseInfoValue()
             val customDatabase = DatabaseSourcePreferences.isCustom(this@KPopLibraryApp)
             if (current == null || !customDatabase) {
@@ -84,6 +90,9 @@ class KPopLibraryApp : Application(), ImageLoaderFactory {
                     dao.insertDatabaseInfo(seed.databaseInfo)
                 }
             }
+        } catch (e: Throwable) {
+            Log.e("KPopLibraryApp", "Failed to seed or update database on startup", e)
         }
     }
+}
 }
