@@ -320,11 +320,6 @@ private fun WearList(
             Modifier
         }
     }
-    LaunchedEffect(rotaryEnabled) {
-        if (rotaryEnabled) {
-            focusRequester.requestFocus()
-        }
-    }
     ScreenScaffold(
         scrollState = state,
         timeText = { TimeText() },
