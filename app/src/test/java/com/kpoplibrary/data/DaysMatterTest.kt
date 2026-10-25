@@ -70,12 +70,29 @@ class DaysMatterTest {
         val stateWithFav = DaysMatterUiState(
             dateText = "10月2日 · 星期五",
             birthdays = listOf(birthdayItem),
-            isLoaded = true
+            isLoaded = true,
+            isToday = false
         )
         assertFalse(stateWithFav.isEmpty)
         assertTrue(stateWithFav.hasFavoriteEvents)
+        assertFalse(stateWithFav.isToday)
         assertEquals(1, stateWithFav.favoriteBirthdays.size)
         assertEquals("Kyungmin", stateWithFav.favoriteBirthdays[0].name)
+    }
+
+    @Test
+    fun sundayFirstDayOfWeekOffsetCalculatesCorrectly() {
+        // 2026-10-01 is Thursday (value 4). 4 % 7 = 4.
+        val oct2026 = LocalDate.of(2026, 10, 1)
+        assertEquals(4, oct2026.dayOfWeek.value % 7)
+
+        // 2026-11-01 is Sunday (value 7). 7 % 7 = 0.
+        val nov2026 = LocalDate.of(2026, 11, 1)
+        assertEquals(0, nov2026.dayOfWeek.value % 7)
+
+        // 2026-12-01 is Tuesday (value 2). 2 % 7 = 2.
+        val dec2026 = LocalDate.of(2026, 12, 1)
+        assertEquals(2, dec2026.dayOfWeek.value % 7)
     }
 
     @Test

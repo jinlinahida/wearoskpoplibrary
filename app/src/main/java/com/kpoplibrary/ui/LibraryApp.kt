@@ -288,9 +288,9 @@ class AppPreferences(private val context: Context) {
     fun shouldShowAnniversaryAlert(todayStr: String): Boolean = lastAnniversaryAlertDate != todayStr
 }
 
-private val LocalRoundMode = staticCompositionLocalOf { true }
-private val LocalRotaryEnabled = staticCompositionLocalOf { true }
-private val LocalThemeColor = staticCompositionLocalOf { ThemeColor.PURPLE }
+internal val LocalRoundMode = staticCompositionLocalOf { true }
+internal val LocalRotaryEnabled = staticCompositionLocalOf { true }
+internal val LocalThemeColor = staticCompositionLocalOf { ThemeColor.PURPLE }
 internal val LocalAnimationsEnabled = staticCompositionLocalOf { true }
 
 @Composable
@@ -1306,91 +1306,159 @@ fun FavoritesScreen(vm: LibraryViewModel, open: (String) -> Unit) {
 @Composable
 fun DaysMatterScreen(vm: LibraryViewModel, nav: NavHostController) {
     val state by vm.daysMatterState.collectAsStateWithLifecycle()
+    val selectedDate by vm.selectedDaysMatterDate.collectAsStateWithLifecycle()
+    val viewingMonth by vm.calendarViewingMonth.collectAsStateWithLifecycle()
+    val eventDays by vm.monthEventDays.collectAsStateWithLifecycle()
 
-    WearList {
-        item(key = "days-matter-header") {
-            ListHeader {
-                Text(
-                    text = state.dateText.ifBlank { "今日纪念日" },
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+    var showCalendar by remember { mutableStateOf(false) }
 
-        if (state.birthdays.isNotEmpty()) {
-            item(key = "birthdays-header") {
+    Box(modifier = Modifier.fillMaxSize()) {
+        WearList {
+            item(key = "days-matter-header") {
                 ListHeader {
                     Text(
-                        text = "今日寿星 (${state.birthdays.size})",
-                        style = MaterialTheme.typography.titleSmall
+                        text = "纪念日",
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
-            items(
-                count = state.birthdays.size,
-                key = { "birthday-${state.birthdays[it].id}" }
-            ) { index ->
-                val item = state.birthdays[index]
-                val groupStr = item.groupName?.let { "$it · " } ?: ""
-                val leapStr = if (item.isLeapDaySpecial) " (闰年2.29)" else ""
-                val subtitle = "${groupStr}${item.age}岁 (${item.birthday.take(4)}年)$leapStr"
-                val title = if (item.isFavorite) "⭐ ${item.name}" else item.name
-                val secondaryText = if (item.koreanName.isNotBlank()) "${item.koreanName} · $subtitle" else subtitle
 
-                NavButton(
-                    label = title,
-                    secondary = secondaryText
+            item(key = "days-matter-date-card") {
+                KPopCardButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { showCalendar = true }
                 ) {
-                    nav.navigate("artist/${item.id}")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = state.dateText.ifBlank { "选择日期" },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White,
+                                maxLines = 1,
+                                modifier = Modifier.wearMarquee()
+                            )
+                            Text(
+                                text = if (state.isToday) "今日 (点击展开月历)" else "点击展开月历",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            text = "📅",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                    }
                 }
+            }
+
+            if (!state.isToday) {
+                item(key = "days-matter-reset-today") {
+                    NavButton("回到今天", secondary = "查看今日纪念日") {
+                        vm.resetDaysMatterDateToToday()
+                    }
+                }
+            }
+
+            val birthdayTitle = if (state.isToday) "今日寿星" else "当日寿星"
+            if (state.birthdays.isNotEmpty()) {
+                item(key = "birthdays-header") {
+                    ListHeader {
+                        Text(
+                            text = "$birthdayTitle (${state.birthdays.size})",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                    }
+                }
+                items(
+                    count = state.birthdays.size,
+                    key = { "birthday-${state.birthdays[it].id}" }
+                ) { index ->
+                    val item = state.birthdays[index]
+                    val groupStr = item.groupName?.let { "$it · " } ?: ""
+                    val leapStr = if (item.isLeapDaySpecial) " (闰年2.29)" else ""
+                    val subtitle = "${groupStr}${item.age}岁 (${item.birthday.take(4)}年)$leapStr"
+                    val title = if (item.isFavorite) "⭐ ${item.name}" else item.name
+                    val secondaryText = if (item.koreanName.isNotBlank()) "${item.koreanName} · $subtitle" else subtitle
+
+                    NavButton(
+                        label = title,
+                        secondary = secondaryText
+                    ) {
+                        nav.navigate("artist/${item.id}")
+                    }
+                }
+            }
+
+            val debutTitle = if (state.isToday) "今日出道" else "当日出道"
+            if (state.debuts.isNotEmpty()) {
+                item(key = "debuts-header") {
+                    ListHeader {
+                        Text(
+                            text = "$debutTitle (${state.debuts.size})",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                    }
+                }
+                items(
+                    count = state.debuts.size,
+                    key = { "debut-${state.debuts[it].id}" }
+                ) { index ->
+                    val item = state.debuts[index]
+                    val leapStr = if (item.isLeapDaySpecial) " (闰年2.29)" else ""
+                    val subtitle = "出道 ${item.anniversaryYears} 周年 (${item.debutDate.take(4)}年)$leapStr"
+                    val title = if (item.isFavorite) "⭐ ${item.name}" else item.name
+                    val secondaryText = if (item.koreanName.isNotBlank()) "${item.koreanName} · $subtitle" else subtitle
+
+                    NavButton(
+                        label = title,
+                        secondary = secondaryText
+                    ) {
+                        nav.navigate("group/${item.id}")
+                    }
+                }
+            }
+
+            if (state.isLoaded && state.isEmpty) {
+                item(key = "days-matter-empty") {
+                    KPopCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = if (state.isToday) "今日暂无爱豆生日或出道纪念日" else "该日暂无爱豆生日或出道纪念日",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+
+            item(key = "days-matter-back") {
+                NavButton("返回", onClick = { nav.popBackStack() })
             }
         }
 
-        if (state.debuts.isNotEmpty()) {
-            item(key = "debuts-header") {
-                ListHeader {
-                    Text(
-                        text = "今日出道 (${state.debuts.size})",
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                }
-            }
-            items(
-                count = state.debuts.size,
-                key = { "debut-${state.debuts[it].id}" }
-            ) { index ->
-                val item = state.debuts[index]
-                val leapStr = if (item.isLeapDaySpecial) " (闰年2.29)" else ""
-                val subtitle = "出道 ${item.anniversaryYears} 周年 (${item.debutDate.take(4)}年)$leapStr"
-                val title = if (item.isFavorite) "⭐ ${item.name}" else item.name
-                val secondaryText = if (item.koreanName.isNotBlank()) "${item.koreanName} · $subtitle" else subtitle
-
-                NavButton(
-                    label = title,
-                    secondary = secondaryText
-                ) {
-                    nav.navigate("group/${item.id}")
-                }
-            }
-        }
-
-        if (state.isLoaded && state.isEmpty) {
-            item(key = "days-matter-empty") {
-                KPopCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "今日暂无爱豆生日或出道纪念日",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        }
-
-        item(key = "days-matter-back") {
-            NavButton("返回", onClick = { nav.popBackStack() })
+        if (showCalendar) {
+            WearMiniCalendar(
+                viewingMonth = viewingMonth,
+                selectedDate = selectedDate,
+                eventDays = eventDays,
+                onSelectDate = { pickedDate ->
+                    vm.selectDaysMatterDate(pickedDate)
+                    showCalendar = false
+                },
+                onPreviousMonth = { vm.previousCalendarMonth() },
+                onNextMonth = { vm.nextCalendarMonth() },
+                onResetToday = {
+                    vm.resetDaysMatterDateToToday()
+                    showCalendar = false
+                },
+                onDismiss = { showCalendar = false }
+            )
         }
     }
 }

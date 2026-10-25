@@ -107,6 +107,11 @@ class LibraryRepository(private val dao: LibraryDao) {
             }
         }.flowOn(Dispatchers.Default)
     }
+
+    fun eventDaysInMonth(month: Int): Flow<Set<Int>> {
+        val monthStr = String.format("%02d", month)
+        return dao.eventDaysInMonth(monthStr).map { it.toSet() }.flowOn(Dispatchers.Default)
+    }
 }
 
 internal enum class RandomTargetType { GROUP, ARTIST, COMPANY }

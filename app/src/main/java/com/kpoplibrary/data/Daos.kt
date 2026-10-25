@@ -111,4 +111,17 @@ interface LibraryDao {
         """
     )
     fun todayDebuts(monthDays: List<String>): Flow<List<TodayDebutItem>>
+
+    @Query(
+        """
+        SELECT DISTINCT CAST(SUBSTR(birthday, 9, 2) AS INTEGER)
+        FROM artists
+        WHERE length(birthday) = 10 AND SUBSTR(birthday, 6, 2) = :monthStr
+        UNION
+        SELECT DISTINCT CAST(SUBSTR(debutDate, 9, 2) AS INTEGER)
+        FROM groups
+        WHERE length(debutDate) = 10 AND SUBSTR(debutDate, 6, 2) = :monthStr
+        """
+    )
+    fun eventDaysInMonth(monthStr: String): Flow<List<Int>>
 }

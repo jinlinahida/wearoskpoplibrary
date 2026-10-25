@@ -19,8 +19,10 @@ import com.kpoplibrary.data.GroupSearchItem
 import com.kpoplibrary.data.CompanySearchItem
 import com.kpoplibrary.data.RandomTarget
 import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -60,32 +62,67 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val databaseInfo = repo.databaseInfo().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val daysMatterState = combine(
-        repo.todayBirthdays(),
-        repo.todayDebuts()
-    ) { birthdays, debuts ->
-        val today = LocalDate.now()
-        val dayOfWeek = when (today.dayOfWeek) {
-            java.time.DayOfWeek.MONDAY -> "星期一"
-            java.time.DayOfWeek.TUESDAY -> "星期二"
-            java.time.DayOfWeek.WEDNESDAY -> "星期三"
-            java.time.DayOfWeek.THURSDAY -> "星期四"
-            java.time.DayOfWeek.FRIDAY -> "星期五"
-            java.time.DayOfWeek.SATURDAY -> "星期六"
-            java.time.DayOfWeek.SUNDAY -> "星期日"
+    private val _selectedDaysMatterDate = MutableStateFlow(LocalDate.now())
+    val selectedDaysMatterDate: StateFlow<LocalDate> = _selectedDaysMatterDate.asStateFlow()
+
+    private val _calendarViewingMonth = MutableStateFlow(YearMonth.now())
+    val calendarViewingMonth: StateFlow<YearMonth> = _calendarViewingMonth.asStateFlow()
+
+    val monthEventDays: StateFlow<Set<Int>> = _calendarViewingMonth
+        .flatMapLatest { ym -> repo.eventDaysInMonth(ym.monthValue) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    val daysMatterState = _selectedDaysMatterDate.flatMapLatest { date ->
+        combine(
+            repo.todayBirthdays(date),
+            repo.todayDebuts(date)
+        ) { birthdays, debuts ->
+            val today = LocalDate.now()
+            val isToday = date == today
+            val dayOfWeek = when (date.dayOfWeek) {
+                java.time.DayOfWeek.MONDAY -> "星期一"
+                java.time.DayOfWeek.TUESDAY -> "星期二"
+                java.time.DayOfWeek.WEDNESDAY -> "星期三"
+                java.time.DayOfWeek.THURSDAY -> "星期四"
+                java.time.DayOfWeek.FRIDAY -> "星期五"
+                java.time.DayOfWeek.SATURDAY -> "星期六"
+                java.time.DayOfWeek.SUNDAY -> "星期日"
+            }
+            val dateText = "${date.monthValue}月${date.dayOfMonth}日 · $dayOfWeek"
+            DaysMatterUiState(
+                dateText = dateText,
+                birthdays = birthdays,
+                debuts = debuts,
+                isLoaded = true,
+                isToday = isToday
+            )
         }
-        val dateText = "${today.monthValue}月${today.dayOfMonth}日 · $dayOfWeek"
-        DaysMatterUiState(
-            dateText = dateText,
-            birthdays = birthdays,
-            debuts = debuts,
-            isLoaded = true
-        )
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         DaysMatterUiState()
     )
+
+    fun selectDaysMatterDate(date: LocalDate) {
+        _selectedDaysMatterDate.value = date
+        _calendarViewingMonth.value = YearMonth.from(date)
+    }
+
+    fun resetDaysMatterDateToToday() {
+        selectDaysMatterDate(LocalDate.now())
+    }
+
+    fun setCalendarViewingMonth(ym: YearMonth) {
+        _calendarViewingMonth.value = ym
+    }
+
+    fun previousCalendarMonth() {
+        _calendarViewingMonth.value = _calendarViewingMonth.value.minusMonths(1)
+    }
+
+    fun nextCalendarMonth() {
+        _calendarViewingMonth.value = _calendarViewingMonth.value.plusMonths(1)
+    }
 
     private val _favoriteAlert = MutableStateFlow<FavoriteAlertInfo?>(null)
     val favoriteAlert = _favoriteAlert.asStateFlow()
@@ -99,7 +136,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (!prefs.shouldShowAnniversaryAlert(todayStr)) return
 
         val state = daysMatterState.value
-        if (!state.isLoaded) return
+        if (!state.isLoaded || !state.isToday) return
 
         if (state.hasFavoriteEvents) {
             _favoriteAlert.value = FavoriteAlertInfo(
@@ -244,7 +281,8 @@ data class DaysMatterUiState(
     val dateText: String = "",
     val birthdays: List<BirthdayUiModel> = emptyList(),
     val debuts: List<DebutUiModel> = emptyList(),
-    val isLoaded: Boolean = false
+    val isLoaded: Boolean = false,
+    val isToday: Boolean = true
 ) {
     val favoriteBirthdays: List<BirthdayUiModel> get() = birthdays.filter { it.isFavorite }
     val favoriteDebuts: List<DebutUiModel> get() = debuts.filter { it.isFavorite }
