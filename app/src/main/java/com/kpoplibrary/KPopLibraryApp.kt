@@ -42,18 +42,25 @@ class KPopLibraryApp : Application(), ImageLoaderFactory {
                 val dao = database.libraryDao()
             val current = dao.databaseInfoValue()
             val customDatabase = DatabaseSourcePreferences.isCustom(this@KPopLibraryApp)
-            if (current == null || !customDatabase) {
+            // 自定义数据库被迁移清空后 current 为 null，此时必须重新播种，不能沿用 custom 标记。
+            val needsSeed = current == null || !customDatabase
+            if (needsSeed) {
                 val seed = DatabaseSeedLoader.load(assets)
                 if (current != null && current.databaseVersion >= seed.databaseInfo.databaseVersion) {
                     return@launch
+                }
+                if (current == null) {
+                    DatabaseSourcePreferences.setCustom(this@KPopLibraryApp, false)
                 }
                 database.withTransaction {
                     if (DatabaseSourcePreferences.isCustom(this@KPopLibraryApp)) {
                         return@withTransaction
                     }
+                    dao.deleteAllArtistAliases()
                     dao.insertCompanies(seed.companies)
                     dao.insertGroups(seed.groups)
                     dao.insertArtists(seed.artists)
+                    dao.insertArtistAliases(seed.artistAliases)
                     // Legacy definitions are still accepted, while new JSON only needs artist.tags.
                     dao.insertTags(seed.legacyTags)
                     val tagNames = seed.artistTagNames.values

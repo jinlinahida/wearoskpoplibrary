@@ -8,6 +8,7 @@ data class DatabaseSeed(
     val companies: List<Company>,
     val groups: List<Group>,
     val artists: List<Artist>,
+    val artistAliases: List<ArtistAlias>,
     val artistTagNames: Map<Long, List<String>>,
     val legacyTags: List<Tag>,
     val legacyArtistTags: List<ArtistTag>
@@ -39,8 +40,14 @@ object DatabaseSeedLoader {
                     companyId = item.getLong("companyId"),
                     debutDate = item.optString("debutDate"),
                     generation = item.optString("generation"),
+                    generationIntl = item.optString("generationIntl")
+                        .takeIf { it.isNotBlank() }
+                        ?: deriveIntlGeneration(item.optString("debutDate")),
                     representativeWorks = item.optString("representativeWorks"),
-                    description = item.optString("description")
+                    description = item.optString("description"),
+                    careerStatus = item.optString("careerStatus", "ACTIVE"),
+                    statusDate = item.nullableString("statusDate"),
+                    statusNote = item.nullableString("statusNote")
                 )
             }
         }
@@ -85,10 +92,31 @@ object DatabaseSeedLoader {
                     favoriteFood = item.nullableString("favoriteFood"),
                     favoriteColor = item.nullableString("favoriteColor"),
                     animalSymbol = item.nullableString("animalSymbol"),
-                    funFacts = item.nullableString("funFacts")
+                    funFacts = item.nullableString("funFacts"),
+                    memberStatus = item.optString("memberStatus", "CURRENT"),
+                    lifeStatus = item.optString("lifeStatus", "ALIVE"),
+                    statusDate = item.nullableString("statusDate"),
+                    statusNote = item.nullableString("statusNote"),
+                    sourceUrl = item.nullableString("sourceUrl")
                 )
             }
         }
+        val artistAliases = root.optJSONArray("artistAliases")?.let { array ->
+            List(array.length()) { index ->
+                val item = array.getJSONObject(index)
+                ArtistAlias(
+                    id = item.optLong("id", 0),
+                    artistId = item.getLong("artistId"),
+                    name = item.getString("name").trim(),
+                    kind = item.optString("kind", "FAN_TRANSLIT"),
+                    language = item.optString("language", "zh"),
+                    isPrimary = item.optBoolean("isPrimary", false),
+                    verified = item.optBoolean("verified", true),
+                    confidence = item.optString("confidence", "MEDIUM"),
+                    source = item.nullableString("source")
+                )
+            }.filter { it.name.isNotBlank() && it.artistId > 0 }
+        } ?: emptyList()
         return DatabaseSeed(
             databaseInfo = DatabaseInfo(
                 databaseVersion = root.getInt("databaseVersion"),
@@ -97,6 +125,7 @@ object DatabaseSeedLoader {
             companies = companies,
             groups = groups,
             artists = artists,
+            artistAliases = artistAliases,
             artistTagNames = artistTagNames,
             legacyTags = legacyTags,
             legacyArtistTags = legacyArtistTags
@@ -105,4 +134,16 @@ object DatabaseSeedLoader {
 
     private fun JSONObject.nullableString(key: String): String? =
         if (!has(key) || isNull(key)) null else optString(key).takeIf { it.isNotBlank() }
+
+    /** 缺少国际口径时，按出道年份回退到通行的五代划分。 */
+    fun deriveIntlGeneration(debutDate: String): String {
+        val year = debutDate.take(4).toIntOrNull() ?: return ""
+        return when {
+            year <= 2002 -> "1"
+            year <= 2011 -> "2"
+            year <= 2017 -> "3"
+            year <= 2022 -> "4"
+            else -> "5"
+        }
+    }
 }

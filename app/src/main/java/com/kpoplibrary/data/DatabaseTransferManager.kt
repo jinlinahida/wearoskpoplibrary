@@ -15,6 +15,7 @@ data class DatabaseSnapshot(
     val companies: List<Company>,
     val groups: List<Group>,
     val artists: List<Artist>,
+    val artistAliases: List<ArtistAlias> = emptyList(),
     val tags: List<Tag>,
     val artistTags: List<ArtistTag>
 )
@@ -23,6 +24,7 @@ data class DatabaseImportCounts(
     val companies: Int,
     val groups: Int,
     val artists: Int,
+    val artistAliases: Int,
     val tags: Int,
     val artistTags: Int
 )
@@ -53,6 +55,10 @@ object DatabaseSnapshotValidator {
         }
         snapshot.artists.forEach {
             if (it.name.isBlank()) invalid("Artist ${it.id} 的 name 不能为空")
+        }
+        snapshot.artistAliases.forEach {
+            if (it.artistId <= 0) invalid("ArtistAlias 的 artistId 必须大于 0")
+            if (it.name.isBlank()) invalid("ArtistAlias 的 name 不能为空")
         }
         snapshot.tags.forEach {
             if (it.name.isBlank()) invalid("Tag ${it.id} 的 name 不能为空")
@@ -98,6 +104,16 @@ object DatabaseSnapshotValidator {
                 invalid("ArtistTag 关系重复：Artist ${relation.artistId} / Tag ${relation.tagId}")
             }
         }
+
+        val aliasKeys = hashSetOf<Pair<Long, String>>()
+        snapshot.artistAliases.forEach { alias ->
+            if (alias.artistId !in artistIds) {
+                invalid("ArtistAlias 引用了不存在的 Artist ${alias.artistId}")
+            }
+            if (!aliasKeys.add(alias.artistId to alias.name)) {
+                invalid("ArtistAlias 重复：Artist ${alias.artistId} / ${alias.name}")
+            }
+        }
     }
 
     private fun requireUniquePositiveIds(type: String, ids: List<Long>) {
@@ -138,16 +154,23 @@ object DatabaseJsonCodec {
                 } catch (_: IllegalArgumentException) {
                     invalid("$path.type 无效：$rawType")
                 }
+                val debutDate = item.requiredString("debutDate", path)
                 Group(
                     id = item.requiredLong("id", path),
                     name = item.requiredString("name", path),
                     koreanName = item.requiredString("koreanName", path),
                     type = type,
                     companyId = item.requiredLong("companyId", path),
-                    debutDate = item.requiredString("debutDate", path),
+                    debutDate = debutDate,
                     generation = item.requiredString("generation", path),
+                    generationIntl = item.optionalString("generationIntl", path)
+                        .takeIf { it.isNotBlank() }
+                        ?: DatabaseSeedLoader.deriveIntlGeneration(debutDate),
                     representativeWorks = item.requiredString("representativeWorks", path),
-                    description = item.requiredString("description", path)
+                    description = item.requiredString("description", path),
+                    careerStatus = item.optionalString("careerStatus", path).ifBlank { "ACTIVE" },
+                    statusDate = item.optionalNullableString("statusDate", path),
+                    statusNote = item.optionalNullableString("statusNote", path)
                 )
             }
             val embeddedTagNames = linkedMapOf<Long, List<String>>()
@@ -172,7 +195,12 @@ object DatabaseJsonCodec {
                     favoriteFood = item.optionalNullableString("favoriteFood", path),
                     favoriteColor = item.optionalNullableString("favoriteColor", path),
                     animalSymbol = item.optionalNullableString("animalSymbol", path),
-                    funFacts = item.optionalNullableString("funFacts", path)
+                    funFacts = item.optionalNullableString("funFacts", path),
+                    memberStatus = item.optionalString("memberStatus", path).ifBlank { "CURRENT" },
+                    lifeStatus = item.optionalString("lifeStatus", path).ifBlank { "ALIVE" },
+                    statusDate = item.optionalNullableString("statusDate", path),
+                    statusNote = item.optionalNullableString("statusNote", path),
+                    sourceUrl = item.optionalNullableString("sourceUrl", path)
                 )
             }
 
@@ -213,6 +241,20 @@ object DatabaseJsonCodec {
                 }
             }
 
+            val artistAliases = root.optJSONArray("artistAliases")?.mapObjects("ArtistAlias") { item, path ->
+                ArtistAlias(
+                    id = item.optionalLong("id", path) ?: 0,
+                    artistId = item.requiredLong("artistId", path),
+                    name = item.requiredString("name", path).trim(),
+                    kind = item.optionalString("kind", path).ifBlank { "FAN_TRANSLIT" },
+                    language = item.optionalString("language", path).ifBlank { "zh" },
+                    isPrimary = item.optionalBoolean("isPrimary", path) ?: false,
+                    verified = item.optionalBoolean("verified", path) ?: true,
+                    confidence = item.optionalString("confidence", path).ifBlank { "MEDIUM" },
+                    source = item.optionalNullableString("source", path)
+                )
+            }?.toMutableList() ?: mutableListOf()
+
             val snapshot = DatabaseSnapshot(
                 databaseInfo = DatabaseInfo(
                     databaseVersion = root.requiredInt("databaseVersion", "根对象"),
@@ -221,6 +263,7 @@ object DatabaseJsonCodec {
                 companies = companies,
                 groups = groups,
                 artists = artists,
+                artistAliases = artistAliases,
                 tags = tags,
                 artistTags = topLevelRelations
             )
@@ -257,8 +300,12 @@ object DatabaseJsonCodec {
                         put("companyId", group.companyId)
                         put("debutDate", group.debutDate)
                         put("generation", group.generation)
+                        put("generationIntl", group.generationIntl)
                         put("representativeWorks", group.representativeWorks)
                         put("description", group.description)
+                        put("careerStatus", group.careerStatus)
+                        putNullable("statusDate", group.statusDate)
+                        putNullable("statusNote", group.statusNote)
                     })
                 }
             })
@@ -283,6 +330,26 @@ object DatabaseJsonCodec {
                         put("companyId", artist.companyId)
                         put("representativeWorks", artist.representativeWorks)
                         put("description", artist.description)
+                        put("memberStatus", artist.memberStatus)
+                        put("lifeStatus", artist.lifeStatus)
+                        putNullable("statusDate", artist.statusDate)
+                        putNullable("statusNote", artist.statusNote)
+                        putNullable("sourceUrl", artist.sourceUrl)
+                    })
+                }
+            })
+            put("artistAliases", JSONArray().apply {
+                snapshot.artistAliases.forEach { alias ->
+                    put(JSONObject().apply {
+                        if (alias.id > 0) put("id", alias.id)
+                        put("artistId", alias.artistId)
+                        put("name", alias.name)
+                        put("kind", alias.kind)
+                        put("language", alias.language)
+                        put("isPrimary", alias.isPrimary)
+                        put("verified", alias.verified)
+                        put("confidence", alias.confidence)
+                        putNullable("source", alias.source)
                     })
                 }
             })
@@ -329,6 +396,26 @@ object DatabaseJsonCodec {
         if (!has(key) || isNull(key)) return null
         val value = get(key)
         if (value !is String) invalid("$path.$key 必须是字符串或 null")
+        return value
+    }
+
+    /** 读可选字符串；旧版本导出的文件缺少新字段时返回空串。 */
+    private fun JSONObject.optionalString(key: String, path: String): String {
+        if (!has(key) || isNull(key)) return ""
+        val value = get(key)
+        if (value !is String) invalid("$path.$key 必须是字符串")
+        return value
+    }
+
+    private fun JSONObject.optionalLong(key: String, path: String): Long? {
+        if (!has(key) || isNull(key)) return null
+        return requiredLong(key, path)
+    }
+
+    private fun JSONObject.optionalBoolean(key: String, path: String): Boolean? {
+        if (!has(key) || isNull(key)) return null
+        val value = get(key)
+        if (value !is Boolean) invalid("$path.$key 必须是布尔值")
         return value
     }
 
@@ -420,6 +507,7 @@ class DatabaseTransferManager(
         try {
             database.withTransaction {
                 dao.deleteAllArtistTags()
+                dao.deleteAllArtistAliases()
                 dao.deleteAllArtists()
                 dao.deleteAllGroups()
                 dao.deleteAllCompanies()
@@ -429,6 +517,7 @@ class DatabaseTransferManager(
                 dao.insertCompanies(snapshot.companies)
                 dao.insertGroups(snapshot.groups)
                 dao.insertArtists(snapshot.artists)
+                dao.insertArtistAliases(snapshot.artistAliases)
                 dao.insertTags(snapshot.tags)
                 dao.insertArtistTags(snapshot.artistTags)
                 dao.insertDatabaseInfo(snapshot.databaseInfo)
@@ -449,6 +538,7 @@ class DatabaseTransferManager(
                 companies = dao.allCompanies(),
                 groups = dao.allGroups(),
                 artists = dao.allArtists(),
+                artistAliases = dao.allArtistAliases(),
                 tags = dao.allTags(),
                 artistTags = dao.allArtistTags()
             )
@@ -484,6 +574,7 @@ fun DatabaseSnapshot.counts() = DatabaseImportCounts(
     companies = companies.size,
     groups = groups.size,
     artists = artists.size,
+    artistAliases = artistAliases.size,
     tags = tags.size,
     artistTags = artistTags.size
 )

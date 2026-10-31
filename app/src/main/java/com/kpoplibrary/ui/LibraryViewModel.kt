@@ -147,6 +147,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         prefs.persistLastAnniversaryAlertDate(todayStr)
     }
     fun artist(id: Long) = repo.artist(id)
+    fun artistAliases(id: Long) = repo.artistAliases(id)
     fun artistImages(id: Long): List<String> = com.kpoplibrary.data.ImageAssetManager.getArtistImages(id)
     fun tags() = repo.tags()
     fun tag(id: Long) = repo.tag(id)
@@ -161,7 +162,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun companyCategoryCounts(id: Long) = repo.companyCategoryCounts(id)
     fun pagedGroups(companyId: Long, type: String) = repo.pagedGroups(companyId, type)
     fun pagedSoloArtists(companyId: Long) = repo.pagedSoloArtists(companyId)
-    fun groupsByGeneration(generation: String) = repo.groupsByGeneration(generation)
+    fun groupsByGeneration(generation: String, international: Boolean) =
+        repo.groupsByGeneration(generation, international)
     private val _randomTarget = MutableStateFlow<RandomTarget?>(null)
     val randomTarget = _randomTarget.asStateFlow()
     private val _randomLoading = MutableStateFlow(false)

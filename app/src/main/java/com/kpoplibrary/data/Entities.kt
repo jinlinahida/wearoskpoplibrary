@@ -26,9 +26,16 @@ data class Group(
     val type: GroupType,
     val companyId: Long,
     val debutDate: String,
+    /** 中国粉圈口径（六代）。 */
     val generation: String,
+    /** 国际口径（五代）。 */
+    val generationIntl: String = "",
     val representativeWorks: String,
-    val description: String
+    val description: String,
+    /** ACTIVE / HIATUS / DISBANDED */
+    val careerStatus: String = "ACTIVE",
+    val statusDate: String? = null,
+    val statusNote: String? = null
 )
 
 @Entity(
@@ -56,7 +63,40 @@ data class Artist(
     val favoriteFood: String?,
     val favoriteColor: String?,
     val animalSymbol: String?,
-    val funFacts: String?
+    val funFacts: String?,
+    /** CURRENT / FORMER */
+    val memberStatus: String = "CURRENT",
+    /** ALIVE / DECEASED */
+    val lifeStatus: String = "ALIVE",
+    val statusDate: String? = null,
+    val statusNote: String? = null,
+    val sourceUrl: String? = null
+)
+
+@Entity(
+    tableName = "artist_aliases",
+    foreignKeys = [
+        ForeignKey(
+            entity = Artist::class,
+            parentColumns = ["id"],
+            childColumns = ["artistId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [androidx.room.Index("artistId")]
+)
+data class ArtistAlias(
+    @androidx.room.PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val artistId: Long,
+    val name: String,
+    /** OFFICIAL_HANJA / OFFICIAL_CN / STAGE_CN / FAN_TRANSLIT / NICKNAME / MISSPELLING / ROMANIZED / KOREAN / JAPANESE */
+    val kind: String,
+    val language: String = "zh",
+    val isPrimary: Boolean = false,
+    val verified: Boolean = true,
+    /** HIGH / MEDIUM / LOW */
+    val confidence: String = "MEDIUM",
+    val source: String? = null
 )
 
 @Entity(tableName = "tags")

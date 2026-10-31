@@ -37,8 +37,11 @@ class LibraryRepository(private val dao: LibraryDao) {
 
     fun pagedSoloArtists(companyId: Long): Flow<List<ArtistBrowseItem>> = dao.soloArtists(companyId)
 
-    fun groupsByGeneration(generation: String): Flow<List<GroupSearchItem>> =
-        dao.groupsByGeneration(generation.trim())
+    fun artistAliases(artistId: Long): Flow<List<ArtistAlias>> = dao.artistAliases(artistId)
+
+    fun groupsByGeneration(generation: String, international: Boolean): Flow<List<GroupSearchItem>> =
+        if (international) dao.groupsByGenerationIntl(generation.trim())
+        else dao.groupsByGeneration(generation.trim())
 
     fun search(query: String): SearchResults {
         val text = query.trim()

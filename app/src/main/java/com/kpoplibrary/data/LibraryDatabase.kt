@@ -12,7 +12,20 @@ class Converters {
     @TypeConverter fun toType(value: String) = GroupType.valueOf(value)
 }
 
-@Database(entities = [Artist::class, Group::class, Company::class, DatabaseInfo::class, Favorite::class, Tag::class, ArtistTag::class], version = 4, exportSchema = true)
+@Database(
+    entities = [
+        Artist::class,
+        Group::class,
+        Company::class,
+        DatabaseInfo::class,
+        Favorite::class,
+        Tag::class,
+        ArtistTag::class,
+        ArtistAlias::class
+    ],
+    version = 5,
+    exportSchema = true
+)
 @TypeConverters(Converters::class)
 abstract class LibraryDatabase : RoomDatabase() {
     abstract fun libraryDao(): LibraryDao
@@ -21,7 +34,7 @@ abstract class LibraryDatabase : RoomDatabase() {
         @Volatile private var INSTANCE: LibraryDatabase? = null
         fun get(context: Context): LibraryDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(context, LibraryDatabase::class.java, "kpop_library.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .fallbackToDestructiveMigration()
                 .build().also { INSTANCE = it }
         }
@@ -58,6 +71,51 @@ abstract class LibraryDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_artist_tags_artistId ON artist_tags(artistId)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_artist_tags_tagId ON artist_tags(tagId)")
                 db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_artist_tags_artistId_tagId ON artist_tags(artistId, tagId)")
+            }
+        }
+
+        private val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE groups ADD COLUMN generationIntl TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE groups ADD COLUMN careerStatus TEXT NOT NULL DEFAULT 'ACTIVE'")
+                db.execSQL("ALTER TABLE groups ADD COLUMN statusDate TEXT")
+                db.execSQL("ALTER TABLE groups ADD COLUMN statusNote TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN memberStatus TEXT NOT NULL DEFAULT 'CURRENT'")
+                db.execSQL("ALTER TABLE artists ADD COLUMN lifeStatus TEXT NOT NULL DEFAULT 'ALIVE'")
+                db.execSQL("ALTER TABLE artists ADD COLUMN statusDate TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN statusNote TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN sourceUrl TEXT")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS artist_aliases (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        artistId INTEGER NOT NULL,
+                        name TEXT NOT NULL,
+                        kind TEXT NOT NULL,
+                        language TEXT NOT NULL,
+                        isPrimary INTEGER NOT NULL,
+                        verified INTEGER NOT NULL,
+                        confidence TEXT NOT NULL,
+                        source TEXT,
+                        FOREIGN KEY(artistId) REFERENCES artists(id) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_artist_aliases_artistId ON artist_aliases(artistId)")
+
+                // 旧库按出道年份回填国际口径，随后种子数据会覆盖为人工核对值。
+                db.execSQL(
+                    """
+                    UPDATE groups SET generationIntl = CASE
+                        WHEN CAST(SUBSTR(debutDate, 1, 4) AS INTEGER) <= 2002 THEN '1'
+                        WHEN CAST(SUBSTR(debutDate, 1, 4) AS INTEGER) <= 2011 THEN '2'
+                        WHEN CAST(SUBSTR(debutDate, 1, 4) AS INTEGER) <= 2017 THEN '3'
+                        WHEN CAST(SUBSTR(debutDate, 1, 4) AS INTEGER) <= 2022 THEN '4'
+                        ELSE '5'
+                    END
+                    WHERE length(debutDate) = 10 AND SUBSTR(debutDate, 1, 4) GLOB '[0-9][0-9][0-9][0-9]'
+                    """.trimIndent()
+                )
             }
         }
 

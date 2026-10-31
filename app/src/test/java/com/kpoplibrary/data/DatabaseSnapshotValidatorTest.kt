@@ -115,6 +115,7 @@ class DatabaseSnapshotValidatorTest {
                 funFacts = null
             )
         ),
+        artistAliases = emptyList(),
         tags = listOf(Tag(id = 1, name = "Tag", emoji = null, category = "general")),
         artistTags = listOf(ArtistTag(id = 1, artistId = 1, tagId = 1))
     )

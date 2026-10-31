@@ -9,7 +9,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface LibraryDao {
-    @Query("SELECT id, name FROM artists WHERE name LIKE '%' || :query || '%' OR koreanName LIKE '%' || :query || '%' LIMIT 30")
+    @Query(
+        """
+        SELECT id, name FROM artists
+        WHERE name LIKE '%' || :query || '%'
+           OR koreanName LIKE '%' || :query || '%'
+           OR chineseName LIKE '%' || :query || '%'
+           OR id IN (SELECT artistId FROM artist_aliases WHERE name LIKE '%' || :query || '%')
+        LIMIT 30
+        """
+    )
     fun searchArtists(query: String): Flow<List<ArtistSearchItem>>
     @Query("SELECT id, name, type FROM groups WHERE name LIKE '%' || :query || '%' OR koreanName LIKE '%' || :query || '%' LIMIT 30")
     fun searchGroups(query: String): Flow<List<GroupSearchItem>>
@@ -35,6 +44,9 @@ interface LibraryDao {
     @Query("SELECT * FROM artists ORDER BY id") suspend fun allArtists(): List<Artist>
     @Query("SELECT * FROM tags ORDER BY id") suspend fun allTags(): List<Tag>
     @Query("SELECT * FROM artist_tags ORDER BY id") suspend fun allArtistTags(): List<ArtistTag>
+    @Query("SELECT * FROM artist_aliases ORDER BY artistId, id") suspend fun allArtistAliases(): List<ArtistAlias>
+    @Query("SELECT * FROM artist_aliases WHERE artistId = :artistId ORDER BY isPrimary DESC, CASE confidence WHEN 'HIGH' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END, id")
+    fun artistAliases(artistId: Long): Flow<List<ArtistAlias>>
     @Query("SELECT c.id, c.name, COUNT(g.id) AS groupCount FROM companies c LEFT JOIN groups g ON g.companyId = c.id GROUP BY c.id ORDER BY c.name")
     fun pagedCompanies(): PagingSource<Int, CompanyBrowseItem>
     @Query("SELECT c.id, c.name, COUNT(g.id) AS groupCount FROM companies c LEFT JOIN groups g ON g.companyId = c.id GROUP BY c.id ORDER BY c.name")
@@ -51,6 +63,8 @@ interface LibraryDao {
     fun soloArtists(companyId: Long): Flow<List<ArtistBrowseItem>>
     @Query("SELECT id, name, type FROM groups WHERE TRIM(generation) = :generation ORDER BY type, name")
     fun groupsByGeneration(generation: String): Flow<List<GroupSearchItem>>
+    @Query("SELECT id, name, type FROM groups WHERE TRIM(generationIntl) = :generation ORDER BY type, name")
+    fun groupsByGenerationIntl(generation: String): Flow<List<GroupSearchItem>>
     @Query("SELECT COUNT(*) FROM groups") suspend fun groupCount(): Int
     @Query("SELECT COUNT(*) FROM artists") suspend fun artistCount(): Int
     @Query("SELECT COUNT(*) FROM companies") suspend fun companyCount(): Int
@@ -67,6 +81,7 @@ interface LibraryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertArtists(items: List<Artist>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertTags(items: List<Tag>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertArtistTags(items: List<ArtistTag>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertArtistAliases(items: List<ArtistAlias>)
     @Query("DELETE FROM artist_tags WHERE artistId IN (:artistIds)")
     suspend fun deleteArtistTagsForArtists(artistIds: List<Long>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertDatabaseInfo(item: DatabaseInfo)
@@ -74,6 +89,7 @@ interface LibraryDao {
     @Query("DELETE FROM favorites WHERE targetId = :targetId AND targetType = :targetType")
     suspend fun removeFavorite(targetId: Long, targetType: String)
     @Query("DELETE FROM artist_tags") suspend fun deleteAllArtistTags()
+    @Query("DELETE FROM artist_aliases") suspend fun deleteAllArtistAliases()
     @Query("DELETE FROM artists") suspend fun deleteAllArtists()
     @Query("DELETE FROM groups") suspend fun deleteAllGroups()
     @Query("DELETE FROM companies") suspend fun deleteAllCompanies()

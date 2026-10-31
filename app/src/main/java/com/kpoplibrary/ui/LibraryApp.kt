@@ -77,6 +77,8 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import com.kpoplibrary.BuildConfig
+import com.kpoplibrary.data.Artist
+import com.kpoplibrary.data.Group
 import com.kpoplibrary.data.GroupSearchItem
 import com.kpoplibrary.data.GroupType
 import com.kpoplibrary.data.RandomTarget
@@ -140,12 +142,17 @@ fun LibraryApp(vm: LibraryViewModel) {
                         composable("browse_company/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                             BrowseCompanyScreen(vm, it.arguments!!.getLong("id"), nav)
                         }
-                        composable("generations") { GenerationSelectionScreen(nav) }
+                        composable("generations") { GenerationSelectionScreen(prefs, nav) }
                         composable(
                             "generation/{value}",
                             arguments = listOf(navArgument("value") { type = NavType.StringType })
                         ) {
-                            GenerationGroupsScreen(vm, it.arguments!!.getString("value")!!, nav)
+                            GenerationGroupsScreen(
+                                vm,
+                                it.arguments!!.getString("value")!!,
+                                prefs.generationInternational,
+                                nav
+                            )
                         }
                         composable("random") { RandomDiscoveryScreen(vm, nav) }
                         composable(
@@ -228,6 +235,10 @@ class AppPreferences(private val context: Context) {
         private set
     var filter by mutableStateOf(store.getString("filter", "全部") ?: "全部")
         private set
+    /** CN = 中国粉圈六代（默认）；INTL = 国际五代。 */
+    var generationStandard by mutableStateOf(store.getString("generation_standard", "CN") ?: "CN")
+        private set
+    val generationInternational: Boolean get() = generationStandard == "INTL"
     var animations by mutableStateOf(store.getBoolean("animations", true))
         private set
     var rotaryEnabled by mutableStateOf(store.getBoolean("rotary", true))
@@ -273,6 +284,10 @@ class AppPreferences(private val context: Context) {
     fun persistScale(value: String) { scale = value; store.edit().putString("scale", value).apply() }
     fun persistRoundMode(value: Boolean) { roundMode = value; store.edit().putBoolean("round", value).apply() }
     fun persistFilter(value: String) { filter = value; store.edit().putString("filter", value).apply() }
+    fun persistGenerationStandard(value: String) {
+        generationStandard = value
+        store.edit().putString("generation_standard", value).apply()
+    }
     fun persistAnimations(value: Boolean) { animations = value; store.edit().putBoolean("animations", value).apply() }
     fun persistRotaryEnabled(value: Boolean) { rotaryEnabled = value; store.edit().putBoolean("rotary", value).apply() }
     fun persistHapticEnabled(value: Boolean) { hapticEnabled = value; store.edit().putBoolean("haptic_enabled", value).apply() }
@@ -431,7 +446,7 @@ fun BrowseCompaniesScreen(
             ListHeader { Text("K-POP 浏览", style = MaterialTheme.typography.titleMedium) }
         }
         item(key = "browse-generations") {
-            NavButton("按世代浏览", "第 1 代至第 6 代", openGenerations)
+            NavButton("按世代浏览", "中国六代 / 国际五代", openGenerations)
         }
         item(key = "browse-random") {
             NavButton("随机发现", "团体 · 艺人 · 公司", openRandom)
@@ -532,35 +547,49 @@ fun BrowseCategoryScreen(vm: LibraryViewModel, companyId: Long, type: String, na
 }
 
 @Composable
-fun GenerationSelectionScreen(nav: NavHostController) {
+fun GenerationSelectionScreen(prefs: AppPreferences, nav: NavHostController) {
+    val international = prefs.generationInternational
+    val maxGeneration = if (international) 5 else 6
+    val standardLabel = if (international) "国际五代" else "中国粉圈六代"
     WearList {
         item(key = "generations-header") {
-            ListHeader { Text("K-pop 世代", style = MaterialTheme.typography.titleMedium) }
+            ListHeader { Text("K-pop 世代 · $standardLabel", style = MaterialTheme.typography.titleMedium) }
         }
-        (1..6).forEach { generation ->
+        (1..maxGeneration).forEach { generation ->
             item(key = "generation-$generation") {
                 NavButton("第 $generation 代", "查看该世代团体") {
                     nav.navigate("generation/$generation")
                 }
             }
         }
+        item(key = "generations-settings") {
+            NavButton("切换世代口径", "当前：$standardLabel") {
+                prefs.persistGenerationStandard(if (international) "CN" else "INTL")
+            }
+        }
     }
 }
 
 @Composable
-fun GenerationGroupsScreen(vm: LibraryViewModel, generation: String, nav: NavHostController) {
-    val groupsFlow = remember(generation) { vm.groupsByGeneration(generation) }
+fun GenerationGroupsScreen(
+    vm: LibraryViewModel,
+    generation: String,
+    international: Boolean,
+    nav: NavHostController
+) {
+    val groupsFlow = remember(generation, international) { vm.groupsByGeneration(generation, international) }
     val groups by groupsFlow.collectAsStateWithLifecycle(emptyList())
     val boyGroups = remember(groups) { groups.filter { it.type == GroupType.BOY } }
     val girlGroups = remember(groups) { groups.filter { it.type == GroupType.GIRL } }
     val mixedGroups = remember(groups) { groups.filter { it.type == GroupType.MIXED } }
+    val standardLabel = if (international) "国际" else "中国粉圈"
     WearList {
         item(key = "gen-header") {
-            ListHeader { Text("第 $generation 代", style = MaterialTheme.typography.titleMedium) }
+            ListHeader { Text("第 $generation 代 · $standardLabel", style = MaterialTheme.typography.titleMedium) }
         }
-        generationSection("女团", generation, girlGroups, nav)
-        generationSection("男团", generation, boyGroups, nav)
-        generationSection("混合团体", generation, mixedGroups, nav)
+        generationSection("女团", generation, standardLabel, girlGroups, nav)
+        generationSection("男团", generation, standardLabel, boyGroups, nav)
+        generationSection("混合团体", generation, standardLabel, mixedGroups, nav)
         if (groups.isEmpty()) item(key = "gen-empty") { Text("该世代暂无团体", style = MaterialTheme.typography.bodyMedium) }
     }
 }
@@ -568,6 +597,7 @@ fun GenerationGroupsScreen(vm: LibraryViewModel, generation: String, nav: NavHos
 private fun ScalingLazyListScope.generationSection(
     title: String,
     generation: String,
+    standardLabel: String,
     groups: List<GroupSearchItem>,
     nav: NavHostController
 ) {
@@ -577,7 +607,7 @@ private fun ScalingLazyListScope.generationSection(
     }
     groups.forEach { group ->
         item(key = "generation-group-${group.id}") {
-            BrowseCard(group.name, "第 $generation 代 · $title") {
+            BrowseCard(group.name, "第 $generation 代 · $standardLabel · $title") {
                 nav.navigate("group/${group.id}")
             }
         }
@@ -603,7 +633,7 @@ fun RandomDiscoveryScreen(vm: LibraryViewModel, nav: NavHostController) {
                 fields = listOf(
                     DetailField("所属公司", company?.name.orEmpty()),
                     DetailField("出道日期", current.item.debutDate),
-                    DetailField("世代", formatGeneration(current.item.generation)),
+                    DetailField("世代", formatGenerationDual(current.item.generation, current.item.generationIntl)),
                     DetailField("代表作", current.item.representativeWorks, block = true),
                     DetailField("简介", current.item.description, block = true),
                 ),
@@ -989,14 +1019,25 @@ fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val artistFlow = remember(id) { vm.artist(id) }
     val item by artistFlow.collectAsStateWithLifecycle(null)
     val tags by remember(id) { vm.artistTags(id) }.collectAsStateWithLifecycle(emptyList())
-    val fields = remember(item) {
+    val aliases by remember(id) { vm.artistAliases(id) }.collectAsStateWithLifecycle(emptyList())
+    val chineseNames = remember(item, aliases) {
+        val aliasNames = aliases
+            .filter {
+                it.verified && it.language == "zh" &&
+                    it.kind in setOf("OFFICIAL_HANJA", "OFFICIAL_CN", "STAGE_CN", "FAN_TRANSLIT")
+            }
+            .map { it.name }
+        (listOfNotNull(item?.chineseName) + aliasNames).distinct()
+    }
+    val fields = remember(item, chineseNames) {
         item?.let { artist ->
             listOfNotNull(
-                artist.chineseName?.let { DetailField("中文名", it) },
+                chineseNames.takeIf { it.isNotEmpty() }?.let { DetailField("中文名", it.joinToString(" / ")) },
                 DetailField("韩文名", artist.koreanName),
                 artist.nationality?.let { DetailField("国籍", it) },
                 DetailField("生日", artist.birthday),
                 DetailField("出道", artist.debutDate),
+                formatArtistStatus(artist)?.let { DetailField("状态", it, block = true) },
                 artist.mbti?.let { DetailField("MBTI", it) },
                 artist.emoji?.let { DetailField("代表 Emoji", it) },
                 artist.position?.let { DetailField("定位", it) },
@@ -1035,9 +1076,36 @@ fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
 private fun formatTag(emoji: String?, name: String): String =
     if (emoji.isNullOrBlank()) "#$name" else "$emoji $name"
 
+private fun formatGroupStatus(group: Group): String? {
+    if (group.careerStatus == "ACTIVE") return null
+    val label = when (group.careerStatus) {
+        "DISBANDED" -> "已解散"
+        "HIATUS" -> "暂停活动"
+        else -> group.careerStatus
+    }
+    return listOfNotNull(label, group.statusDate?.takeIf { it.isNotBlank() }, group.statusNote?.takeIf { it.isNotBlank() })
+        .joinToString(" · ")
+}
+
+private fun formatArtistStatus(artist: Artist): String? {
+    val labels = buildList {
+        if (artist.memberStatus == "FORMER") add("已退团")
+        if (artist.lifeStatus == "DECEASED") add("已故")
+    }
+    if (labels.isEmpty()) return null
+    return (labels + listOfNotNull(artist.statusDate?.takeIf { it.isNotBlank() }, artist.statusNote?.takeIf { it.isNotBlank() }))
+        .joinToString(" · ")
+}
+
 /** 数据库里世代存的是纯数字字符串；非数字时原样展示，避免出现「第 三代 代」。 */
 private fun formatGeneration(value: String): String =
     if (value.isNotBlank() && value.all { it.isDigit() }) "第 $value 代" else value
+
+private fun formatGenerationDual(cn: String, intl: String): String {
+    val cnText = if (cn.isNotBlank()) "${formatGeneration(cn)}（中国粉圈）" else ""
+    val intlText = if (intl.isNotBlank()) "${formatGeneration(intl)}（国际）" else ""
+    return listOf(cnText, intlText).filter { it.isNotBlank() }.joinToString(" / ")
+}
 
 @Composable
 fun TagLibraryScreen(vm: LibraryViewModel, nav: NavHostController) {
@@ -1120,10 +1188,11 @@ fun GroupScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val members by membersFlow.collectAsStateWithLifecycle(emptyList())
     val fields = remember(item) {
         item?.let { group ->
-            listOf(
+            listOfNotNull(
                 DetailField("韩文名", group.koreanName),
                 DetailField("出道", group.debutDate),
-                DetailField("世代", formatGeneration(group.generation)),
+                DetailField("世代", formatGenerationDual(group.generation, group.generationIntl)),
+                formatGroupStatus(group)?.let { DetailField("状态", it, block = true) },
                 DetailField("代表作品", group.representativeWorks, block = true),
                 DetailField("简介", group.description, block = true),
             )
@@ -1562,6 +1631,13 @@ fun SettingsScreen(
                     "仅女团" -> "仅男团"
                     else -> "全部"
                 })
+            }
+        }
+        item(key = "set-generation") {
+            NavButton(
+                if (prefs.generationInternational) "世代划分：国际（五代）" else "世代划分：中国粉圈（六代）"
+            ) {
+                prefs.persistGenerationStandard(if (prefs.generationInternational) "CN" else "INTL")
             }
         }
         item(key = "set-interaction-header") {
