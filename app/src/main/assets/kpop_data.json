@@ -1,5 +1,5 @@
 {
-  "databaseVersion": 20,
+  "databaseVersion": 25,
   "lastUpdateDate": "2026-10-31",
   "companies": [
     {
@@ -666,6 +666,11 @@
       "id": 135,
       "name": "authentic",
       "description": "韩国音乐厂牌，女子乐队 A I W E O 所属。"
+    },
+    {
+      "id": 136,
+      "name": "CHXXTA Company",
+      "description": "EVERGLOW 2025年重组后的所属公司。"
     }
   ],
   "groups": [
@@ -2030,9 +2035,9 @@
       "representativeWorks": "Bo Peep Bo Peep,你为我疯狂,Roly-Poly,Lovey Dovey,Day By Day,Number Nine,Sexy Love",
       "description": "Core Contents Media（现MBK Entertainment）于2009年7月29日推出的女子组合，粉丝名为QUEEN'S。成员历经多次变动，全宝蓝、朴素妍于2017年5月合约到期退出；2018年初成员与MBK合约全部到期后未续约，团体未正式解散但已停止活动。",
       "generationIntl": "2",
-      "careerStatus": "ACTIVE",
-      "statusDate": null,
-      "statusNote": null
+      "careerStatus": "HIATUS",
+      "statusDate": "2018-01-03",
+      "statusNote": "与MBK合约到期后全员不解散，转为个人活动；2021年发行《Re:T-ARA》"
     },
     {
       "id": 92,
@@ -2075,9 +2080,9 @@
       "representativeWorks": "Tilt My Head,Expectation,Female President,Something,Darling,Ring My Bell,I'll Be Yours",
       "description": "Dream T Entertainment于2010年7月9日推出的四人女子组合，粉丝名为Daisy。出道初期成员黄智善、禹智海先后退出，2019年成员合约到期后各自转投其他公司，团体未正式解散但停止活动。",
       "generationIntl": "2",
-      "careerStatus": "ACTIVE",
+      "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": "2019年合约到期后未续约，成员否认解散，长期无团体活动"
     },
     {
       "id": 95,
@@ -2091,8 +2096,8 @@
       "description": "Blockberry Creative通过每月公开一位成员的方式于2018年8月20日正式推出的十二人女子组合，粉丝名为Orbit。2022年11月Kim Chuu退出，2023年其余成员陆续与公司合约纠纷后离开，团体活动事实上停止。",
       "generationIntl": "4",
       "careerStatus": "HIATUS",
-      "statusDate": "2023",
-      "statusNote": null
+      "statusDate": null,
+      "statusNote": "成员已全部离开 BlockBerry Creative，未官宣解散，长期无团体活动"
     },
     {
       "id": 96,
@@ -2180,9 +2185,9 @@
       "representativeWorks": "Whoz That Girl,Up & Down,Ah Yeah,Hot Pink,L.I.E,I Love You",
       "description": "音乐制作人新沙洞老虎于2012年2月16日推出的女子组合，粉丝名为LEGGO。出道初期郑有智、姜蕙妍、罗海灵退出，徐慧潾、许率智加入后形成五人体制；2020年成员陆续离开Banana Culture，团体未正式解散，2022年为纪念出道十周年发行单曲专辑X。",
       "generationIntl": "3",
-      "careerStatus": "ACTIVE",
+      "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": "成员2020年离开Banana Culture，团体未解散；2022年发行十周年单曲《X》后无团体活动"
     },
     {
       "id": 102,
@@ -2234,15 +2239,15 @@
       "name": "EVERGLOW",
       "koreanName": "에버글로우",
       "type": "GIRL",
-      "companyId": 49,
+      "companyId": 136,
       "debutDate": "2019-03-18",
       "generation": "5",
       "representativeWorks": "Bon Bon Chocolat,Adios,DUN DUN,LA DI DA,FIRST,PIRATE,ZOMBIE",
       "description": "乐华娱乐（Yuehua Entertainment）于2019年3月18日推出的六人女子组合，粉丝名为FOREVER。2025年5月13日官方宣布解散；同年9月朴智媛、金施贤、许庾琳、曹世林四人签约新公司维持EVERGLOW队名重组活动。",
       "generationIntl": "4",
-      "careerStatus": "DISBANDED",
-      "statusDate": "2025-05",
-      "statusNote": "2025年5月解散，同年9月重组活动"
+      "careerStatus": "ACTIVE",
+      "statusDate": null,
+      "statusNote": null
     },
     {
       "id": 106,
@@ -2840,9 +2845,9 @@
       "representativeWorks": "BEBE",
       "description": "UMI Entertainment于2020年9月23日推出的女子组合，出道曲为BEBE，其后逐渐淡出活动。",
       "generationIntl": "4",
-      "careerStatus": "ACTIVE",
+      "careerStatus": "DISBANDED",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": "2024年解散，未发布正式解散公告"
     },
     {
       "id": 147,
@@ -2928,7 +2933,7 @@
       "debutDate": "1998-05-25",
       "generation": "1",
       "representativeWorks": "Blue Rain,Eternal Love,Now,To My Prince,Forever",
-      "description": "DSP Media于1998年推出的四人女子组合，团名意为'释放自由'，2002年起成员各自单飞但从未正式宣布解散。",
+      "description": "DSP Media于1998年推出的四人女子组合，团名意为'释放自由'，2002年起成员各自单飞但从未正式宣布解散。2026年9月宣布时隔21年以完整体回归活动。",
       "generationIntl": "1",
       "careerStatus": "ACTIVE",
       "statusDate": null,
@@ -3020,9 +3025,9 @@
       "representativeWorks": "너 때문에,Bang!,Shampoo,Flashback,初恋",
       "description": "Pledis Entertainment于2009年推出的女子组合，采用入学/毕业制，阵容多次变动，此处收录出道时期成员，团体活动早已停止但未见官方解散公告。",
       "generationIntl": "2",
-      "careerStatus": "ACTIVE",
+      "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": "2015年后无团体活动，Pledis 未发布正式解散公告"
     },
     {
       "id": 159,
@@ -3033,11 +3038,11 @@
       "debutDate": "2009-10-13",
       "generation": "2",
       "representativeWorks": "I Want You Back,Magic,Madonna,Shy Boy,Poison,YooHoo",
-      "description": "TS Entertainment于2009年推出的四人女子组合，成员因合约纠纷陆续离开公司，团体活动于2018年终止。",
+      "description": "TS Entertainment于2009年推出的四人女子组合，成员因合约纠纷陆续离开公司，团体活动于2018年终止。2026年6月宣布重组，以三人组形式活动。",
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
-      "statusDate": null,
-      "statusNote": null
+      "statusDate": "2026-06-03",
+      "statusNote": "2026年6月全烋星、郑荷娜与一名新成员重组，由 RBW 制作"
     },
     {
       "id": 160,
@@ -3066,8 +3071,8 @@
       "description": "Star Empire Entertainment于2010年推出的女子组合，成员多为模特出身，阵容多次更替，2019年2月正式解散，此处收录2013年最广为人知的九人体制。",
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
-      "statusDate": "2019-02",
-      "statusNote": null
+      "statusDate": "2019-02-24",
+      "statusNote": "2019年2月正式解散；2025年成员为15周年重聚举办见面会"
     },
     {
       "id": 162,
@@ -3230,9 +3235,9 @@
       "representativeWorks": "Bad Girl,Hate You,Pretty Pretty,So Wonderful,I'm Fine Thank You,Kiss Kiss",
       "description": "Polaris Entertainment于2013年推出的五人女子组合，2014年9月遭遇严重交通事故，成员EunB与Rise不幸身亡，此后以三人继续活动，2020年合约到期暂停活动但未宣布解散。",
       "generationIntl": "3",
-      "careerStatus": "ACTIVE",
-      "statusDate": null,
-      "statusNote": null
+      "careerStatus": "HIATUS",
+      "statusDate": "2020-02-17",
+      "statusNote": "合约到期离开Polaris，未官宣解散，成员各自发展"
     },
     {
       "id": 173,
@@ -3710,9 +3715,9 @@
       "representativeWorks": "1TYM,One Love,어머니,Without You,널 버리지마",
       "description": "YG Entertainment于1998年推出的四人嘻哈组合，2006年后停止团体活动，Teddy转型为YG内部制作人。",
       "generationIntl": "1",
-      "careerStatus": "ACTIVE",
+      "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": "2006年起无限期暂停活动，未官宣解散；2026年6月宋柏京宣布退出"
     },
     {
       "id": 205,
@@ -3740,9 +3745,9 @@
       "representativeWorks": "警告,4 Chance,U R Man,Love Like This,Love Ya",
       "description": "DSP于2005年推出的五人男子组合，2010年成员合约到期后各自发展，但组合未解散。",
       "generationIntl": "2",
-      "careerStatus": "ACTIVE",
-      "statusDate": null,
-      "statusNote": null
+      "careerStatus": "HIATUS",
+      "statusDate": "2010-06-29",
+      "statusNote": "成员合约到期后各自发展，未官宣解散；2025年三人以 HENECIA 名义重组"
     },
     {
       "id": 207,
@@ -3785,9 +3790,9 @@
       "representativeWorks": "好欺负吗,Stop Girl,Neverland,Standing Still",
       "description": "NH Media于2008年推出的韩国男子组合，出道六人，最知名时期为七人阵容，成员多次更替，团体未解散，此处收录最知名七人体制。",
       "generationIntl": "2",
-      "careerStatus": "ACTIVE",
-      "statusDate": null,
-      "statusNote": null
+      "careerStatus": "HIATUS",
+      "statusDate": "2024-12-31",
+      "statusNote": "2024年底与Tango Music合约到期，进入无限期暂停；2023年曾以六人完整体回归"
     },
     {
       "id": 210,
@@ -3815,9 +3820,9 @@
       "representativeWorks": "Oh Yeah,Y,Stay,Cry,Mona Lisa,是战争啊",
       "description": "Rain制作、J.Tune Camp于2009年推出的五人男子组合，2014年李准、天动合约到期退出，现以三人形式存续，未正式解散。",
       "generationIntl": "2",
-      "careerStatus": "ACTIVE",
+      "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": "2014年李准、天动退队；2017年所属社 J.Tune Camp 停业，未官宣解散"
     },
     {
       "id": 212,
@@ -3905,9 +3910,9 @@
       "representativeWorks": "Hyde,Eternity,Error,分手方程式,Chained Up",
       "description": "Jellyfish Entertainment于2012年推出的六人男子组合，以强烈概念舞台著称，李弘彬2020年、金元植（Ravi）2023年先后退出，团体未解散，此处收录出道六人。",
       "generationIntl": "3",
-      "careerStatus": "ACTIVE",
+      "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": "2023年Ravi退队；2024年Ken、Leo合约到期离开Jellyfish，仍表示愿以VIXX活动，未官宣解散"
     },
     {
       "id": 218,
@@ -3965,9 +3970,9 @@
       "representativeWorks": "So, Dangerous,Catch me!,Attention,Tonight,Blue Rose",
       "description": "TOP Media于2015年推出的十人男子组合，金宇硕、李镇赫曾于2019年暂停团体活动参加选秀，2023年后以七人体制活动，未正式解散，此处收录出道十人。",
       "generationIntl": "3",
-      "careerStatus": "ACTIVE",
-      "statusDate": null,
-      "statusNote": null
+      "careerStatus": "HIATUS",
+      "statusDate": "2025-01-28",
+      "statusNote": "2025年1月六名成员与TOP Media终止专属合约，组合未官宣解散"
     },
     {
       "id": 222,
@@ -4266,8 +4271,8 @@
       "description": "PocketDol Studio于2020年推出的九人男子组合，2026年6月成员合约全部到期，公司宣布组合实质解散。",
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
-      "statusDate": "2026-06",
-      "statusNote": null
+      "statusDate": "2026-07-14",
+      "statusNote": "2026年7月五名成员合约到期离开，组合事实上解散"
     },
     {
       "id": 242,
@@ -18351,7 +18356,7 @@
       "birthday": "1998-05-19",
       "debutDate": "2019-03-18",
       "groupId": 105,
-      "companyId": 49,
+      "companyId": 136,
       "representativeWorks": "Bon Bon Chocolat,Adios,DUN DUN,LA DI DA,FIRST,PIRATE,ZOMBIE",
       "description": "EVERGLOW队长，2021年接任队长职位",
       "tags": [],
@@ -18371,7 +18376,7 @@
       "birthday": "1999-08-05",
       "debutDate": "2019-03-18",
       "groupId": 105,
-      "companyId": 49,
+      "companyId": 136,
       "representativeWorks": "Bon Bon Chocolat,Adios,DUN DUN,LA DI DA,FIRST,PIRATE,ZOMBIE",
       "description": "EVERGLOW成员，曾参加Produce 101，首任队长",
       "tags": [],
@@ -18395,10 +18400,10 @@
       "representativeWorks": "Bon Bon Chocolat,Adios,DUN DUN,LA DI DA,FIRST,PIRATE,ZOMBIE",
       "description": "EVERGLOW主舞",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2025年合约到期后离开，未参与四人重组",
       "sourceUrl": null
     },
     {
@@ -18411,7 +18416,7 @@
       "birthday": "2000-05-18",
       "debutDate": "2019-03-18",
       "groupId": 105,
-      "companyId": 49,
+      "companyId": 136,
       "representativeWorks": "Bon Bon Chocolat,Adios,DUN DUN,LA DI DA,FIRST,PIRATE,ZOMBIE",
       "description": "EVERGLOW成员，曾参加偶像学校",
       "tags": [],
@@ -18431,7 +18436,7 @@
       "birthday": "2000-07-21",
       "debutDate": "2019-03-18",
       "groupId": 105,
-      "companyId": 49,
+      "companyId": 136,
       "representativeWorks": "Bon Bon Chocolat,Adios,DUN DUN,LA DI DA,FIRST,PIRATE,ZOMBIE",
       "description": "EVERGLOW主rapper，JYP练习生出身",
       "tags": [],
@@ -18455,10 +18460,10 @@
       "representativeWorks": "Bon Bon Chocolat,Adios,DUN DUN,LA DI DA,FIRST,PIRATE,ZOMBIE",
       "description": "EVERGLOW忙内，中国出身，曾参加Produce 48",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2025年合约到期后离开，未参与四人重组",
       "sourceUrl": null
     },
     {
@@ -23702,10 +23707,10 @@
       "representativeWorks": "I Want You Back,Magic,Madonna,Shy Boy,Poison,YooHoo",
       "description": "Secret成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2026年重组未参与",
       "sourceUrl": null
     },
     {
@@ -23722,10 +23727,10 @@
       "representativeWorks": "I Want You Back,Magic,Madonna,Shy Boy,Poison,YooHoo",
       "description": "Secret成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2016年合约到期退出",
       "sourceUrl": null
     },
     {
@@ -25199,9 +25204,9 @@
       "description": "Ladies' Code成员",
       "tags": [],
       "memberStatus": "CURRENT",
-      "lifeStatus": "ALIVE",
-      "statusDate": null,
-      "statusNote": null,
+      "lifeStatus": "DECEASED",
+      "statusDate": "2014-09-07",
+      "statusNote": "2014年车祸离世",
       "sourceUrl": null
     },
     {
@@ -25219,9 +25224,9 @@
       "description": "Ladies' Code成员",
       "tags": [],
       "memberStatus": "CURRENT",
-      "lifeStatus": "ALIVE",
-      "statusDate": null,
-      "statusNote": null,
+      "lifeStatus": "DECEASED",
+      "statusDate": "2014-09-03",
+      "statusNote": "2014年车祸离世",
       "sourceUrl": null
     },
     {
@@ -29203,10 +29208,10 @@
       "representativeWorks": "1TYM,One Love,어머니,Without You,널 버리지마",
       "description": "1TYM成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2026年6月宣布退出1TYM",
       "sourceUrl": null,
       "favoriteFood": "比萨、拉面",
       "funFacts": "1TYM主唱与词曲作者；绰号“Dog dish”“Kko Kko Ri Kko”；与吴溱桓一起经营餐厅（《Radio Star》提及）；2016年4月与年长两岁的女友结婚。"
@@ -29953,10 +29958,10 @@
       "representativeWorks": "Oh Yeah,Y,Stay,Cry,Mona Lisa,是战争啊",
       "description": "MBLAQ成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2014年合约到期退队",
       "sourceUrl": null
     },
     {
@@ -29973,10 +29978,10 @@
       "representativeWorks": "Oh Yeah,Y,Stay,Cry,Mona Lisa,是战争啊",
       "description": "MBLAQ成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2014年合约到期退队",
       "sourceUrl": null
     },
     {
@@ -30654,10 +30659,10 @@
       "representativeWorks": "Hyde,Eternity,Error,分手方程式,Chained Up",
       "description": "VIXX成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2023年4月退队",
       "sourceUrl": null
     },
     {
@@ -30674,10 +30679,10 @@
       "representativeWorks": "Hyde,Eternity,Error,分手方程式,Chained Up",
       "description": "VIXX成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2020年8月退队",
       "sourceUrl": null
     },
     {
@@ -34792,10 +34797,10 @@
       "representativeWorks": "반하겠어 (Crush on U),Fifty-Fifty,Loved You",
       "description": "BAE173成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2026年7月合约到期离开",
       "sourceUrl": null
     },
     {
@@ -34812,10 +34817,10 @@
       "representativeWorks": "반하겠어 (Crush on U),Fifty-Fifty,Loved You",
       "description": "BAE173成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2026年7月合约到期离开",
       "sourceUrl": null
     },
     {
@@ -34832,10 +34837,10 @@
       "representativeWorks": "반하겠어 (Crush on U),Fifty-Fifty,Loved You",
       "description": "BAE173成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2026年7月合约到期离开",
       "sourceUrl": null
     },
     {
@@ -34852,10 +34857,10 @@
       "representativeWorks": "반하겠어 (Crush on U),Fifty-Fifty,Loved You",
       "description": "BAE173成员",
       "tags": [],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2026年7月合约到期离开",
       "sourceUrl": null
     },
     {
@@ -34894,10 +34899,10 @@
       "tags": [
         "忙内"
       ],
-      "memberStatus": "CURRENT",
+      "memberStatus": "FORMER",
       "lifeStatus": "ALIVE",
       "statusDate": null,
-      "statusNote": null,
+      "statusNote": "2026年7月合约到期离开",
       "sourceUrl": null
     },
     {
@@ -36461,8 +36466,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/aen-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "funFacts": "AEN队长，2019年3月加入Starship，是团内练习时间最长的成员之一；曾出演Apple TV+纪录片《Welcome to K-pop: Idol Story》；自评性格像爱神丘比特，喜欢被人关注。"
     },
     {
       "id": 1566,
@@ -36475,8 +36482,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/aen-members-profile/",
+      "tags": [],
+      "mbti": "ISFP",
+      "funFacts": "出生于仁川延寿区，2021年进入Starship当练习生；常被说长得像泰迪熊，肩膀很宽；认为一旦有人喜欢上自己就不会回头。"
     },
     {
       "id": 1567,
@@ -36489,8 +36498,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/aen-members-profile/",
+      "tags": [],
+      "mbti": "INTJ",
+      "funFacts": "初中三年级时当过学生会会长；会三种语言，常被说长得像狐狸；曾参加《Debut's Plan》，是团内练习时间最短的成员。"
     },
     {
       "id": 1568,
@@ -36503,8 +36514,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/aen-members-profile/",
+      "tags": [],
+      "mbti": "ESFP",
+      "funFacts": "日本熊本县出身，会日语和韩语；把自己比作向日葵，希望给周围人带来温暖；在《Debut's Plan》中属于中级练习生。"
     },
     {
       "id": 1569,
@@ -36517,8 +36530,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/aen-members-profile/",
+      "tags": [],
+      "mbti": "ISFP",
+      "funFacts": "首尔松坡区出身，毕业于翰林艺高实用音乐科；擅长钢琴和吉他，也学过跆拳道；自称是Starship的Timothée Chalamet。"
     },
     {
       "id": 1570,
@@ -36531,8 +36546,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/aen-members-profile/",
+      "tags": [],
+      "mbti": "ENFP",
+      "favoriteFood": "寿司",
+      "funFacts": "AEN忙内，2008年出生，日本爱知县出身；昵称River Duck，兴趣是足球和听音乐；擅长多种舞蹈，包括街舞、芭蕾和韩国传统舞。"
     },
     {
       "id": 1571,
@@ -36545,8 +36563,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/aen-members-profile/",
+      "tags": [],
+      "mbti": "ENFP",
+      "funFacts": "AEN中唯一没有参加《Debut's Plan》的成员，东京出身；擅长和初次见面的人聊天，兴趣是听音乐和散步；MBTI从INFP变为ENFP。"
     },
     {
       "id": 1572,
@@ -36559,8 +36579,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/wayf-boys-members-profile/",
+      "tags": [],
+      "mbti": "INFJ",
+      "funFacts": "出生于美国达拉斯，韩裔美国人；曾进入BOYNEXTDOOR出道预备名单，也是双人组合DREW & JAE前成员；背部有写着“Everything is as it should be”的纹身。"
     },
     {
       "id": 1573,
@@ -36573,8 +36595,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/wayf-boys-members-profile/",
+      "tags": [],
+      "mbti": "INTJ",
+      "favoriteFood": "猪排骨",
+      "funFacts": "大邱出身，曾获业余拳击比赛第一名；曾在YG、Starship、MORE VISION当练习生；闭着眼睛也能分辨不同品牌的拉面。"
     },
     {
       "id": 1574,
@@ -36587,8 +36612,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/wayf-boys-members-profile/",
+      "tags": [],
+      "mbti": "ENFJ",
+      "funFacts": "在多伦多出生长大，有菲律宾、威尔士和苏格兰血统；曾参加SM的《NCT LASTART》，未进入最终阵容；热爱足球，如果不做歌手会想当足球选手。"
     },
     {
       "id": 1575,
@@ -36601,8 +36628,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/wayf-boys-members-profile/",
+      "tags": [],
+      "mbti": "ENFP",
+      "funFacts": "纽约出生，曾是美国竞技游泳选手；做过FNC和SM练习生，2025年以个人单曲《AROJIN》先出道；是WAYF BOYS忙内，身高186cm。"
     },
     {
       "id": 1576,
@@ -36615,8 +36644,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/wayf-boys-members-profile/",
+      "tags": [],
+      "funFacts": "曾以本名李灿熙参加《Show Me The Money 11》；前MORE VISION练习生，和LNGSHOT成员一起训练过；有作曲特长。"
     },
     {
       "id": 1577,
@@ -36629,8 +36659,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/school-band-members-profile/",
+      "tags": [],
+      "mbti": "ESTP",
+      "funFacts": "Splayit队长兼主唱，毕业于翰林艺高实用音乐科、龙仁大学实用音乐系；曾参加《BOYS II PLANET》，英语流利；偶像榜样是朴孝信，理想风格是Adam Levine。"
     },
     {
       "id": 1578,
@@ -36643,8 +36675,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/school-band-members-profile/",
+      "tags": [],
+      "mbti": "INTP",
+      "funFacts": "Splayit鼓手，高中时是乐队社团T.O.P的副会长；喜欢的音乐人包括wave to earth、HANRORO和Justin Bieber；理想乐队风格受DAY6影响。"
     },
     {
       "id": 1579,
@@ -36657,8 +36691,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/school-band-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "funFacts": "Splayit键盘手，毕业于里拉艺术高中实用音乐科；是虔诚的基督徒，定期去教会；是足球迷，最喜欢拉明·亚马尔和孙兴慜。"
     },
     {
       "id": 1580,
@@ -36671,8 +36707,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/school-band-members-profile/",
+      "tags": [],
+      "funFacts": "Splayit吉他手，釜山出身；曾就读釜山新都高中，后辍学，是MODERNK学院出身；梦想在故乡釜山的摇滚音乐节演出。"
     },
     {
       "id": 1581,
@@ -36685,8 +36722,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/school-band-members-profile/",
+      "tags": [],
+      "mbti": "ESFP",
+      "funFacts": "Splayit贝斯手兼忙内，2010年出生；曾是学校乐队A.T.O的贝斯手兼副队长，通过SM初试；曾在教会音乐比赛中两次获得第一名。"
     },
     {
       "id": 1582,
@@ -36699,8 +36738,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kbjfans.us.com/cho-hyejin-ourbirthday-profile/",
+      "tags": [],
+      "mbti": "ENFJ",
+      "funFacts": "OURBIRTHDAY队长，曾在《THE DDANDDARA》获得第一名；参加过《Street Dance Girls Fighter 2》，所属LACHICA排名第六；喜欢数字5和24，养了一只叫Kong的狗。"
     },
     {
       "id": 1583,
@@ -36713,8 +36754,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kbjfans.us.com/kuk-chorok-ourbirthday-profile-and-facts/",
+      "tags": [],
+      "mbti": "ESTP",
+      "favoriteFood": "红薯芝士卷边玉米披萨",
+      "funFacts": "本名국초록，意思是“绿色”，姓氏在韩国很罕见；2018至2025年在PLEDIS当练习生，曾与NewJeans成员一起训练；是LG Twins球迷，擅长削水果。"
     },
     {
       "id": 1584,
@@ -36727,8 +36771,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kbjfans.us.com/ourbirthday-members-profile/",
+      "tags": [],
+      "mbti": "ISFP",
+      "funFacts": "参加过《R U Next?》，第7集被淘汰，排名第15；曾以艺名Rael活动于Little Cheer Girl；养了一只叫Byeol（星星）的狗，和ILLIT的Minju、Wonhee关系很好。"
     },
     {
       "id": 1585,
@@ -36741,8 +36787,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kbjfans.us.com/u-ourbirthday-profile-and-facts/",
+      "tags": [],
+      "mbti": "INFP",
+      "funFacts": "日本千叶出身，本名川崎優，会日语、韩语和英语；参加过《Universe Ticket》和《THE DDANDDARA》（第三名）；昵称Yu-chan，喜欢NewJeans和Red Velvet的Wendy。"
     },
     {
       "id": 1586,
@@ -36755,8 +36803,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kbjfans.us.com/baby-ourbirthday-profile-and-facts/",
+      "tags": [],
+      "mbti": "INTJ",
+      "favoriteFood": "冰淇淋（抹茶、绿茶口味）",
+      "funFacts": "台湾高雄出身，本名谢佳轩，曾用艺名Angela Baby；曾是Source Music练习生，也是已取消的U.SSO企划成员；喜欢冰淇淋，最爱抹茶和绿茶口味，擅长做芝士蛋卷。"
     },
     {
       "id": 1587,
@@ -36769,8 +36820,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kbjfans.us.com/achiraya-ourbirthday-profile-and-facts/",
+      "tags": [],
+      "mbti": "ESFP",
+      "favoriteFood": "妈妈做的蛋炒饭",
+      "funFacts": "泰国出身，2023年曾担任BamBam演唱会伴舞；在成员中被称作“Human Vitamin”，最爱吃妈妈做的蛋炒饭；喜欢冰淇淋，偏爱香草或奶味。"
     },
     {
       "id": 1588,
@@ -36783,8 +36837,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kbjfans.us.com/kilala-ourbirthday-profile-and-facts/",
+      "tags": [],
+      "mbti": "ENFP",
+      "favoriteColor": "粉色",
+      "funFacts": "日本札幌出身，曾是JYP练习生；2021年日本芭蕾比赛女子古典芭蕾第3名；酷爱粉色，被称为“Pink Maknae”，还会用扳手组装宿舍床铺。"
     },
     {
       "id": 1589,
@@ -36797,8 +36854,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a-i-w-e-o-members-profile/",
+      "tags": [],
+      "mbti": "ENFJ",
+      "favoriteFood": "Crown 玉米脆片（本人最喜欢的零食）",
+      "funFacts": "在个人账号发布 HANRORO《Landing In Love》翻唱走红后，被 authentic 通过私信发掘；爷爷为她取名 Dayeong，意为“多”与“闪耀”，原本差点取名 Seoyoung；2013 年获第18届世界青少年韩语演讲比赛庆尚北道代表选拔大奖"
     },
     {
       "id": 1590,
@@ -36811,8 +36871,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a-i-w-e-o-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "favoriteFood": "HANJUNGSUN 年糕（迪拜巧克力、黄金猕猴桃口味）、外婆做的酱蟹",
+      "funFacts": "因 CEO 亲手做的迪拜巧克力曲奇而决定加入 authentic；名字寓意“把一切献给神”，父亲原本想取名 Choi Da-dream；曾参与 CeREELs 歌曲《Evil Santa》的演唱"
     },
     {
       "id": 1591,
@@ -36825,8 +36888,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a-i-w-e-o-members-profile/",
+      "tags": [],
+      "mbti": "ISTP",
+      "favoriteFood": "面包（最爱）、玫瑰酱炒年糕、麻辣玫瑰炒年糕",
+      "funFacts": "每周写约三首 demo，向 authentic 发送六首后几小时内接到公司电话；养了一只法国斗牛犬；曾考虑用 Yaongi（小猫）作为艺名"
     },
     {
       "id": 1592,
@@ -36839,8 +36905,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a-i-w-e-o-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "favoriteFood": "红色重辣料理、辣炖鸡（gopdoritang）、寿司",
+      "funFacts": "是最后加入组合的成员；从初中三年级四月开始弹贝斯；自称桌游高手，曾玩《璀璨宝石》5小时"
     },
     {
       "id": 1593,
@@ -36853,8 +36922,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/ko1keyz-members-profile/",
+      "tags": [],
+      "mbti": "ENTP",
+      "favoriteFood": "软糖",
+      "funFacts": "曾以艺名 Midori 参加《MAKEMATE1》，在第三轮被淘汰；关键词是“绿色王子”，喜欢收集绿色物品；有两个姐姐"
     },
     {
       "id": 1594,
@@ -36867,8 +36939,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/ko1keyz-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "funFacts": "两个哥哥都曾打进日本高中棒球甲子园；2019年入选 PONY 亚太区 U14 日本代表；座右铭是“总会有办法的”"
     },
     {
       "id": 1595,
@@ -36881,8 +36955,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/ko1keyz-members-profile/",
+      "tags": [],
+      "mbti": "ENTJ",
+      "funFacts": "出道前是上班族，也做过美妆时尚模特和网红；从小学到初中三年级打了九年棒球；是 SEVENTEEN 净汉的粉丝"
     },
     {
       "id": 1596,
@@ -36895,8 +36971,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://starbank-lab.jp/terui-profile/",
+      "tags": [],
+      "mbti": "ISTP",
+      "favoriteFood": "酥脆炸鸡（サックサクのからあげ）",
+      "funFacts": "特长是舞蹈、说唱和“桥式行走”；左眼下方的痣是本人点名的魅力点；角色模型是 &TEAM 的 K"
     },
     {
       "id": 1597,
@@ -36909,8 +36988,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/ko1keyz-members-profile/",
+      "tags": [],
+      "mbti": "INTP",
+      "funFacts": "能把足球顶在头上走路；从小学开始踢足球；和同节目练习生笠原莲是初中同学"
     },
     {
       "id": 1598,
@@ -36923,8 +37004,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/ko1keyz-members-profile/",
+      "tags": [],
+      "mbti": "ENFP",
+      "funFacts": "身高182cm，是 KO1KEYZ 最高的成员；生日7月7日七夕，也是“77”连号生日；亲哥哥是 DEEP SQUAD / WOLF HOWL HARMONY 的 RYOJI（杉山亮司）"
     },
     {
       "id": 1599,
@@ -36937,8 +37020,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/ko1keyz-members-profile/",
+      "tags": [],
+      "mbti": "ISFP",
+      "funFacts": "18岁时曾以无党派身份参选全南务安郡议员，是当时最年轻的候选人；父亲吴元玉是务安郡的政治人物；昵称“Tanuking”，因为有着像狸猫的魅力"
     },
     {
       "id": 1600,
@@ -36951,8 +37036,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/ko1keyz-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "favoriteColor": "黑、白、绿、紫",
+      "funFacts": "曾是男团 MIRAE（2020-2024）成员，前 DSP Media 练习生；2018-2019 参加《Under Nineteen》，在决赛被淘汰；曾出演 APRIL 日本出道单曲《Tinker Bell》MV"
     },
     {
       "id": 1601,
@@ -36965,8 +37053,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://starbank-lab.jp/hamadatowa-profile/",
+      "tags": [],
+      "mbti": "ESFP",
+      "funFacts": "出生于美国加利福尼亚州，在兵库县长大；特长是跳 worm 舞、鼓肚子和说唱；最终第12名，拿到最后一个出道名额"
     },
     {
       "id": 1602,
@@ -36979,8 +37069,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/ko1keyz-members-profile/",
+      "tags": [],
+      "mbti": "ENFP",
+      "funFacts": "2025年参加《King of Singers Japan》，止步半决赛；兴趣是制作马卡龙和弹吉他；每天都会去神社许愿"
     },
     {
       "id": 1603,
@@ -36993,8 +37085,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://starbank-lab.jp/goto-yuki-profile/",
+      "tags": [],
+      "mbti": "INFJ",
+      "favoriteFood": "炒面（やきそば）",
+      "funFacts": "喜欢观察，自称关键词是“未完成”；特长是 locking 舞、排球、网球、棒球和临摹；讨厌西兰花"
     },
     {
       "id": 1604,
@@ -37007,8 +37102,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/ko1keyz-members-profile/",
+      "tags": [],
+      "mbti": "ISTP",
+      "funFacts": "曾以 PICKUS 成员活动（2023-2025）；在《FAN PICK》获得第1名，后来参加《PROJECT 7》排名第26；是《PRODUCE 101 JAPAN 新世界》主题曲《SHINSEKAI》的 center"
     },
     {
       "id": 1605,
@@ -37021,8 +37118,12 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "favoriteFood": "桃子冰茶、炸鸡",
+      "favoriteColor": "绿色",
+      "funFacts": "队内最年长，担任队长和门面；练习生约三年，高一才决定走偶像这条路；喜欢绿色，觉得这个颜色让人平静。"
     },
     {
       "id": 1606,
@@ -37035,8 +37136,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "favoriteFood": "寿司、蔬菜",
+      "funFacts": "大阪出身，曾参加 iCON Z 选秀（2022）；擅长自由街舞，赢过日本全国舞蹈比赛；养了一只叫 Oha 的狗。"
     },
     {
       "id": 1607,
@@ -37049,8 +37153,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "favoriteFood": "西瓜",
+      "funFacts": "队内唯一2008年生的成员，没有同龄队友；榜样是 NCT 出身的 Mark；养了一只布偶猫 Luna。"
     },
     {
       "id": 1608,
@@ -37063,8 +37170,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "funFacts": "河南郑州人，A2O Rookies 出身，曾从 LTB 升到 HTB；兴趣是打篮球和跳舞。"
     },
     {
       "id": 1609,
@@ -37077,8 +37185,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "mbti": "ISFP",
+      "funFacts": "日本兵库出身，弟弟 Sono 是同团成员，另一个弟弟 Nagi 仍是练习生；练过弓道，最爱玩《蛋仔派对》；正在学中文。"
     },
     {
       "id": 1610,
@@ -37091,8 +37201,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "favoriteFood": "炸鸡、五花肉",
+      "favoriteColor": "蓝色、绿色",
+      "funFacts": "四川人，A2O Rookies 出身；崇拜 Michael Jackson，推荐 Usher 的《Burn》；喜欢蓝色和绿色。"
     },
     {
       "id": 1611,
@@ -37105,8 +37218,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "mbti": "ENFP",
+      "favoriteFood": "三明治",
+      "funFacts": "小时候在美国生活，现就读里拉艺术高中表演专业；因为脸容易红，绰号“番茄”；会吹长笛。"
     },
     {
       "id": 1612,
@@ -37119,8 +37235,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "funFacts": "韩美双籍，本名 Lucien Karoly；加入 A2O 前收到32个选角邀约；会英语和韩语。"
     },
     {
       "id": 1613,
@@ -37133,8 +37250,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "mbti": "ENFP",
+      "favoriteColor": "棕色",
+      "funFacts": "韩日混血，妈妈是日本人、爸爸是韩国人；曾是 JYP 练习生，也做过儿童模特；养了一只俄罗斯蓝猫 Neo。"
     },
     {
       "id": 1614,
@@ -37147,8 +37267,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "funFacts": "泰国童星出身，曾为《魔法满屋》《匹诺曹》等泰语版配音；5岁开始学唱歌，主要演奏吉他；出演过音乐剧《Banlang Mek》和《Si Phaendin》。"
     },
     {
       "id": 1615,
@@ -37161,8 +37282,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "funFacts": "内蒙古呼和浩特人，A2O Rookies 出身；出演过短片《The Marked Sheep》；小学时组过乐队并发过单曲。"
     },
     {
       "id": 1616,
@@ -37175,8 +37297,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "mbti": "ENTP",
+      "funFacts": "Gaku 的亲弟弟，家里三兄弟中的老二；自认是队里的气氛制造者，运动能力强；兴趣是听音乐和运动。"
     },
     {
       "id": 1617,
@@ -37189,8 +37313,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "funFacts": "河北石家庄人，A2O Rookies 出身；昵称 Goggle 和 Jiayi；参加过第二届“一起跳舞吧”全国青少年舞蹈比赛。"
     },
     {
       "id": 1618,
@@ -37203,8 +37328,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "mbti": "INFP",
+      "funFacts": "四川人，A2O Rookies 出身；小时候喜欢拼乐高，能安静玩几个小时；是 NCT DREAM 和 RIIZE 的粉丝。"
     },
     {
       "id": 1619,
@@ -37217,8 +37344,12 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-soul-members-profile/",
+      "tags": [],
+      "mbti": "ENFP",
+      "favoriteFood": "芒果蛋糕、火锅",
+      "favoriteColor": "蓝色",
+      "funFacts": "队内忙内，广东深圳人；擅长街舞和篮球，打篮球通常打后卫；最喜欢蓝色，喜欢的食物是芒果蛋糕和火锅。"
     },
     {
       "id": 1620,
@@ -37231,8 +37362,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-lite-members-profile/",
+      "tags": [],
+      "funFacts": "队内最年长，担任主唱；自称“小狐狸”；曾是 FLAT9 学院的舞蹈与声乐学生。"
     },
     {
       "id": 1621,
@@ -37245,8 +37377,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-lite-members-profile/",
+      "tags": [],
+      "mbti": "INFJ",
+      "favoriteFood": "面包",
+      "funFacts": "日本出身，自称“绸缎公主”；面包控，说最喜欢的就是面包；有一个妹妹。"
     },
     {
       "id": 1622,
@@ -37259,8 +37394,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-lite-members-profile/",
+      "tags": [],
+      "mbti": "INTJ",
+      "funFacts": "首尔城北区石串洞出身，担任领舞；小学时拍过 Capri-Sun 广告；会韩语、日语和中文。"
     },
     {
       "id": 1623,
@@ -37273,8 +37410,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-lite-members-profile/",
+      "tags": [],
+      "favoriteColor": "蓝色、粉色、黑色",
+      "funFacts": "浙江杭州人，队内主舞；本名“淅沥”形容雨雪稀稀落落的样子；喜欢狗，和 Merci 脸上的痣长在同一位置。"
     },
     {
       "id": 1624,
@@ -37287,8 +37426,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-lite-members-profile/",
+      "tags": [],
+      "favoriteFood": "Bburinkle（뿌링클炸鸡）",
+      "funFacts": "泰国人，古典声乐出身，曾为泰语版《冰雪奇缘2》的小安娜配音；2021年获 American Protégé 国际声乐比赛青年组第一名；右眼下方有一颗泪痣。"
     },
     {
       "id": 1625,
@@ -37301,8 +37442,12 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-lite-members-profile/",
+      "tags": [],
+      "mbti": "ISTJ",
+      "favoriteFood": "薄荷巧克力、冰淇淋",
+      "favoriteColor": "紫色",
+      "funFacts": "浙江湖州人，做过8年儿童模特；艺名 Merci 在法语里是“谢谢”的意思；是 BLACKPINK 和 Rosé 的粉丝。"
     },
     {
       "id": 1626,
@@ -37315,8 +37460,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-lite-members-profile/",
+      "tags": [],
+      "favoriteFood": "牛排、奶酪",
+      "funFacts": "小学时当过全校副会长；养了两只鹦鹉；参加 Kakao 娱乐试镜时唱的是 IVE 的《I AM》。"
     },
     {
       "id": 1627,
@@ -37329,8 +37476,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "tags": []
+      "sourceUrl": "https://kprofiles.com/a2o-lite-members-profile/",
+      "tags": [],
+      "favoriteFood": "薄荷巧克力、柠檬",
+      "funFacts": "大阪出生，日美双籍，小时候在伦敦生活过；参加过 A2O Rookies 成员 David 的歌曲《Summer Night》；试镜时唱的是 IVE 的《LOVE DIVE》。"
     },
     {
       "id": 1628,
@@ -37339,6 +37488,77 @@
       "groupId": 258,
       "companyId": 76,
       "debutDate": "2026-10-13",
+      "memberStatus": "CURRENT",
+      "lifeStatus": "ALIVE",
+      "statusDate": null,
+      "statusNote": null,
+      "sourceUrl": "https://kprofiles.com/a2o-lite-members-profile/",
+      "tags": [],
+      "funFacts": "北京人，队内忙内；曾是北京中长跑冠军运动员；有两个哥哥。"
+    },
+    {
+      "id": 1629,
+      "name": "EunB",
+      "koreanName": "",
+      "groupId": 146,
+      "companyId": 78,
+      "debutDate": "2020-09-23",
+      "memberStatus": "CURRENT",
+      "lifeStatus": "ALIVE",
+      "statusDate": null,
+      "statusNote": null,
+      "sourceUrl": null,
+      "tags": []
+    },
+    {
+      "id": 1630,
+      "name": "Jihyo",
+      "koreanName": "",
+      "groupId": 146,
+      "companyId": 78,
+      "debutDate": "2020-09-23",
+      "memberStatus": "CURRENT",
+      "lifeStatus": "ALIVE",
+      "statusDate": null,
+      "statusNote": null,
+      "sourceUrl": null,
+      "tags": []
+    },
+    {
+      "id": 1631,
+      "name": "Hanwoom",
+      "koreanName": "",
+      "groupId": 146,
+      "companyId": 78,
+      "debutDate": "2020-09-23",
+      "memberStatus": "CURRENT",
+      "lifeStatus": "ALIVE",
+      "statusDate": null,
+      "statusNote": null,
+      "sourceUrl": null,
+      "tags": []
+    },
+    {
+      "id": 1632,
+      "name": "Leesoo",
+      "koreanName": "",
+      "groupId": 146,
+      "companyId": 78,
+      "debutDate": "2020-09-23",
+      "memberStatus": "CURRENT",
+      "lifeStatus": "ALIVE",
+      "statusDate": null,
+      "statusNote": null,
+      "sourceUrl": null,
+      "tags": []
+    },
+    {
+      "id": 1633,
+      "name": "Hanbyeol",
+      "koreanName": "",
+      "groupId": 146,
+      "companyId": 78,
+      "debutDate": "2020-09-23",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
@@ -50737,6 +50957,556 @@
       "verified": true,
       "confidence": "MEDIUM",
       "source": "https://m.baike.com/wikiid/7268959382888054795"
+    },
+    {
+      "artistId": 1565,
+      "name": "金志容",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://www.sina.cn/news/detail/5304790242300692.html"
+    },
+    {
+      "artistId": 1566,
+      "name": "陈甫旻",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://www.sina.cn/news/detail/5304790242300692.html"
+    },
+    {
+      "artistId": 1567,
+      "name": "张揆贤",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://www.sina.cn/news/detail/5304790242300692.html"
+    },
+    {
+      "artistId": 1568,
+      "name": "宫田阳",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/aen-members-profile/"
+    },
+    {
+      "artistId": 1569,
+      "name": "李俊抒",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://www.sina.cn/news/detail/5304790242300692.html"
+    },
+    {
+      "artistId": 1570,
+      "name": "铃木魁罗",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://www.sina.cn/news/detail/5304790242300692.html"
+    },
+    {
+      "artistId": 1572,
+      "name": "安德鲁",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://sina.cn/news/detail/5305342817997054.html"
+    },
+    {
+      "artistId": 1573,
+      "name": "李埈明",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://sina.cn/news/detail/5305342817997054.html"
+    },
+    {
+      "artistId": 1573,
+      "name": "李俊明",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": false,
+      "confidence": "LOW",
+      "source": "https://lyricspros.com/kpop/wayf-boys/"
+    },
+    {
+      "artistId": 1574,
+      "name": "安德森",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://sina.cn/news/detail/5305342817997054.html"
+    },
+    {
+      "artistId": 1575,
+      "name": "莱恩",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://sina.cn/news/detail/5305342817997054.html"
+    },
+    {
+      "artistId": 1575,
+      "name": "黄莱恩",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": false,
+      "confidence": "LOW",
+      "source": "https://lyricspros.com/kpop/wayf-boys/"
+    },
+    {
+      "artistId": 1576,
+      "name": "李灿熙",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://sina.cn/news/detail/5305342817997054.html"
+    },
+    {
+      "artistId": 1579,
+      "name": "金京旭",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://m.weibo.cn/detail/5319251083924230"
+    },
+    {
+      "artistId": 1580,
+      "name": "金键佑",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": false,
+      "confidence": "LOW",
+      "source": "https://m.weibo.cn/detail/5319251083924230"
+    },
+    {
+      "artistId": 1581,
+      "name": "郑恩灿",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://m.weibo.cn/detail/5319251083924230"
+    },
+    {
+      "artistId": 1582,
+      "name": "赵惠振",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://sina.cn/news/detail/5331200936771985.html"
+    },
+    {
+      "artistId": 1582,
+      "name": "赵惠珍",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": false,
+      "confidence": "LOW",
+      "source": "https://kstarn.com/zh-cn/articles/3538"
+    },
+    {
+      "artistId": 1583,
+      "name": "鞠初绿",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://sina.cn/news/detail/5331200936771985.html"
+    },
+    {
+      "artistId": 1584,
+      "name": "辛惠愿",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://sina.cn/news/detail/5331200936771985.html"
+    },
+    {
+      "artistId": 1584,
+      "name": "申惠媛",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": false,
+      "confidence": "LOW",
+      "source": "https://sina.cn/news/detail/5330002564615207.html"
+    },
+    {
+      "artistId": 1585,
+      "name": "川崎优",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kbjfans.us.com/u-ourbirthday-profile-and-facts/"
+    },
+    {
+      "artistId": 1586,
+      "name": "谢佳轩",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kbjfans.us.com/baby-ourbirthday-profile-and-facts/"
+    },
+    {
+      "artistId": 1588,
+      "name": "高岛希良",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://sina.cn/news/detail/5331200936771985.html"
+    },
+    {
+      "artistId": 1593,
+      "name": "大樹",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=katodaiki"
+    },
+    {
+      "artistId": 1594,
+      "name": "伊冴",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=yanagiyaissa"
+    },
+    {
+      "artistId": 1595,
+      "name": "慶人",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=onokeito"
+    },
+    {
+      "artistId": 1596,
+      "name": "康祐",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=teruikosuke"
+    },
+    {
+      "artistId": 1597,
+      "name": "亮賀",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=iizukaryoga"
+    },
+    {
+      "artistId": 1598,
+      "name": "竜司",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=sugiyamaryuji"
+    },
+    {
+      "artistId": 1599,
+      "name": "吴信行",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://www.sina.cn/news/detail/5272004832003857.html"
+    },
+    {
+      "artistId": 1601,
+      "name": "永遠",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=hamadatowa"
+    },
+    {
+      "artistId": 1602,
+      "name": "佳暉",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=yadayoshiki"
+    },
+    {
+      "artistId": 1603,
+      "name": "結",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=gotoyuki"
+    },
+    {
+      "artistId": 1604,
+      "name": "結蘭",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://produce101.jp/profile/detail/?id=abeyura"
+    },
+    {
+      "artistId": 1605,
+      "name": "文智灿",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://kpoppann.com/6841.html"
+    },
+    {
+      "artistId": 1606,
+      "name": "西口空良",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-soul-members-profile/"
+    },
+    {
+      "artistId": 1607,
+      "name": "姜瑞夏",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://kpoppann.com/6841.html"
+    },
+    {
+      "artistId": 1608,
+      "name": "毛廷瑄",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-soul-members-profile/"
+    },
+    {
+      "artistId": 1609,
+      "name": "梶原楽",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-soul-members-profile/"
+    },
+    {
+      "artistId": 1610,
+      "name": "黄俊霖",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-soul-members-profile/"
+    },
+    {
+      "artistId": 1611,
+      "name": "韩智圣",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://kpoppann.com/6841.html"
+    },
+    {
+      "artistId": 1613,
+      "name": "文诗苑",
+      "kind": "FAN_TRANSLIT",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "MEDIUM",
+      "source": "https://kpoppann.com/6841.html"
+    },
+    {
+      "artistId": 1615,
+      "name": "池析泰",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-soul-members-profile/"
+    },
+    {
+      "artistId": 1616,
+      "name": "梶原園",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-soul-members-profile/"
+    },
+    {
+      "artistId": 1617,
+      "name": "杜嘉一",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-soul-members-profile/"
+    },
+    {
+      "artistId": 1618,
+      "name": "邓忞川",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-soul-members-profile/"
+    },
+    {
+      "artistId": 1619,
+      "name": "刘瀚泽",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-soul-members-profile/"
+    },
+    {
+      "artistId": 1620,
+      "name": "郑始英",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://m.weibo.cn/detail/5361925997464537"
+    },
+    {
+      "artistId": 1621,
+      "name": "山本姫绢",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://m.weibo.cn/detail/5361925997464537"
+    },
+    {
+      "artistId": 1622,
+      "name": "李垠知",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://m.weibo.cn/detail/5361925997464537"
+    },
+    {
+      "artistId": 1623,
+      "name": "梁淅沥",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-lite-members-profile/"
+    },
+    {
+      "artistId": 1625,
+      "name": "马西桐",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-lite-members-profile/"
+    },
+    {
+      "artistId": 1626,
+      "name": "沈我润",
+      "kind": "OFFICIAL_HANJA",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://m.weibo.cn/detail/5361925997464537"
+    },
+    {
+      "artistId": 1628,
+      "name": "盛艾敬",
+      "kind": "OFFICIAL_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/a2o-lite-members-profile/"
     }
   ]
 }

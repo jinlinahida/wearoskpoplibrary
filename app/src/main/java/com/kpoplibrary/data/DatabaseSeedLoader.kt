@@ -15,6 +15,15 @@ data class DatabaseSeed(
 )
 
 object DatabaseSeedLoader {
+    fun loadSnapshot(assets: AssetManager, fileName: String = "kpop_data.json"): DatabaseSnapshot {
+        return assets.open(fileName).use { loadSnapshot(it) }
+    }
+
+    fun loadSnapshot(input: java.io.InputStream): DatabaseSnapshot {
+        val json = input.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        return DatabaseJsonCodec.decode(json)
+    }
+
     fun load(assets: AssetManager, fileName: String = "kpop_data.json"): DatabaseSeed {
         val json = assets.open(fileName).bufferedReader().use { it.readText() }
         val root = JSONObject(json)
@@ -105,7 +114,7 @@ object DatabaseSeedLoader {
             List(array.length()) { index ->
                 val item = array.getJSONObject(index)
                 ArtistAlias(
-                    id = item.optLong("id", 0),
+                    id = 0,
                     artistId = item.getLong("artistId"),
                     name = item.getString("name").trim(),
                     kind = item.optString("kind", "FAN_TRANSLIT"),

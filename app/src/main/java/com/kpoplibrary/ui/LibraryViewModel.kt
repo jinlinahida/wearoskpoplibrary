@@ -127,8 +127,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private val _favoriteAlert = MutableStateFlow<FavoriteAlertInfo?>(null)
     val favoriteAlert = _favoriteAlert.asStateFlow()
 
-    fun dismissFavoriteAlert() {
+    fun dismissFavoriteAlert(prefs: AppPreferences? = null) {
         _favoriteAlert.value = null
+        prefs?.persistLastAnniversaryAlertDate(LocalDate.now().toString())
     }
 
     fun checkFavoriteAlertIfNeeded(prefs: AppPreferences) {
@@ -144,7 +145,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 favoriteDebuts = state.favoriteDebuts
             )
         }
-        prefs.persistLastAnniversaryAlertDate(todayStr)
     }
     fun artist(id: Long) = repo.artist(id)
     fun artistAliases(id: Long) = repo.artistAliases(id)

@@ -1,5 +1,6 @@
 package com.kpoplibrary.ui
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -98,7 +99,7 @@ fun LibraryApp(vm: LibraryViewModel) {
     val daysMatterState by vm.daysMatterState.collectAsStateWithLifecycle()
     val favoriteAlert by vm.favoriteAlert.collectAsStateWithLifecycle()
 
-    LaunchedEffect(daysMatterState) {
+    LaunchedEffect(daysMatterState, prefs.lastAnniversaryAlertDate) {
         vm.checkFavoriteAlertIfNeeded(prefs)
     }
 
@@ -118,81 +119,85 @@ fun LibraryApp(vm: LibraryViewModel) {
                         .fillMaxSize()
                         .background(Color.Black)
                 ) {
-                    SwipeDismissableNavHost(
-                        navController = nav,
-                        startDestination = "home",
-                    ) {
-                        composable("home") { HomePagerScreen(vm, prefs, nav) }
-                        composable("tags") { TagLibraryScreen(vm, nav) }
-                        composable("tag/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                            TagDetailScreen(vm, it.arguments!!.getLong("id"), nav)
-                        }
-                        composable("search") { SearchScreen(vm, prefs) { nav.navigate(it) } }
-                        composable("favorites") { FavoritesScreen(vm) { nav.navigate(it) } }
-                        composable("days_matter") { DaysMatterScreen(vm, nav) }
-                        composable("artist/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                            ArtistScreen(vm, it.arguments!!.getLong("id"), nav)
-                        }
-                        composable("group/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                            GroupScreen(vm, it.arguments!!.getLong("id"), nav)
-                        }
-                        composable("company/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                            CompanyScreen(vm, it.arguments!!.getLong("id"), nav)
-                        }
-                        composable("browse_company/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                            BrowseCompanyScreen(vm, it.arguments!!.getLong("id"), nav)
-                        }
-                        composable("generations") { GenerationSelectionScreen(prefs, nav) }
-                        composable(
-                            "generation/{value}",
-                            arguments = listOf(navArgument("value") { type = NavType.StringType })
+                    HierarchicalFocusCoordinator(requiresFocus = { favoriteAlert == null }) {
+                        SwipeDismissableNavHost(
+                            navController = nav,
+                            startDestination = "home",
                         ) {
-                            GenerationGroupsScreen(
-                                vm,
-                                it.arguments!!.getString("value")!!,
-                                prefs.generationInternational,
-                                nav
-                            )
-                        }
-                        composable("random") { RandomDiscoveryScreen(vm, nav) }
-                        composable(
-                            "browse_category/{companyId}/{type}",
-                            arguments = listOf(
-                                navArgument("companyId") { type = NavType.LongType },
-                                navArgument("type") { type = NavType.StringType }
-                            )
-                        ) {
-                            BrowseCategoryScreen(vm, it.arguments!!.getLong("companyId"), it.arguments!!.getString("type")!!, nav)
-                        }
-                        composable("settings") {
-                            SettingsScreen(
-                                prefs = prefs,
-                                onThemeColorChange = prefs::persistThemeColor,
-                                close = { nav.popBackStack() },
-                                openAbout = { nav.navigate("about") },
-                                openDatabaseManagement = { nav.navigate("database_management") }
-                            )
-                        }
-                        composable("database_management") {
-                            DatabaseManagementScreen(vm) {
-                                vm.cancelDatabaseTransfer()
-                                nav.popBackStack()
+                            composable("home") { HomePagerScreen(vm, prefs, nav) }
+                            composable("tags") { TagLibraryScreen(vm, nav) }
+                            composable("tag/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+                                TagDetailScreen(vm, it.arguments!!.getLong("id"), nav)
                             }
+                            composable("search") { SearchScreen(vm, prefs) { nav.navigate(it) } }
+                            composable("favorites") { FavoritesScreen(vm) { nav.navigate(it) } }
+                            composable("days_matter") { DaysMatterScreen(vm, nav) }
+                            composable("artist/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+                                ArtistScreen(vm, it.arguments!!.getLong("id"), nav)
+                            }
+                            composable("group/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+                                GroupScreen(vm, it.arguments!!.getLong("id"), nav)
+                            }
+                            composable("company/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+                                CompanyScreen(vm, it.arguments!!.getLong("id"), nav)
+                            }
+                            composable("browse_company/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+                                BrowseCompanyScreen(vm, it.arguments!!.getLong("id"), nav)
+                            }
+                            composable("generations") { GenerationSelectionScreen(prefs, nav) }
+                            composable(
+                                "generation/{value}",
+                                arguments = listOf(navArgument("value") { type = NavType.StringType })
+                            ) {
+                                GenerationGroupsScreen(
+                                    vm,
+                                    it.arguments!!.getString("value")!!,
+                                    prefs.generationInternational,
+                                    nav
+                                )
+                            }
+                            composable("random") { RandomDiscoveryScreen(vm, nav) }
+                            composable(
+                                "browse_category/{companyId}/{type}",
+                                arguments = listOf(
+                                    navArgument("companyId") { type = NavType.LongType },
+                                    navArgument("type") { type = NavType.StringType }
+                                )
+                            ) {
+                                BrowseCategoryScreen(vm, it.arguments!!.getLong("companyId"), it.arguments!!.getString("type")!!, nav)
+                            }
+                            composable("settings") {
+                                SettingsScreen(
+                                    prefs = prefs,
+                                    onThemeColorChange = prefs::persistThemeColor,
+                                    close = { nav.popBackStack() },
+                                    openAbout = { nav.navigate("about") },
+                                    openDatabaseManagement = { nav.navigate("database_management") }
+                                )
+                            }
+                            composable("database_management") {
+                                DatabaseManagementScreen(vm) {
+                                    vm.cancelDatabaseTransfer()
+                                    nav.popBackStack()
+                                }
+                            }
+                            composable("about") { AboutScreen { nav.popBackStack() } }
                         }
-                        composable("about") { AboutScreen { nav.popBackStack() } }
                     }
 
                     favoriteAlert?.let { alert ->
-                        FavoriteAnniversaryDialog(
-                            alert = alert,
-                            onGoToDaysMatter = {
-                                vm.dismissFavoriteAlert()
-                                nav.navigate("days_matter")
-                            },
-                            onDismiss = {
-                                vm.dismissFavoriteAlert()
-                            }
-                        )
+                        HierarchicalFocusCoordinator(requiresFocus = { true }) {
+                            FavoriteAnniversaryDialog(
+                                alert = alert,
+                                onGoToDaysMatter = {
+                                    vm.dismissFavoriteAlert(prefs)
+                                    nav.navigate("days_matter")
+                                },
+                                onDismiss = {
+                                    vm.dismissFavoriteAlert(prefs)
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -1382,8 +1387,9 @@ fun DaysMatterScreen(vm: LibraryViewModel, nav: NavHostController) {
     var showCalendar by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        WearList {
-            item(key = "days-matter-header") {
+        HierarchicalFocusCoordinator(requiresFocus = { !showCalendar }) {
+            WearList {
+                item(key = "days-matter-header") {
                 ListHeader {
                     Text(
                         text = "纪念日",
@@ -1510,24 +1516,27 @@ fun DaysMatterScreen(vm: LibraryViewModel, nav: NavHostController) {
                 NavButton("返回", onClick = { nav.popBackStack() })
             }
         }
+    }
 
-        if (showCalendar) {
-            WearMiniCalendar(
-                viewingMonth = viewingMonth,
-                selectedDate = selectedDate,
-                eventDays = eventDays,
-                onSelectDate = { pickedDate ->
-                    vm.selectDaysMatterDate(pickedDate)
-                    showCalendar = false
-                },
-                onPreviousMonth = { vm.previousCalendarMonth() },
-                onNextMonth = { vm.nextCalendarMonth() },
-                onResetToday = {
-                    vm.resetDaysMatterDateToToday()
-                    showCalendar = false
-                },
-                onDismiss = { showCalendar = false }
-            )
+    if (showCalendar) {
+            HierarchicalFocusCoordinator(requiresFocus = { true }) {
+                WearMiniCalendar(
+                    viewingMonth = viewingMonth,
+                    selectedDate = selectedDate,
+                    eventDays = eventDays,
+                    onSelectDate = { pickedDate ->
+                        vm.selectDaysMatterDate(pickedDate)
+                        showCalendar = false
+                    },
+                    onPreviousMonth = { vm.previousCalendarMonth() },
+                    onNextMonth = { vm.nextCalendarMonth() },
+                    onResetToday = {
+                        vm.resetDaysMatterDateToToday()
+                        showCalendar = false
+                    },
+                    onDismiss = { showCalendar = false }
+                )
+            }
         }
     }
 }
@@ -1538,6 +1547,8 @@ private fun FavoriteAnniversaryDialog(
     onGoToDaysMatter: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    BackHandler(onBack = onDismiss)
+
     Box(
         modifier = Modifier
             .fillMaxSize()

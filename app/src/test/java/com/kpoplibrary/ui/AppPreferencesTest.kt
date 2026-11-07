@@ -69,4 +69,14 @@ class AppPreferencesTest {
         assertFalse(reloaded.rotaryEnabled)
         assertFalse(reloaded.hapticEnabled)
     }
+
+    @Test
+    fun anniversaryAlertDateCheckingAndPersisting() {
+        val today = "2026-11-07"
+        assertTrue(prefs.shouldShowAnniversaryAlert(today))
+
+        prefs.persistLastAnniversaryAlertDate(today)
+        assertFalse(prefs.shouldShowAnniversaryAlert(today))
+        assertTrue(prefs.shouldShowAnniversaryAlert("2026-11-08"))
+    }
 }

@@ -27,8 +27,6 @@ interface LibraryDao {
     @Query("SELECT * FROM artists WHERE id = :id") fun artist(id: Long): Flow<Artist?>
     @Query("SELECT * FROM tags ORDER BY category, name") fun tags(): Flow<List<Tag>>
     @Query("SELECT * FROM tags WHERE id = :id") fun tag(id: Long): Flow<Tag?>
-    @Query("SELECT * FROM tags WHERE name = :name LIMIT 1") suspend fun tagByName(name: String): Tag?
-    @Query("SELECT COALESCE(MAX(id), 0) + 1 FROM tags") suspend fun nextTagId(): Long
     @Query("SELECT t.* FROM tags t INNER JOIN artist_tags at ON at.tagId = t.id WHERE at.artistId = :artistId ORDER BY t.category, t.name")
     fun artistTags(artistId: Long): Flow<List<Tag>>
     @Query("SELECT a.id, a.name FROM artists a INNER JOIN artist_tags at ON at.artistId = a.id WHERE at.tagId = :tagId ORDER BY a.name")
@@ -82,8 +80,6 @@ interface LibraryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertTags(items: List<Tag>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertArtistTags(items: List<ArtistTag>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertArtistAliases(items: List<ArtistAlias>)
-    @Query("DELETE FROM artist_tags WHERE artistId IN (:artistIds)")
-    suspend fun deleteArtistTagsForArtists(artistIds: List<Long>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertDatabaseInfo(item: DatabaseInfo)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertFavorite(item: Favorite)
     @Query("DELETE FROM favorites WHERE targetId = :targetId AND targetType = :targetType")

@@ -3,11 +3,58 @@ package com.kpoplibrary.data
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.Assert.assertThrows
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class DatabaseSnapshotValidatorTest {
     @Test
     fun validSnapshotPasses() {
         DatabaseSnapshotValidator.validate(validSnapshot())
+    }
+
+    @Test
+    fun artistWithDifferentCompanyFromGroupIsAllowed() {
+        val snapshot = validSnapshot().let {
+            it.copy(
+                companies = it.companies + Company(id = 2, name = "Company 2", description = ""),
+                artists = it.artists.map { a -> a.copy(companyId = 2) }
+            )
+        }
+        DatabaseSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun realAssetSeedJsonDecodesAndValidatesSuccessfully() {
+        val file = java.io.File("src/main/assets/kpop_data.json").let {
+            if (it.exists()) it else java.io.File("app/src/main/assets/kpop_data.json")
+        }
+        val jsonText = file.readText()
+        val snapshot = DatabaseJsonCodec.decode(jsonText)
+        DatabaseSnapshotValidator.validate(snapshot)
+
+        assertTrue(snapshot.artistAliases.isNotEmpty())
+        assertTrue(snapshot.artistAliases.all { it.id == 0L })
+
+        val encoded = DatabaseJsonCodec.encode(snapshot)
+        val roundTrip = DatabaseJsonCodec.decode(encoded)
+        org.junit.Assert.assertEquals(snapshot.companies.size, roundTrip.companies.size)
+        org.junit.Assert.assertEquals(snapshot.groups.size, roundTrip.groups.size)
+        org.junit.Assert.assertEquals(snapshot.artists.size, roundTrip.artists.size)
+        org.junit.Assert.assertEquals(snapshot.artistAliases.size, roundTrip.artistAliases.size)
+    }
+
+    @Test
+    fun loadSnapshotDecodesRealSeedAndMapsTagsInFastPath() {
+        val file = java.io.File("src/main/assets/kpop_data.json").let {
+            if (it.exists()) it else java.io.File("app/src/main/assets/kpop_data.json")
+        }
+        val snapshot = file.inputStream().use { DatabaseSeedLoader.loadSnapshot(it) }
+        DatabaseSnapshotValidator.validate(snapshot)
+        assertTrue(snapshot.tags.isNotEmpty())
+        assertTrue(snapshot.artistTags.isNotEmpty())
+        assertTrue(snapshot.artistAliases.isNotEmpty())
+        assertTrue(snapshot.artistAliases.all { it.id == 0L })
     }
 
     @Test

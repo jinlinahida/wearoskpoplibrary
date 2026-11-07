@@ -1,12 +1,7 @@
 package com.kpoplibrary.ui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.EaseInOutCubic
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -14,22 +9,14 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
-
 import androidx.compose.ui.graphics.graphicsLayer
 
 /**
@@ -42,7 +29,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 fun TopSpotlightBackground(
     themeColor: ThemeColor,
     modifier: Modifier = Modifier,
-    animationsEnabled: Boolean = true,
+    animationsEnabled: Boolean = LocalAnimationsEnabled.current,
     backgroundColor: Color = Color.Black,
     ambientAlpha: Float = 0.42f,
     content: @Composable BoxScope.() -> Unit,
@@ -58,34 +45,19 @@ fun TopSpotlightBackground(
         remember(targetColor) { mutableStateOf(targetColor) }
     }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "spotlightBreathing")
-    val breathingAlpha by if (animationsEnabled) {
-        infiniteTransition.animateFloat(
-            initialValue = 1f,
-            targetValue = 0.75f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(easing = EaseInOutCubic, durationMillis = 2000),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "spotlightBreathingAlpha",
-        )
-    } else {
-        remember { mutableFloatStateOf(1f) }
-    }
-
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(backgroundColor),
     ) {
-        // 顶部光晕半圆：形成舞台漫反射光晕
+        // 顶部光晕半圆：形成静态漫反射光晕，避免无限动画持续刷新消耗手表电量
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .graphicsLayer {
                     translationY = -size.height * 0.5f
-                    alpha = ambientAlpha * breathingAlpha
+                    alpha = ambientAlpha
                 }
                 .background(
                     shape = CircleShape,

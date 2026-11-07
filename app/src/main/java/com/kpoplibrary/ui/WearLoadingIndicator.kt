@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +45,7 @@ fun ExpressiveShapeMorphingLoader(
     modifier: Modifier = Modifier,
     size: Dp = 36.dp,
     color: Color = MaterialTheme.colorScheme.primary,
-    animationsEnabled: Boolean = true,
+    animationsEnabled: Boolean = LocalAnimationsEnabled.current,
 ) {
     val shape1Sparkle = remember {
         RoundedPolygon.star(
@@ -82,8 +80,8 @@ fun ExpressiveShapeMorphingLoader(
         )
     }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "expressive_shape_morph")
-    val rawProgress by if (animationsEnabled) {
+    val rawProgressState = if (animationsEnabled) {
+        val infiniteTransition = rememberInfiniteTransition(label = "expressive_shape_morph")
         infiniteTransition.animateFloat(
             initialValue = 0f,
             targetValue = 4f,
@@ -94,16 +92,17 @@ fun ExpressiveShapeMorphingLoader(
             label = "morph_progress",
         )
     } else {
-        remember { mutableFloatStateOf(0f) }
+        null
     }
 
-    val rotationDegrees = rawProgress * 90f
-    val stage = rawProgress.toInt().coerceIn(0, 3)
-    val stageFraction = rawProgress - stage
-    val morphProgress = FastOutSlowInEasing.transform(stageFraction)
-    val currentMorph = morphs[stage]
-
     Canvas(modifier = modifier.size(size)) {
+        val rawProgress = rawProgressState?.value ?: 0f
+        val rotationDegrees = rawProgress * 90f
+        val stage = rawProgress.toInt().coerceIn(0, morphs.size - 1)
+        val stageFraction = rawProgress - stage
+        val morphProgress = FastOutSlowInEasing.transform(stageFraction)
+        val currentMorph = morphs[stage]
+
         val minDim = this.size.minDimension
         val scaleRadius = (minDim / 2f) * 0.9f
         val centerX = this.size.width / 2f
@@ -128,7 +127,7 @@ fun ExpressiveShapeMorphingLoader(
 fun WearLoadingIndicator(
     label: String,
     modifier: Modifier = Modifier,
-    animationsEnabled: Boolean = true,
+    animationsEnabled: Boolean = LocalAnimationsEnabled.current,
 ) {
     Box(
         modifier = modifier

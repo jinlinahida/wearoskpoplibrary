@@ -1,5 +1,6 @@
 package com.kpoplibrary.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,6 +38,7 @@ import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.MaterialTheme
@@ -64,6 +66,8 @@ fun WearMiniCalendar(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    BackHandler(onBack = onDismiss)
+
     val context = LocalContext.current
     val hapticEnabled = LocalHapticEnabled.current
     val intensity = LocalHapticIntensity.current
@@ -111,6 +115,15 @@ fun WearMiniCalendar(
     val daysInMonth = remember(viewingMonth) { viewingMonth.lengthOfMonth() }
     val totalSlots = startOffset + daysInMonth
     val rowCount = (totalSlots + 6) / 7
+    val isSixRows = rowCount >= 6
+
+    // 圆屏与6行月份自适应尺寸：避免小圆屏底部“今/关闭”按钮被裁切
+    val cellSize = if (isSixRows) 20.dp else 23.dp
+    val headerButtonSize = if (isSixRows) 28.dp else 32.dp
+    val headerVerticalPadding = if (isSixRows) 0.dp else 2.dp
+    val rowVerticalPadding = if (isSixRows) 0.5.dp else 1.dp
+    val spacerBeforeBottom = if (isSixRows) 3.dp else 6.dp
+    val columnTopPadding = if (isSixRows) 2.dp else 4.dp
 
     val weekdays = remember { listOf("日", "一", "二", "三", "四", "五", "六") }
     val scrollState = rememberScrollState()
@@ -119,6 +132,11 @@ fun WearMiniCalendar(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.96f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {}
+            )
             .then(rotaryModifier),
         contentAlignment = Alignment.Center
     ) {
@@ -126,7 +144,7 @@ fun WearMiniCalendar(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                .padding(start = 8.dp, end = 8.dp, top = columnTopPadding, bottom = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -134,14 +152,14 @@ fun WearMiniCalendar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                    .padding(horizontal = 4.dp, vertical = headerVerticalPadding),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 // 上个月按钮
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(headerButtonSize)
                         .clip(CircleShape)
                         .clickable {
                             if (hapticEnabled) AppHaptics.click(context, intensity, true)
@@ -169,7 +187,7 @@ fun WearMiniCalendar(
                 // 下个月按钮
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(headerButtonSize)
                         .clip(CircleShape)
                         .clickable {
                             if (hapticEnabled) AppHaptics.click(context, intensity, true)
@@ -215,7 +233,7 @@ fun WearMiniCalendar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 1.dp),
+                        .padding(vertical = rowVerticalPadding),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -236,6 +254,7 @@ fun WearMiniCalendar(
                                 hasEvent = hasEvent,
                                 themePrimary = themeColor.primary,
                                 themeOnPrimary = themeColor.onPrimary,
+                                cellSize = cellSize,
                                 modifier = Modifier
                                     .weight(1f)
                                     .padding(horizontal = 1.dp)
@@ -250,7 +269,7 @@ fun WearMiniCalendar(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(spacerBeforeBottom))
 
             // 4. 底部快捷操作栏 (回到今天 / 关闭)
             Row(
@@ -316,6 +335,7 @@ private fun CalendarDayCell(
     themePrimary: Color,
     themeOnPrimary: Color,
     modifier: Modifier = Modifier,
+    cellSize: Dp = 24.dp,
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -335,10 +355,12 @@ private fun CalendarDayCell(
     }
 
     val fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal
+    val fontSize = if (cellSize <= 20.dp) 10.sp else 11.sp
+    val dotSize = if (cellSize <= 20.dp) 2.dp else 2.5.dp
 
     Box(
         modifier = modifier
-            .size(24.dp)
+            .size(cellSize)
             .wearPressFeedback(interactionSource, enabled = true)
             .clip(CircleShape)
             .then(backgroundModifier)
@@ -357,7 +379,7 @@ private fun CalendarDayCell(
                 text = dayNumber.toString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = textColor,
-                fontSize = 11.sp,
+                fontSize = fontSize,
                 fontWeight = fontWeight,
                 textAlign = TextAlign.Center
             )
@@ -366,12 +388,12 @@ private fun CalendarDayCell(
                 val dotColor = if (isToday) themeOnPrimary.copy(alpha = 0.9f) else Color(0xFFFFB300)
                 Box(
                     modifier = Modifier
-                        .size(2.5.dp)
+                        .size(dotSize)
                         .clip(CircleShape)
                         .background(dotColor)
                 )
             } else {
-                Spacer(modifier = Modifier.size(2.5.dp))
+                Spacer(modifier = Modifier.size(dotSize))
             }
         }
     }
