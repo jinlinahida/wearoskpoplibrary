@@ -51,10 +51,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -78,11 +80,17 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import com.kpoplibrary.BuildConfig
+import com.kpoplibrary.R
 import com.kpoplibrary.data.Artist
 import com.kpoplibrary.data.Group
 import com.kpoplibrary.data.GroupSearchItem
 import com.kpoplibrary.data.GroupType
 import com.kpoplibrary.data.RandomTarget
+import com.kpoplibrary.ui.si.SiPairingScreen
+import com.kpoplibrary.ui.si.SiSettingsScreen
+import com.kpoplibrary.ui.si.SiSettingsViewModel
+import com.kpoplibrary.ui.si.SiUsageScreen
+import java.util.UUID
 import kotlinx.coroutines.flow.flowOf
 
 @Composable
@@ -172,8 +180,41 @@ fun LibraryApp(vm: LibraryViewModel) {
                                     onThemeColorChange = prefs::persistThemeColor,
                                     close = { nav.popBackStack() },
                                     openAbout = { nav.navigate("about") },
-                                    openDatabaseManagement = { nav.navigate("database_management") }
+                                    openDatabaseManagement = { nav.navigate("database_management") },
+                                    openSiSettings = { nav.navigate("si_settings") }
                                 )
+                            }
+                            composable("si_settings") {
+                                val siVm: SiSettingsViewModel = viewModel()
+                                SiSettingsScreen(
+                                    siVm,
+                                    openPairing = { profileId ->
+                                        if (profileId == null) {
+                                            nav.navigate("si_pairing")
+                                        } else {
+                                            nav.navigate("si_pairing?profileId=$profileId")
+                                        }
+                                    },
+                                    openUsage = { nav.navigate("si_usage") },
+                                )
+                            }
+                            composable("si_usage") {
+                                val siVm: SiSettingsViewModel = viewModel()
+                                SiUsageScreen(siVm)
+                            }
+                            composable(
+                                "si_pairing?profileId={profileId}",
+                                arguments = listOf(
+                                    navArgument("profileId") {
+                                        type = NavType.StringType
+                                        nullable = true
+                                        defaultValue = null
+                                    }
+                                ),
+                            ) {
+                                val profileId = it.arguments?.getString("profileId")?.let(UUID::fromString)
+                                val siVm: SiSettingsViewModel = viewModel()
+                                SiPairingScreen(siVm, profileId) { nav.popBackStack() }
                             }
                             composable("database_management") {
                                 DatabaseManagementScreen(vm) {
@@ -314,7 +355,7 @@ internal val LocalThemeColor = staticCompositionLocalOf { ThemeColor.PURPLE }
 internal val LocalAnimationsEnabled = staticCompositionLocalOf { true }
 
 @Composable
-private fun WearList(
+internal fun WearList(
     content: ScalingLazyListScope.() -> Unit
 ) {
     val state = rememberScalingLazyListState()
@@ -1602,7 +1643,8 @@ fun SettingsScreen(
     onThemeColorChange: (ThemeColor) -> Unit,
     close: () -> Unit,
     openAbout: () -> Unit,
-    openDatabaseManagement: () -> Unit
+    openDatabaseManagement: () -> Unit,
+    openSiSettings: () -> Unit
 ) {
     val context = LocalContext.current
     WearList {
@@ -1698,6 +1740,16 @@ fun SettingsScreen(
                     AppHaptics.preview(context, next)
                 }
             }
+        }
+        item(key = "set-si-header") {
+            ListHeader { Text("SI", style = MaterialTheme.typography.titleSmall) }
+        }
+        item(key = "set-si-nav") {
+            NavButton(
+                stringResource(R.string.si_settings_title),
+                stringResource(R.string.si_settings_subtitle),
+                openSiSettings
+            )
         }
         item(key = "set-db-header") {
             ListHeader { Text("数据库管理", style = MaterialTheme.typography.titleSmall) }
