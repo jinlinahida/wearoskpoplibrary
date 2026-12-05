@@ -1,12 +1,10 @@
 package com.kpoplibrary.ui
+import android.app.Application
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,27 +14,14 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,13 +35,14 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -86,6 +72,10 @@ import com.kpoplibrary.data.Group
 import com.kpoplibrary.data.GroupSearchItem
 import com.kpoplibrary.data.GroupType
 import com.kpoplibrary.data.RandomTarget
+import com.kpoplibrary.ui.si.SiAskScreen
+import com.kpoplibrary.ui.si.SiAskViewModel
+import com.kpoplibrary.ui.si.SiNewsScreen
+import com.kpoplibrary.ui.si.SiNewsViewModel
 import com.kpoplibrary.ui.si.SiPairingScreen
 import com.kpoplibrary.ui.si.SiSettingsScreen
 import com.kpoplibrary.ui.si.SiSettingsViewModel
@@ -216,6 +206,29 @@ fun LibraryApp(vm: LibraryViewModel) {
                                 val siVm: SiSettingsViewModel = viewModel()
                                 SiPairingScreen(siVm, profileId) { nav.popBackStack() }
                             }
+                            composable("si_news") {
+                                val siNewsVm: SiNewsViewModel = viewModel()
+                                SiNewsScreen(siNewsVm, openSiSettings = { nav.navigate("si_settings") })
+                            }
+                            composable(
+                                "si_ask?artistId={artistId}",
+                                arguments = listOf(
+                                    navArgument("artistId") {
+                                        type = NavType.StringType
+                                        nullable = true
+                                        defaultValue = null
+                                    }
+                                ),
+                            ) {
+                                val artistId = it.arguments?.getString("artistId")?.toLongOrNull()
+                                val app = LocalContext.current.applicationContext as Application
+                                val siAskVm: SiAskViewModel = viewModel(
+                                    factory = viewModelFactory {
+                                        initializer { SiAskViewModel(app, artistId) }
+                                    }
+                                )
+                                SiAskScreen(siAskVm, openSiSettings = { nav.navigate("si_settings") })
+                            }
                             composable("database_management") {
                                 DatabaseManagementScreen(vm) {
                                     vm.cancelDatabaseTransfer()
@@ -259,7 +272,9 @@ private fun HomePagerScreen(vm: LibraryViewModel, prefs: AppPreferences, nav: Na
                     onSearch = { nav.navigate("search") },
                     onDaysMatter = { nav.navigate("days_matter") },
                     onFavorites = { nav.navigate("favorites") },
-                    onSettings = { nav.navigate("settings") }
+                    onSettings = { nav.navigate("settings") },
+                    onSiNews = { nav.navigate("si_news") },
+                    onSiAsk = { nav.navigate("si_ask") }
                 )
                 else -> BrowseCompaniesScreen(
                     vm = vm,
@@ -410,7 +425,9 @@ fun HomeScreen(
     onSearch: () -> Unit,
     onDaysMatter: () -> Unit,
     onFavorites: () -> Unit,
-    onSettings: () -> Unit
+    onSettings: () -> Unit,
+    onSiNews: () -> Unit = {},
+    onSiAsk: () -> Unit = {},
 ) {
     val info by vm.databaseInfo.collectAsStateWithLifecycle()
     WearList {
@@ -425,6 +442,20 @@ fun HomeScreen(
         }
         item(key = "home-search") {
             NavButton("搜索", "团体、艺人或公司", onSearch)
+        }
+        item(key = "home-si-news") {
+            NavButton(
+                stringResource(R.string.si_news_title),
+                stringResource(R.string.si_news_entry_subtitle),
+                onSiNews
+            )
+        }
+        item(key = "home-si-ask") {
+            NavButton(
+                stringResource(R.string.si_ask_title),
+                stringResource(R.string.si_ask_entry_subtitle),
+                onSiAsk
+            )
         }
         item(key = "home-daysmatter") {
             NavButton("纪念日", "艺人生日与出道日", onDaysMatter)
@@ -911,60 +942,12 @@ fun SearchScreen(vm: LibraryViewModel, prefs: AppPreferences, open: (String) -> 
 }
 
 @Composable
-private fun SearchIcon(tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val stroke = 1.6.dp.toPx()
-        val radius = size.minDimension * 0.32f
-        val centerOffset = Offset(size.width * 0.42f, size.height * 0.42f)
-        drawCircle(
-            color = tint,
-            radius = radius,
-            center = centerOffset,
-            style = Stroke(width = stroke)
-        )
-        val handleStart = Offset(
-            centerOffset.x + radius * 0.707f,
-            centerOffset.y + radius * 0.707f
-        )
-        val handleEnd = Offset(size.width * 0.88f, size.height * 0.88f)
-        drawLine(
-            color = tint,
-            start = handleStart,
-            end = handleEnd,
-            strokeWidth = stroke
-        )
-    }
-}
-
-@Composable
-private fun ClearIcon(tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val stroke = 1.6.dp.toPx()
-        val pad = size.minDimension * 0.22f
-        drawLine(
-            color = tint,
-            start = Offset(pad, pad),
-            end = Offset(size.width - pad, size.height - pad),
-            strokeWidth = stroke
-        )
-        drawLine(
-            color = tint,
-            start = Offset(size.width - pad, pad),
-            end = Offset(pad, size.height - pad),
-            strokeWidth = stroke
-        )
-    }
-}
-
-@Composable
 private fun SearchField(
     vm: LibraryViewModel,
     prefs: AppPreferences,
     onSearchSubmitted: (String) -> Unit = {}
 ) {
     var query by rememberSaveable { mutableStateOf(vm.query.value) }
-    val focus = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(vm.query.value) {
         if (query != vm.query.value) {
@@ -972,92 +955,26 @@ private fun SearchField(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFF242424))
-            .border(
-                width = 0.8.dp,
-                brush = Brush.horizontalGradient(
-                    listOf(
-                        LocalThemeColor.current.primary.copy(alpha = 0.6f),
-                        Color(0xFF444444)
-                    )
-                ),
-                shape = RoundedCornerShape(24.dp)
-            )
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) {
-                focus.requestFocus()
-                keyboard?.show()
-            }
-            .padding(horizontal = 12.dp, vertical = 9.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    WearTextField(
+        value = query,
+        onValueChange = {
+            query = it
+            vm.query.value = it
+        },
+        placeholder = "输入艺人/团体/公司",
+        leadingIcon = {
             SearchIcon(
                 tint = LocalThemeColor.current.primary.copy(alpha = 0.9f),
                 modifier = Modifier.size(18.dp)
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            BasicTextField(
-                value = query,
-                onValueChange = {
-                    query = it
-                    vm.query.value = it
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(focus),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        keyboard?.hide()
-                        if (query.isNotBlank()) {
-                            prefs.addSearchHistory(query)
-                            onSearchSubmitted(query)
-                        }
-                    }
-                ),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White)
-            ) { inner ->
-                if (query.isBlank()) {
-                    Text(
-                        text = "输入艺人/团体/公司",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.45f)
-                    )
-                } else {
-                    inner()
-                }
+        },
+        onSubmit = {
+            if (query.isNotBlank()) {
+                prefs.addSearchHistory(query)
+                onSearchSubmitted(query)
             }
-            if (query.isNotEmpty()) {
-                Spacer(modifier = Modifier.width(4.dp))
-                Box(
-                    modifier = Modifier
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF383838))
-                        .clickable {
-                            query = ""
-                            vm.query.value = ""
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    ClearIcon(
-                        tint = Color.White.copy(alpha = 0.7f),
-                        modifier = Modifier.size(11.dp)
-                    )
-                }
-            }
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -1115,7 +1032,8 @@ fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
         nav,
         images,
         tagItems,
-        loading = item == null
+        loading = item == null,
+        siAskArtistId = id
     )
 }
 
@@ -1304,6 +1222,7 @@ private fun DetailList(
     images: List<String> = emptyList(),
     tags: List<DetailTag> = emptyList(),
     loading: Boolean = false,
+    siAskArtistId: Long? = null,
 ) {
     val context = LocalContext.current
     val animationsEnabled = LocalAnimationsEnabled.current
@@ -1342,6 +1261,34 @@ private fun DetailList(
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isFavorite) MaterialTheme.colorScheme.primary else Color.White
                 )
+            }
+        }
+        if (siAskArtistId != null) {
+            item(key = "detail-si-ask") {
+                KPopCardButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { nav.navigate("si_ask?artistId=$siAskArtistId") }
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.si_ask_title),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            maxLines = 1,
+                            modifier = Modifier.wearMarquee()
+                        )
+                        Text(
+                            text = stringResource(R.string.si_ask_artist_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            modifier = Modifier.wearMarquee()
+                        )
+                    }
+                }
             }
         }
         if (loading && visibleFields.isEmpty()) {

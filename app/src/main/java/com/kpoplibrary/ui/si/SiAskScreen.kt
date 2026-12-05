@@ -1,0 +1,179 @@
+package com.kpoplibrary.ui.si
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.Text
+import com.kpoplibrary.R
+import com.kpoplibrary.ui.KPopCard
+import com.kpoplibrary.ui.KPopCardButton
+import com.kpoplibrary.ui.WearList
+import com.kpoplibrary.ui.WearTextField
+
+@Composable
+fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
+    val question by vm.question.collectAsStateWithLifecycle()
+    val state by vm.state.collectAsStateWithLifecycle()
+    val keyboard = LocalSoftwareKeyboardController.current
+    DisposableEffect(vm) {
+        onDispose { vm.cancel() }
+    }
+
+    WearList {
+        item(key = "si-ask-header") {
+            ListHeader { Text(stringResource(R.string.si_ask_title)) }
+        }
+        item(key = "si-ask-field") {
+            WearTextField(
+                value = question,
+                onValueChange = vm::updateQuestion,
+                placeholder = stringResource(R.string.si_ask_placeholder),
+                imeAction = ImeAction.Done,
+                onSubmit = vm::submit,
+            )
+        }
+        when (val current = state) {
+            SiAskUiState.Idle -> item(key = "si-ask-submit") {
+                KPopCardButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = question.isNotBlank(),
+                    onClick = {
+                        keyboard?.hide()
+                        vm.submit()
+                    },
+                ) {
+                    Text(stringResource(R.string.si_ask_submit))
+                }
+            }
+
+            SiAskUiState.Asking -> {
+                item(key = "si-ask-waiting") {
+                    SiAnswerCard(text = "", statusText = stringResource(R.string.si_ask_waiting))
+                }
+                item(key = "si-ask-stop") { SiStopButton(vm::stop) }
+            }
+
+            is SiAskUiState.Streaming -> {
+                item(key = "si-ask-answer") {
+                    SiAnswerCard(
+                        text = current.text,
+                        statusText = if (current.searching) stringResource(R.string.si_ask_searching) else null,
+                    )
+                }
+                if (current.citations.isNotEmpty()) {
+                    item(key = "si-ask-sources") { SiSourcesCard(current.citations) }
+                }
+                item(key = "si-ask-stop") { SiStopButton(vm::stop) }
+            }
+
+            is SiAskUiState.Completed -> {
+                item(key = "si-ask-answer") { SiAnswerCard(text = current.text) }
+                if (current.filtered) {
+                    item(key = "si-ask-filtered") {
+                        SiNoteText(stringResource(R.string.si_ask_filtered), isError = true)
+                    }
+                } else if (current.truncated) {
+                    item(key = "si-ask-truncated") {
+                        SiNoteText(stringResource(R.string.si_ask_truncated), isError = false)
+                    }
+                }
+                if (current.citations.isNotEmpty()) {
+                    item(key = "si-ask-sources") { SiSourcesCard(current.citations) }
+                }
+                item(key = "si-ask-actions") { SiAskActions(vm::retry, vm::newChat) }
+            }
+
+            is SiAskUiState.Failed -> {
+                item(key = "si-ask-error") {
+                    KPopCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            current.error.message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                item(key = "si-ask-actions") { SiAskActions(vm::retry, vm::newChat) }
+            }
+
+            SiAskUiState.Cancelled -> {
+                item(key = "si-ask-cancelled") {
+                    SiNoteText(stringResource(R.string.si_ask_cancelled), isError = false)
+                }
+                item(key = "si-ask-actions") { SiAskActions(vm::retry, vm::newChat) }
+            }
+
+            SiAskUiState.NoProfile -> item(key = "si-ask-no-profile") {
+                SiGuideCard(
+                    title = stringResource(R.string.si_settings_empty_title),
+                    body = stringResource(R.string.si_no_profile_body),
+                    onOpenSettings = openSiSettings,
+                )
+            }
+
+            SiAskUiState.NeedsRepair -> item(key = "si-ask-needs-repair") {
+                SiGuideCard(
+                    title = stringResource(R.string.si_needs_repair),
+                    body = stringResource(R.string.si_needs_repair_body),
+                    onOpenSettings = openSiSettings,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SiAnswerCard(text: String, statusText: String? = null) {
+    KPopCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            statusText?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (text.isNotBlank()) Text(text)
+        }
+    }
+}
+
+@Composable
+private fun SiNoteText(text: String, isError: Boolean) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun SiStopButton(onStop: () -> Unit) {
+    KPopCardButton(modifier = Modifier.fillMaxWidth(), onClick = onStop) {
+        Text(stringResource(R.string.si_stop))
+    }
+}
+
+@Composable
+private fun SiAskActions(onRetry: () -> Unit, onNewChat: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        KPopCardButton(modifier = Modifier.weight(1f), onClick = onRetry) {
+            Text(stringResource(R.string.si_retry))
+        }
+        KPopCardButton(modifier = Modifier.weight(1f), onClick = onNewChat) {
+            Text(stringResource(R.string.si_ask_new_chat))
+        }
+    }
+}

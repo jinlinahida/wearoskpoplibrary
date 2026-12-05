@@ -18,27 +18,21 @@ import com.kpoplibrary.si.SiPairingSaveResult
 import com.kpoplibrary.si.SiProfile
 import com.kpoplibrary.si.SiPromptBuilder
 import com.kpoplibrary.si.SiProviderPresets
-import com.kpoplibrary.si.SiProtocol
-import com.kpoplibrary.si.SiRequest
+import com.kpoplibrary.si.SiRequestRunner
+import com.kpoplibrary.si.SiRunOutcome
+import com.kpoplibrary.si.SiRunSpec
 import com.kpoplibrary.si.SiSecureStorageException
 import com.kpoplibrary.si.SiSettingsRepository
 import com.kpoplibrary.si.SiUsage
-import com.kpoplibrary.si.SiUsageRecord
-import com.kpoplibrary.si.SiUsageStatus
 import com.kpoplibrary.si.SiUsageStore
 import com.kpoplibrary.si.SiUsageSummarizer
 import com.kpoplibrary.si.SiUsageSummary
 import com.kpoplibrary.si.pairing.LocalKeySyncServer
 import com.kpoplibrary.si.pairing.QrCodeGenerator
-import com.kpoplibrary.si.provider.DeepSeekSiProvider
-import com.kpoplibrary.si.OkHttpSiTransport
-import com.kpoplibrary.si.SiClient
 import java.net.Inet4Address
 import java.util.UUID
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -101,9 +95,6 @@ sealed interface SiUsageUiState {
 class SiSettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = SiSettingsRepository(app)
     private val usageStore = SiUsageStore(app)
-    private val client = SiClient(
-        mapOf(SiProtocol.DEEPSEEK_CHAT to DeepSeekSiProvider(OkHttpSiTransport()))
-    )
     private var server: LocalKeySyncServer? = null
 
     private val _settingsState = MutableStateFlow<SiSettingsUiState>(SiSettingsUiState.Loading)
@@ -117,6 +108,12 @@ class SiSettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _usageState = MutableStateFlow<SiUsageUiState>(SiUsageUiState.Loading)
     val usageState: StateFlow<SiUsageUiState> = _usageState.asStateFlow()
+
+    private val runner = SiRequestRunner(
+        settings = repository,
+        usageStore = usageStore,
+        onUsageStorageError = { _usageState.value = SiUsageUiState.Error },
+    )
 
     private var settingsJob: Job? = null
     private var pairingJob: Job? = null
@@ -154,105 +151,34 @@ class SiSettingsViewModel(app: Application) : AndroidViewModel(app) {
         if (testJob?.isActive == true) return
         _testState.value = SiTestState.Testing
         testJob = viewModelScope.launch {
-            val startedAt = System.currentTimeMillis()
-            val recordId = UUID.randomUUID()
-            var model = "未知"
-            var usage: SiUsage? = null
-            var status = SiUsageStatus.FAILED
-            var recorded = false
-            try {
-                val profile = repository.activeProfile()
-                    ?: throw SiError(SiErrorCode.NO_ACTIVE_PROFILE, "请先配置并选择 SI 服务商")
-                model = profile.model ?: SiProviderPresets.find(profile.providerId).defaultModel ?: "未知"
-                if (profile.protocol != SiProtocol.DEEPSEEK_CHAT) {
-                    throw SiError(SiErrorCode.UNSUPPORTED_PROVIDER, "阶段 2 仅支持 DeepSeek 测试")
-                }
-                val apiKey = SiKeyStoreCrypto.decrypt(profile.encryptedApiKey)
-                val prompts = SiPromptBuilder.testConnection()
-                usageStore.recordStarted(
-                    SiUsageRecord(
-                        id = recordId,
-                        startedAt = startedAt,
-                        finishedAt = null,
-                        feature = SiFeature.TEST,
-                        providerId = profile.providerId,
-                        model = model,
-                        status = SiUsageStatus.STARTED,
-                        latencyMs = null,
-                        usage = null,
-                    )
+            val prompts = SiPromptBuilder.testConnection()
+            val outcome = runner.run(
+                SiRunSpec(
+                    feature = SiFeature.TEST,
+                    systemPrompt = prompts.first,
+                    userPrompt = prompts.second,
+                    enableSearch = false,
+                    maxOutputTokens = SiPromptBuilder.TEST_MAX_OUTPUT_TOKENS,
+                    timeoutMs = SiPromptBuilder.REQUEST_TIMEOUT_MS,
                 )
-                recorded = true
-                client.stream(
-                    SiRequest(
-                        profile = profile,
-                        apiKey = apiKey,
-                        systemPrompt = prompts.first,
-                        userPrompt = prompts.second,
-                        enableSearch = false,
-                        maxOutputTokens = 8,
-                        timeoutMs = 60_000,
-                    )
-                ).collect { event ->
-                    when (event) {
-                        is SiEvent.Completed -> {
-                            usage = event.usage
-                            if (event.finishReason == SiFinishReason.LENGTH ||
-                                event.finishReason == SiFinishReason.CONTENT_FILTER ||
-                                event.text.isBlank()
-                            ) {
-                                throw SiError(SiErrorCode.INVALID_RESPONSE, "SI 测试响应不完整")
-                            }
-                            status = SiUsageStatus.SUCCEEDED
-                            _testState.value = SiTestState.Success(
-                                model = model,
-                                latencyMs = System.currentTimeMillis() - startedAt,
-                                usage = event.usage,
-                                finishReason = event.finishReason,
-                            )
-                        }
+            ) { event ->
+                if (event is SiEvent.Completed &&
+                    (event.finishReason == SiFinishReason.LENGTH ||
+                        event.finishReason == SiFinishReason.CONTENT_FILTER ||
+                        event.text.isBlank())
+                ) {
+                    throw SiError(SiErrorCode.INVALID_RESPONSE, "SI 测试响应不完整")
+                }
+            }
+            _testState.value = when (outcome) {
+                is SiRunOutcome.Completed -> SiTestState.Success(
+                    model = outcome.model,
+                    latencyMs = outcome.latencyMs,
+                    usage = outcome.usage,
+                    finishReason = outcome.finishReason,
+                )
 
-                        is SiEvent.Failed -> {
-                            status = SiUsageStatus.FAILED
-                            _testState.value = SiTestState.Error(event.error)
-                        }
-
-                        else -> Unit
-                    }
-                }
-                if (status != SiUsageStatus.SUCCEEDED && _testState.value !is SiTestState.Error) {
-                    throw SiError(SiErrorCode.INVALID_RESPONSE, "SI 测试未返回完整响应")
-                }
-            } catch (error: CancellationException) {
-                status = SiUsageStatus.CANCELLED
-                _testState.value = SiTestState.Idle
-                throw error
-            } catch (error: SiSecureStorageException) {
-                _testState.value = SiTestState.Error(
-                    SiError(SiErrorCode.SECURE_STORAGE, "无法读取 API Key，请重新配对", error)
-                )
-            } catch (error: SiError) {
-                _testState.value = SiTestState.Error(error)
-            } catch (error: SiConfigurationException) {
-                _testState.value = SiTestState.Error(
-                    SiError(SiErrorCode.INVALID_REQUEST, "SI 配置无效", error)
-                )
-            } catch (error: Exception) {
-                _testState.value = SiTestState.Error(SiError(SiErrorCode.UNKNOWN, "SI 测试失败", error))
-            } finally {
-                if (recorded) {
-                    withContext(NonCancellable) {
-                        runCatching {
-                            usageStore.recordFinished(
-                                id = recordId,
-                                status = status,
-                                finishedAt = System.currentTimeMillis(),
-                                latencyMs = System.currentTimeMillis() - startedAt,
-                                usage = usage,
-                            )
-                        }.onFailure { _usageState.value = SiUsageUiState.Error }
-                    }
-                }
+                is SiRunOutcome.Failed -> SiTestState.Error(outcome.error)
             }
         }
     }

@@ -1,0 +1,209 @@
+package com.kpoplibrary.ui.si
+
+import android.app.Application
+import androidx.test.core.app.ApplicationProvider
+import com.kpoplibrary.si.FakeSiTransport
+import com.kpoplibrary.si.SiClient
+import com.kpoplibrary.si.SiErrorCode
+import com.kpoplibrary.si.SiEvent
+import com.kpoplibrary.si.SiPromptBuilder
+import com.kpoplibrary.si.SiProtocol
+import com.kpoplibrary.si.SiProviderAdapter
+import com.kpoplibrary.si.SiRequest
+import com.kpoplibrary.si.SiRequestRunner
+import com.kpoplibrary.si.SiSettingsRepository
+import com.kpoplibrary.si.SiTransport
+import com.kpoplibrary.si.SiUsageStatus
+import com.kpoplibrary.si.SiUsageStore
+import com.kpoplibrary.si.fakeSiClient
+import com.kpoplibrary.si.saveTestProfile
+import com.kpoplibrary.si.sseTextBody
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class SiAskViewModelTest {
+    private lateinit var app: Application
+    private lateinit var settings: SiSettingsRepository
+    private lateinit var usageStore: SiUsageStore
+
+    @Before
+    fun setUp() = runBlocking {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        app = ApplicationProvider.getApplicationContext()
+        settings = SiSettingsRepository(app)
+        usageStore = SiUsageStore(app)
+        settings.settings.first().profiles.forEach { settings.deleteProfile(it.id) }
+    }
+
+    @After
+    fun tearDown() = runBlocking {
+        settings.settings.first().profiles.forEach { settings.deleteProfile(it.id) }
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `global and artist questions keep their own context`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply {
+            enqueue(body = sseTextBody("ANSWER-ONE"))
+            enqueue(body = sseTextBody("ANSWER-TWO"))
+        }
+        val runner = runner(transport)
+        val globalVm = SiAskViewModel(app, null, runner) { null }
+        val artistVm = SiAskViewModel(app, 7L, runner) { "ARTIST-CONTEXT" }
+
+        globalVm.updateQuestion("GLOBAL-QUESTION")
+        globalVm.submit()
+        awaitState(globalVm.state) { it is SiAskUiState.Completed }
+        artistVm.updateQuestion("ARTIST-QUESTION")
+        artistVm.submit()
+        awaitState(artistVm.state) { it is SiAskUiState.Completed }
+
+        val bodies = transport.requests.map { it.body }
+        assertEquals(2, bodies.size)
+        assertTrue(bodies[0].contains("GLOBAL-QUESTION"))
+        assertFalse(bodies[0].contains("ARTIST-CONTEXT"))
+        assertFalse(bodies[0].contains("ARTIST-QUESTION"))
+        assertTrue(bodies[1].contains("ARTIST-QUESTION"))
+        assertTrue(bodies[1].contains("ARTIST-CONTEXT"))
+        assertFalse(bodies[1].contains("GLOBAL-QUESTION"))
+    }
+
+    @Test
+    fun `every submission is a single turn request`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply {
+            enqueue(body = sseTextBody("ANSWER-ONE"))
+            enqueue(body = sseTextBody("ANSWER-TWO"))
+        }
+        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+
+        vm.updateQuestion("FIRST-QUESTION")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        vm.updateQuestion("SECOND-QUESTION")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+
+        val second = transport.requests[1].body
+        assertTrue(second.contains("SECOND-QUESTION"))
+        assertFalse(second.contains("FIRST-QUESTION"))
+        assertFalse(second.contains("ANSWER-ONE"))
+    }
+
+    @Test
+    fun `question length is capped`() = runBlocking {
+        settings.saveTestProfile()
+        val vm = SiAskViewModel(app, null, runner(FakeSiTransport())) { null }
+
+        vm.updateQuestion("x".repeat(500))
+
+        assertEquals(SiPromptBuilder.MAX_QUESTION_LENGTH, vm.question.value.length)
+    }
+
+    @Test
+    fun `stopping cancels the request and records cancelled`() = runBlocking {
+        val model = settings.saveTestProfile()
+        val started = CompletableDeferred<Unit>()
+        val adapter = object : SiProviderAdapter {
+            override val protocol: SiProtocol = SiProtocol.DEEPSEEK_CHAT
+            override fun stream(request: SiRequest): Flow<SiEvent> = flow {
+                started.complete(Unit)
+                emit(SiEvent.TextDelta("partial"))
+                awaitCancellation()
+            }
+        }
+        val vm = SiAskViewModel(
+            app,
+            null,
+            SiRequestRunner(
+                settings = settings,
+                usageStore = usageStore,
+                client = SiClient(mapOf(SiProtocol.DEEPSEEK_CHAT to adapter)),
+                decryptKey = { "secret-key" },
+            ),
+        ) { null }
+
+        vm.updateQuestion("QUESTION")
+        vm.submit()
+        withTimeout(10_000) { started.await() }
+        vm.stop()
+
+        assertEquals(SiAskUiState.Cancelled, vm.state.value)
+        val records = withTimeout(10_000) {
+            usageStore.records.first { list ->
+                list.any { it.model == model && it.status == SiUsageStatus.CANCELLED }
+            }
+        }
+        assertTrue(records.any { it.model == model && it.status == SiUsageStatus.CANCELLED })
+    }
+
+    @Test
+    fun `new chat clears question and answer`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply { enqueue(body = sseTextBody("ANSWER")) }
+        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+
+        vm.updateQuestion("QUESTION")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        vm.newChat()
+
+        assertEquals(SiAskUiState.Idle, vm.state.value)
+        assertEquals("", vm.question.value)
+    }
+
+    @Test
+    fun `missing profile shows the guide state without sending a request`() = runBlocking {
+        val transport = FakeSiTransport()
+
+        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+        val state = awaitState(vm.state) { it != SiAskUiState.Idle }
+
+        assertEquals(SiAskUiState.NoProfile, state)
+        assertEquals(0, transport.requestCount)
+    }
+
+    @Test
+    fun `missing artist context fails without sending a request`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport()
+
+        val vm = SiAskViewModel(app, 7L, runner(transport)) { null }
+        vm.updateQuestion("QUESTION")
+        vm.submit()
+        val state = awaitState(vm.state) { it is SiAskUiState.Failed }
+
+        assertEquals(SiErrorCode.INVALID_REQUEST, (state as SiAskUiState.Failed).error.code)
+        assertEquals(0, transport.requestCount)
+    }
+
+    private fun runner(transport: SiTransport) = SiRequestRunner(
+        settings = settings,
+        usageStore = usageStore,
+        client = fakeSiClient(transport),
+        decryptKey = { "secret-key" },
+    )
+
+    private suspend fun <T> awaitState(flow: StateFlow<T>, predicate: (T) -> Boolean): T =
+        withTimeout(10_000) { flow.first(predicate) }
+}
