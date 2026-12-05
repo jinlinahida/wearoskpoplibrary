@@ -123,6 +123,10 @@ private fun TokenCard(summary: SiUsageSummary) {
                 if (hasUsage) summary.cachedInputTokens.toString() else stringResource(R.string.si_usage_unknown),
             )
             UsageRow(
+                stringResource(R.string.si_usage_cache_write_tokens),
+                if (hasUsage) summary.cacheWriteTokens.toString() else stringResource(R.string.si_usage_unknown),
+            )
+            UsageRow(
                 stringResource(R.string.si_usage_reasoning_tokens),
                 if (hasUsage) summary.reasoningTokens.toString() else stringResource(R.string.si_usage_unknown),
             )

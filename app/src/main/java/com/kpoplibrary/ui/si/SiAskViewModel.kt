@@ -168,7 +168,12 @@ class SiAskViewModel internal constructor(
                     _state.value = SiAskUiState.NoProfile
                 } else {
                     val guide = runner.preflight(SiFeature.CHAT)
-                    _state.value = guide?.toAskState() ?: SiAskUiState.Idle
+                    when {
+                        guide != null -> _state.value = guide.toAskState()
+                        _state.value is SiAskUiState.NoProfile ||
+                            _state.value is SiAskUiState.NeedsRepair ->
+                            _state.value = SiAskUiState.Idle
+                    }
                 }
             }
         }

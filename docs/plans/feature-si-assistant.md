@@ -1,7 +1,7 @@
 # SI 助手功能开发计划
 
 - 状态：进行中
-- 当前阶段：阶段 4（进行中；阶段 1、2、3 代码完成、待真机验收）
+- 当前阶段：阶段 5（进行中；阶段 1–4 代码完成、待真机验收）
 - 最后更新：2026-12-05
 - 计划性质：本文件是 SI 助手大功能的唯一计划事实来源；未确认前不进入开发。
 
@@ -45,7 +45,7 @@
 | 阶段 2：统一 SI 核心与 DeepSeek 打通 | [~] | 阶段 1 |
 | 阶段 3：SI 资讯、全局问 SI、艺人问 SI | [~] | 阶段 2 |
 | 阶段 4：Claude、OpenAI、Gemini 与真正多轮对话 | [~] | 阶段 3 |
-| 阶段 5：安全、体验与发布加固 | [ ] | 阶段 4 |
+| 阶段 5：安全、体验与发布加固 | [~] | 阶段 4 |
 
 ## 阶段 1：SI 基础、安全配对与设置
 
@@ -146,7 +146,8 @@
 
 ## 阶段 5：安全、体验与发布加固
 
-- 状态：[ ]
+- 详细 spec：[阶段 5](feature-si-assistant/phase-5.md)
+- 状态：[~]
 - 目标：达到可发布状态。
 - 涉及模块/文件：
   - SI 模块、配对模块、设置与用量页面
@@ -199,13 +200,21 @@
 | 2026-12-05 | 四家协议按官方文档复核：Claude `web_search_20250305`、OpenAI Responses `web_search` + `store:false`、Gemini `streamGenerateContent?alt=sse` | 各协议请求体、流式事件与用量字段不同，不能共用单一客户端 |
 | 2026-12-05 | Gemini 阶段 4 保持 GenerateContent，暂不迁移 Interactions | 官方已推荐 Interactions，但迁移会扩大本阶段范围；留待后续评估 |
 | 2026-12-05 | 历史非空时收到 400 清空会话并提示重新提问 | 避免服务端会话或签名失效后反复发送无效原生状态 |
+| 2026-12-05 | 按用户确认的 8 项决策实施阶段 5 | 决策与代价记录在阶段 5 spec 第 10 节 |
+| 2026-12-05 | 备份与换机迁移排除 `si_settings`、`si_usage`、`si_news` | 密文、用量与资讯缓存不随备份外泄；恢复后重新配对 |
+| 2026-12-05 | 新增 Compose 测试依赖，Robolectric 固定 SDK 34 | Robolectric 4.11.1 不支持 SDK 35；界面测试需 `isIncludeAndroidResources` |
+| 2026-12-05 | Release 支持 `keystore.properties`，未配置时使用 debug 签名 | 便于本地验证，正式分发前必须配置 |
+| 2026-12-05 | 版本号提升到 `1.0.0` | 进入可发布阶段 |
+| 2026-12-05 | Lint 的 Kotlin Analysis API 崩溃记录为已知问题 | 不是本阶段代码报错，修复需升级工具链 |
 
 ## 遗留问题 / 下一步
 
-- 阶段 1、阶段 2、阶段 3、阶段 4 的代码及本地自动化验证均完成（137 项单元/协议测试通过，`assembleDebug` 通过），分别等待真机验收。
-- 下一步：连接 Wear OS 设备，完成阶段 1 配对/Keystore 验收、阶段 2 真实 DeepSeek 测试连接与用量页验收、阶段 3 的资讯/问答验收，以及阶段 4 四家真实 Key 的问答、搜索、追问、取消、弱网与用量验收。
-- 阶段 3、阶段 4 的 Robolectric 界面测试（spec 10.3）尚未实现，需要先确认是否新增 Compose 测试依赖。
-- 当前不进入阶段 5。
+- 阶段 1–5 的代码及本地自动化验证均完成（153 项测试通过，`assembleDebug`、`assembleRelease` 通过），分别等待真机验收。
+- 下一步：连接 Wear OS 设备，完成阶段 1 配对/Keystore 验收、阶段 2 真实 DeepSeek 测试连接与用量页验收、阶段 3 的资讯/问答验收、阶段 4 四家真实 Key 的问答/搜索/追问/取消/弱网验收，以及阶段 5 的备份恢复、锁屏、蓝牙代理、无摄像头与 Release 冒烟。
+- 阶段 3、阶段 4 的界面测试已补基础 Compose 用例（`SiScreensTest`），完整交互与真机场景仍待验收。
+- 当前不进入后续阶段；阶段 5 是计划的最后一个阶段。
+- Release 包当前默认使用 debug 签名，正式分发前需要配置 `keystore.properties`。
+- `lintDebug` 仍因 Kotlin Analysis API 与 Compose 检测器崩溃，记录为已知问题。
 - 四家默认模型与 token 上限需在真实 Key 下复核，只修改 `SiProviderPresets` 与 `SiPromptBuilder`。
 - Claude `pause_turn` 续传、OpenAI 无状态多轮和 Gemini grounding 需在真实 API 下复核。
 - 自定义服务商首版仅支持 OpenAI 兼容协议，其他协议后续再评估。

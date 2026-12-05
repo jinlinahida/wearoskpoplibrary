@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ 的云备份与设备迁移规则，与 backup_rules.xml 保持一致。 -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="datastore/si_settings.preferences_pb" />
+        <exclude domain="file" path="datastore/si_usage.preferences_pb" />
+        <exclude domain="file" path="datastore/si_news.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="datastore/si_settings.preferences_pb" />
+        <exclude domain="file" path="datastore/si_usage.preferences_pb" />
+        <exclude domain="file" path="datastore/si_news.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>

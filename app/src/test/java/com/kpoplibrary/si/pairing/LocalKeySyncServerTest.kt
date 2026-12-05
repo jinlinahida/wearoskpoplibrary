@@ -4,6 +4,8 @@ import com.kpoplibrary.si.SiPairingPayload
 import com.kpoplibrary.si.SiPairingSaveResult
 import java.net.HttpURLConnection
 import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
 import java.net.URL
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -104,6 +106,93 @@ class LocalKeySyncServerTest {
         assertPortClosed(expiring.port)
     }
 
+    @Test
+    fun `invalid host is rejected`() = runBlocking {
+        val info = start { SiPairingSaveResult.Success }
+
+        val response = rawRequest(
+            info.port,
+            "GET / HTTP/1.1\r\nHost: evil.example\r\nConnection: close\r\n\r\n",
+        )
+
+        assertEquals(400, response.status)
+    }
+
+    @Test
+    fun `invalid origin is rejected`() = runBlocking {
+        val info = start { SiPairingSaveResult.Success }
+        val body = validBody(info.token)
+
+        val response = rawRequest(
+            info.port,
+            buildString {
+                append("POST /api/config HTTP/1.1\r\n")
+                append("Host: 127.0.0.1:${info.port}\r\n")
+                append("Origin: http://evil.example\r\n")
+                append("Content-Type: application/json\r\n")
+                append("Content-Length: ${body.toByteArray(Charsets.UTF_8).size}\r\n")
+                append("Connection: close\r\n\r\n")
+                append(body)
+            },
+        )
+
+        assertEquals(403, response.status)
+    }
+
+    @Test
+    fun `oversized request line is rejected`() = runBlocking {
+        val info = start { SiPairingSaveResult.Success }
+
+        val response = rawRequest(
+            info.port,
+            "GET /" + "a".repeat(3_000) + " HTTP/1.1\r\nHost: 127.0.0.1:${info.port}\r\n\r\n",
+        )
+
+        assertEquals(414, response.status)
+    }
+
+    @Test
+    fun `oversized header is rejected`() = runBlocking {
+        val info = start { SiPairingSaveResult.Success }
+
+        val response = rawRequest(
+            info.port,
+            "GET / HTTP/1.1\r\nHost: 127.0.0.1:${info.port}\r\nX-Big: " +
+                "a".repeat(5_000) + "\r\n\r\n",
+        )
+
+        assertEquals(431, response.status)
+    }
+
+    @Test
+    fun `occupied preferred port falls back to a random port`() {
+        ServerSocket(0, 2, InetAddress.getByName("127.0.0.1")).use { occupied ->
+            val fallback = LocalKeySyncServer(
+                bindAddress = InetAddress.getByName("127.0.0.1"),
+                preferredPort = occupied.localPort,
+                timeoutMs = 5_000,
+            )
+            server = fallback
+            val info = fallback.start(onConfigReceived = { SiPairingSaveResult.Success })
+
+            assertTrue(info.port != occupied.localPort)
+        }
+    }
+
+    @Test
+    fun `submitted values are not reflected in the response`() = runBlocking {
+        val info = start { SiPairingSaveResult.Success }
+        val body = validBody(info.token).replace(
+            "\"model\":\"\"",
+            "\"model\":\"<script>alert(1)</script>\"",
+        )
+
+        val response = post(info.port, info.token, body)
+
+        assertEquals(200, response.status)
+        assertFalse(response.body.contains("<script>alert"))
+    }
+
     private fun start(
         onConfig: suspend (SiPairingPayload) -> SiPairingSaveResult,
     ): LocalKeySyncServer.PairingInfo {
@@ -160,6 +249,44 @@ class LocalKeySyncServerTest {
     private fun assertPortClosed(port: Int) {
         val result = runCatching { get(port) }
         assertTrue("port $port should be closed", result.isFailure)
+    }
+
+    private fun rawRequest(port: Int, request: String): TestResponse {
+        Socket("127.0.0.1", port).use { socket ->
+            socket.soTimeout = 5_000
+            socket.getOutputStream().apply {
+                write(request.toByteArray(Charsets.UTF_8))
+                flush()
+            }
+            val reader = socket.getInputStream().bufferedReader(Charsets.UTF_8)
+            val statusLine = reader.readLine().orEmpty()
+            var contentSecurityPolicy: String? = null
+            var contentLength = 0
+            while (true) {
+                val line = reader.readLine() ?: break
+                if (line.isEmpty()) break
+                if (line.startsWith("Content-Security-Policy:", ignoreCase = true)) {
+                    contentSecurityPolicy = line.substringAfter(':').trim()
+                }
+                if (line.startsWith("Content-Length:", ignoreCase = true)) {
+                    contentLength = line.substringAfter(':').trim().toIntOrNull() ?: 0
+                }
+            }
+            val body = if (contentLength > 0) {
+                val chars = CharArray(contentLength)
+                var offset = 0
+                while (offset < contentLength) {
+                    val count = reader.read(chars, offset, contentLength - offset)
+                    if (count <= 0) break
+                    offset += count
+                }
+                String(chars, 0, offset)
+            } else {
+                ""
+            }
+            val status = statusLine.split(' ').getOrNull(1)?.toIntOrNull() ?: 0
+            return TestResponse(status, body, contentSecurityPolicy)
+        }
     }
 
     private fun validBody(token: String): String = JSONObject().apply {

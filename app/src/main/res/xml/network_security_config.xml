@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Local pairing uses HTTP; provider requests must use HTTPS. -->
+    <!--
+      本地配对服务需要 HTTP，但手表局域网 IP 动态，无法用 domain-config 预先枚举；
+      因此保留全局明文开关。SI 服务商请求由 SiProviderPresets.normalizeBaseUrl
+      与各适配器强制 HTTPS，并有单元测试覆盖。
+    -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
