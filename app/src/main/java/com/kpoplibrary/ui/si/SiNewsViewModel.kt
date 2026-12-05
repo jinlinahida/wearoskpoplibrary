@@ -31,6 +31,7 @@ sealed interface SiNewsUiState {
     data class Error(val error: SiError) : SiNewsUiState
     data object NoProfile : SiNewsUiState
     data object NeedsRepair : SiNewsUiState
+    data object SearchUnsupported : SiNewsUiState
 }
 
 internal enum class SiGuideState { NO_PROFILE, NEEDS_REPAIR }
@@ -64,6 +65,7 @@ class SiNewsViewModel internal constructor(
     /** 手动刷新：只有用户点击才会发请求，缓存命中时不调用。 */
     fun refresh() {
         if (job?.isActive == true) return
+        if (_state.value is SiNewsUiState.SearchUnsupported) return
         _state.value = SiNewsUiState.Refreshing
         job = viewModelScope.launch { requestDigest() }
     }
@@ -78,6 +80,10 @@ class SiNewsViewModel internal constructor(
             val guide = runner.preflight(SiFeature.NEWS)
             if (guide != null) {
                 _state.value = guide.toNewsState()
+                return@launch
+            }
+            if (!runner.supportsSearch()) {
+                _state.value = SiNewsUiState.SearchUnsupported
                 return@launch
             }
             val cached = loadTodayQuietly()

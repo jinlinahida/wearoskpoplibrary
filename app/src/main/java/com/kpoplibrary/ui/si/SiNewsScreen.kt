@@ -117,6 +117,14 @@ fun SiNewsScreen(vm: SiNewsViewModel, openSiSettings: () -> Unit) {
                     onOpenSettings = openSiSettings,
                 )
             }
+
+            SiNewsUiState.SearchUnsupported -> item(key = "si-news-no-search") {
+                SiGuideCard(
+                    title = stringResource(R.string.si_news_no_search_title),
+                    body = stringResource(R.string.si_news_no_search_body),
+                    onOpenSettings = openSiSettings,
+                )
+            }
         }
     }
 }

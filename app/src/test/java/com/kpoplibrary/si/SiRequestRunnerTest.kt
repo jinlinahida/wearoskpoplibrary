@@ -7,6 +7,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -75,7 +76,7 @@ class SiRequestRunnerTest {
 
         val error = (outcome as SiRunOutcome.Failed).error
         assertEquals(SiErrorCode.UNSUPPORTED_PROVIDER, error.code)
-        assertEquals("该服务商将在后续阶段支持", error.message)
+        assertEquals("当前服务商尚未支持", error.message)
         assertEquals(0, transport.requestCount)
     }
 
@@ -223,6 +224,66 @@ class SiRequestRunnerTest {
         assertFalse(encoded.contains("SECRET-QUESTION"))
     }
 
+    @Test
+    fun `registered non deepseek adapter can run`() = runBlocking {
+        settings.saveTestProfile(
+            providerId = SiProviderId.CLAUDE,
+            protocol = SiProtocol.ANTHROPIC_MESSAGES,
+            baseUrl = "https://api.anthropic.com",
+        )
+        val transport = FakeSiTransport().apply { enqueue(body = claudeBody("OK")) }
+        val runner = SiRequestRunner(
+            settings = settings,
+            usageStore = usageStore,
+            client = fakeAllSiClient(transport),
+            decryptKey = { "secret-key" },
+        )
+
+        val outcome = runner.run(chatSpec()) as SiRunOutcome.Completed
+
+        assertEquals("OK", outcome.text)
+        assertEquals(SiProtocol.ANTHROPIC_MESSAGES, outcome.protocol)
+        assertEquals("secret-key", transport.requests.single().headers["x-api-key"])
+    }
+
+    @Test
+    fun `history is passed to the adapter and native state is returned`() = runBlocking {
+        settings.saveTestProfile(
+            providerId = SiProviderId.OPENAI,
+            protocol = SiProtocol.OPENAI_RESPONSES,
+            baseUrl = "https://api.openai.com",
+        )
+        var seenHistory = emptyList<SiTurn>()
+        val adapter = object : SiProviderAdapter {
+            override val protocol: SiProtocol = SiProtocol.OPENAI_RESPONSES
+
+            override fun stream(request: SiRequest): Flow<SiEvent> {
+                seenHistory = request.history
+                return flowOf(
+                    SiEvent.Completed(
+                        text = "A",
+                        citations = emptyList(),
+                        usage = null,
+                        finishReason = SiFinishReason.STOP,
+                        nativeState = SiNativeState(protocol, request.profile.id, "[]"),
+                    )
+                )
+            }
+        }
+        val runner = SiRequestRunner(
+            settings = settings,
+            usageStore = usageStore,
+            client = SiClient(mapOf(SiProtocol.OPENAI_RESPONSES to adapter)),
+            decryptKey = { "secret-key" },
+        )
+        val history = listOf(SiTurn("Q1", "A1"))
+
+        val outcome = runner.run(chatSpec().copy(history = history)) as SiRunOutcome.Completed
+
+        assertEquals(history, seenHistory)
+        assertEquals("[]", outcome.nativeState?.payload)
+    }
+
     private fun runner(
         transport: SiTransport,
         decryptKey: (String) -> String = { "secret-key" },
@@ -259,4 +320,19 @@ class SiRequestRunnerTest {
         maxOutputTokens = SiPromptBuilder.TEST_MAX_OUTPUT_TOKENS,
         timeoutMs = SiPromptBuilder.REQUEST_TIMEOUT_MS,
     )
+
+    private fun claudeBody(text: String): String = """
+        data: {"type":"message_start","message":{"usage":{"input_tokens":10}}}
+
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
+
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"$text"}}
+
+        data: {"type":"content_block_stop","index":0}
+
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":1}}
+
+        data: {"type":"message_stop"}
+
+    """.trimIndent()
 }

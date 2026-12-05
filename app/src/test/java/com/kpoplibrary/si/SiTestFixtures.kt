@@ -35,16 +35,21 @@ internal class FakeSiTransport : SiTransport {
 internal fun fakeSiClient(transport: SiTransport): SiClient =
     SiClient(mapOf(SiProtocol.DEEPSEEK_CHAT to DeepSeekSiProvider(transport)))
 
+internal fun fakeAllSiClient(transport: SiTransport): SiClient =
+    SiClient(SiClient.defaultAdapters(transport))
+
 internal suspend fun SiSettingsRepository.saveTestProfile(
+    providerId: SiProviderId = SiProviderId.DEEPSEEK,
     protocol: SiProtocol = SiProtocol.DEEPSEEK_CHAT,
+    baseUrl: String = "https://api.deepseek.com",
     model: String = "test-${UUID.randomUUID()}",
 ): String {
     saveProfile(
         SiProfile(
             id = UUID.randomUUID(),
-            providerId = SiProviderId.DEEPSEEK,
+            providerId = providerId,
             protocol = protocol,
-            baseUrl = "https://api.deepseek.com",
+            baseUrl = baseUrl,
             model = model,
             encryptedApiKey = "enc:v1:iv:cipher",
             createdAt = 1L,

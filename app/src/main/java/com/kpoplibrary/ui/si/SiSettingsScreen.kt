@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,9 +22,7 @@ import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import com.kpoplibrary.R
-import com.kpoplibrary.si.SiProviderId
 import com.kpoplibrary.si.SiProviderPresets
-import com.kpoplibrary.si.SiProtocol
 import com.kpoplibrary.ui.KPopCard
 import com.kpoplibrary.ui.KPopCardButton
 import com.kpoplibrary.ui.WearList
@@ -182,18 +179,11 @@ private fun SiProfileCard(
                 } else {
                     KPopCardButton(
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = !item.needsRepair && item.profile.protocol == SiProtocol.DEEPSEEK_CHAT,
+                        enabled = !item.needsRepair,
                         onClick = onTest,
                     ) {
                         Text(stringResource(R.string.si_test_connection))
                     }
-                }
-                if (item.profile.protocol != SiProtocol.DEEPSEEK_CHAT) {
-                    Text(
-                        stringResource(R.string.si_test_unsupported),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
             }
             KPopCardButton(modifier = Modifier.fillMaxWidth(), onClick = onRePair) {

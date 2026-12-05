@@ -38,7 +38,6 @@
     <string name="si_test_testing">正在测试 SI…</string>
     <string name="si_test_success">连接成功</string>
     <string name="si_test_failed">连接失败</string>
-    <string name="si_test_unsupported">阶段 2 仅支持 DeepSeek 测试</string>
     <string name="si_stop">停止</string>
     <string name="si_usage_title">SI 用量</string>
     <string name="si_usage_subtitle">本机请求与 token 统计</string>
@@ -71,6 +70,8 @@
     <string name="si_news_refreshing">正在检索…</string>
     <string name="si_news_sources">来源</string>
     <string name="si_news_unverified">未证实</string>
+    <string name="si_news_no_search_title">当前服务商不支持联网搜索</string>
+    <string name="si_news_no_search_body">SI 资讯依赖服务商内置搜索，请切换支持搜索的服务商。</string>
     <string name="si_ask_title">问 SI</string>
     <string name="si_ask_entry_subtitle">自由提问</string>
     <string name="si_ask_artist_subtitle">向 SI 提问关于 TA 的问题</string>
@@ -79,7 +80,13 @@
     <string name="si_ask_waiting">正在等待 SI 回答…</string>
     <string name="si_ask_searching">正在检索…</string>
     <string name="si_ask_truncated">回答被截断</string>
+    <string name="si_ask_unfinished">回答未完成</string>
     <string name="si_ask_filtered">内容被服务商过滤</string>
     <string name="si_ask_cancelled">已停止</string>
     <string name="si_ask_new_chat">新对话</string>
+    <string name="si_ask_history_turns">已追问 %1$d 轮</string>
+    <string name="si_ask_history_recent">最近问题</string>
+    <string name="si_ask_provider_changed">已切换服务商，已开始新对话</string>
+    <string name="si_ask_dismiss">知道了</string>
+    <string name="si_ask_no_search">当前服务商不支持联网搜索</string>
 </resources>

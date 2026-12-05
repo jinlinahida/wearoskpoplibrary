@@ -83,6 +83,7 @@ internal object SiUsageSummarizer {
             inputTokens = withUsage.sumOf { it.inputTokens ?: 0L },
             outputTokens = withUsage.sumOf { it.outputTokens ?: 0L },
             cachedInputTokens = withUsage.sumOf { it.cachedInputTokens ?: 0L },
+            cacheWriteTokens = withUsage.sumOf { it.cacheWriteTokens ?: 0L },
             reasoningTokens = withUsage.sumOf { it.reasoningTokens ?: 0L },
             searchRequests = withUsage.sumOf { it.searchRequests ?: 0L },
             unknownSearchRequests = withUsage.count { it.searchRequests == null },
@@ -136,6 +137,7 @@ internal object SiUsageJsonCodec {
         put("inputTokens", usage.inputTokens ?: JSONObject.NULL)
         put("outputTokens", usage.outputTokens ?: JSONObject.NULL)
         put("cachedInputTokens", usage.cachedInputTokens ?: JSONObject.NULL)
+        put("cacheWriteTokens", usage.cacheWriteTokens ?: JSONObject.NULL)
         put("reasoningTokens", usage.reasoningTokens ?: JSONObject.NULL)
         put("searchRequests", usage.searchRequests ?: JSONObject.NULL)
         put("fetchRequests", usage.fetchRequests ?: JSONObject.NULL)
@@ -146,6 +148,7 @@ internal object SiUsageJsonCodec {
         inputTokens = json.longOrNull("inputTokens"),
         outputTokens = json.longOrNull("outputTokens"),
         cachedInputTokens = json.longOrNull("cachedInputTokens"),
+        cacheWriteTokens = json.longOrNull("cacheWriteTokens"),
         reasoningTokens = json.longOrNull("reasoningTokens"),
         searchRequests = json.longOrNull("searchRequests"),
         fetchRequests = json.longOrNull("fetchRequests"),

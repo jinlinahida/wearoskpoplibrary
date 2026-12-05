@@ -4,7 +4,7 @@ object SiPromptBuilder {
     const val TEST_SYSTEM_PROMPT = "You are a connectivity test. Reply with OK only."
     const val TEST_USER_PROMPT = "Reply with OK."
 
-    const val TEST_MAX_OUTPUT_TOKENS = 8
+    const val TEST_MAX_OUTPUT_TOKENS = 32
     const val NEWS_MAX_OUTPUT_TOKENS = 600
     const val CHAT_MAX_OUTPUT_TOKENS = 500
     const val REQUEST_TIMEOUT_MS = 60_000L

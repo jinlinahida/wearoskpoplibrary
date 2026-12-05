@@ -26,6 +26,9 @@ import com.kpoplibrary.ui.WearTextField
 fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
     val question by vm.question.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
+    val history by vm.history.collectAsStateWithLifecycle()
+    val capabilities by vm.capabilities.collectAsStateWithLifecycle()
+    val providerChanged by vm.providerChanged.collectAsStateWithLifecycle()
     val keyboard = LocalSoftwareKeyboardController.current
     DisposableEffect(vm) {
         onDispose { vm.cancel() }
@@ -34,6 +37,26 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
     WearList {
         item(key = "si-ask-header") {
             ListHeader { Text(stringResource(R.string.si_ask_title)) }
+        }
+        if (providerChanged) {
+            item(key = "si-ask-provider-changed") {
+                KPopCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.si_ask_provider_changed))
+                        KPopCardButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = vm::dismissProviderNotice,
+                        ) {
+                            Text(stringResource(R.string.si_ask_dismiss))
+                        }
+                    }
+                }
+            }
+        }
+        if (history.turns > 0) {
+            item(key = "si-ask-history") {
+                SiHistoryCard(history)
+            }
         }
         item(key = "si-ask-field") {
             WearTextField(
@@ -44,11 +67,13 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                 onSubmit = vm::submit,
             )
         }
-        when (val current = state) {
-            SiAskUiState.Idle -> item(key = "si-ask-submit") {
+        if (state !is SiAskUiState.NoProfile && state !is SiAskUiState.NeedsRepair) {
+            item(key = "si-ask-submit") {
                 KPopCardButton(
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = question.isNotBlank(),
+                    enabled = question.isNotBlank() &&
+                        state !is SiAskUiState.Asking &&
+                        state !is SiAskUiState.Streaming,
                     onClick = {
                         keyboard?.hide()
                         vm.submit()
@@ -57,6 +82,17 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                     Text(stringResource(R.string.si_ask_submit))
                 }
             }
+        }
+        if (!capabilities.searchSupported &&
+            state !is SiAskUiState.NoProfile &&
+            state !is SiAskUiState.NeedsRepair
+        ) {
+            item(key = "si-ask-no-search") {
+                SiNoteText(stringResource(R.string.si_ask_no_search), isError = false)
+            }
+        }
+        when (val current = state) {
+            SiAskUiState.Idle -> Unit
 
             SiAskUiState.Asking -> {
                 item(key = "si-ask-waiting") {
@@ -87,6 +123,10 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                 } else if (current.truncated) {
                     item(key = "si-ask-truncated") {
                         SiNoteText(stringResource(R.string.si_ask_truncated), isError = false)
+                    }
+                } else if (current.unfinished) {
+                    item(key = "si-ask-unfinished") {
+                        SiNoteText(stringResource(R.string.si_ask_unfinished), isError = false)
                     }
                 }
                 if (current.citations.isNotEmpty()) {
@@ -128,6 +168,30 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                     title = stringResource(R.string.si_needs_repair),
                     body = stringResource(R.string.si_needs_repair_body),
                     onOpenSettings = openSiSettings,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SiHistoryCard(history: SiAskHistory) {
+    KPopCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                stringResource(R.string.si_ask_history_turns, history.turns),
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Text(
+                stringResource(R.string.si_ask_history_recent),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            history.recentQuestions.forEach { question ->
+                Text(
+                    text = "· $question",
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
                 )
             }
         }

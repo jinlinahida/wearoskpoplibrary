@@ -19,7 +19,16 @@ class SiUsageSummarizerTest {
         val yesterday = Instant.parse("2026-11-28T10:00:00Z").toEpochMilli()
         val eightDaysAgo = Instant.parse("2026-11-21T10:00:00Z").toEpochMilli()
         val records = listOf(
-            record(today, SiUsageStatus.SUCCEEDED, SiUsage(inputTokens = 10, outputTokens = 5, searchRequests = 1)),
+            record(
+                today,
+                SiUsageStatus.SUCCEEDED,
+                SiUsage(
+                    inputTokens = 10,
+                    outputTokens = 5,
+                    searchRequests = 1,
+                    cacheWriteTokens = 7,
+                ),
+            ),
             record(yesterday, SiUsageStatus.FAILED, null),
             record(today + 1_000, SiUsageStatus.CANCELLED, SiUsage(inputTokens = 3, searchRequests = null)),
             record(eightDaysAgo, SiUsageStatus.SUCCEEDED, SiUsage(inputTokens = 100)),
@@ -30,6 +39,7 @@ class SiUsageSummarizerTest {
         assertEquals(1, todaySummary.succeeded)
         assertEquals(1, todaySummary.cancelled)
         assertEquals(1, todaySummary.unknownSearchRequests)
+        assertEquals(7, todaySummary.cacheWriteTokens)
 
         val weekSummary = SiUsageSummarizer.summarize(records, now, 7, zone)
         assertEquals(3, weekSummary.totalRequests)
@@ -43,7 +53,7 @@ class SiUsageSummarizerTest {
         val record = record(
             now,
             SiUsageStatus.SUCCEEDED,
-            SiUsage(inputTokens = 10, outputTokens = 5, searchRequests = 2),
+            SiUsage(inputTokens = 10, outputTokens = 5, searchRequests = 2, cacheWriteTokens = 4),
         ).copy(finishedAt = now + 100, latencyMs = 100)
         assertEquals(listOf(record), SiUsageJsonCodec.decode(SiUsageJsonCodec.encode(listOf(record))))
     }

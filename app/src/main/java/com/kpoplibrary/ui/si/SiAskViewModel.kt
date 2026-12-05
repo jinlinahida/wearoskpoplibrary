@@ -7,16 +7,19 @@ import com.kpoplibrary.data.LibraryDatabase
 import com.kpoplibrary.data.LibraryRepository
 import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiContextBuilder
+import com.kpoplibrary.si.SiConversation
 import com.kpoplibrary.si.SiError
 import com.kpoplibrary.si.SiErrorCode
 import com.kpoplibrary.si.SiEvent
 import com.kpoplibrary.si.SiFeature
 import com.kpoplibrary.si.SiFinishReason
 import com.kpoplibrary.si.SiPromptBuilder
+import com.kpoplibrary.si.SiProviderPresets
 import com.kpoplibrary.si.SiRequestRunner
 import com.kpoplibrary.si.SiRunOutcome
 import com.kpoplibrary.si.SiRunSpec
 import com.kpoplibrary.si.SiSettingsRepository
+import com.kpoplibrary.si.SiTurn
 import com.kpoplibrary.si.SiUsageStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +27,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+
+data class SiAskHistory(
+    val turns: Int = 0,
+    val recentQuestions: List<String> = emptyList(),
+)
+
+data class SiAskCapabilities(
+    val searchSupported: Boolean = true,
+    val providerName: String? = null,
+)
 
 sealed interface SiAskUiState {
     data object Idle : SiAskUiState
@@ -39,6 +52,7 @@ sealed interface SiAskUiState {
         val citations: List<SiCitation>,
         val truncated: Boolean,
         val filtered: Boolean,
+        val unfinished: Boolean,
     ) : SiAskUiState
 
     data class Failed(val error: SiError) : SiAskUiState
@@ -51,12 +65,14 @@ class SiAskViewModel internal constructor(
     app: Application,
     private val artistId: Long?,
     private val runner: SiRequestRunner,
+    private val settings: SiSettingsRepository = SiSettingsRepository(app),
     private val artistContextLoader: suspend (Long) -> String?,
 ) : AndroidViewModel(app) {
     constructor(app: Application, artistId: Long?) : this(
         app,
         artistId,
         SiRequestRunner(SiSettingsRepository(app), SiUsageStore(app)),
+        SiSettingsRepository(app),
         { id -> loadArtistContext(app, id) },
     )
 
@@ -66,9 +82,21 @@ class SiAskViewModel internal constructor(
     private val _state = MutableStateFlow<SiAskUiState>(SiAskUiState.Idle)
     val state: StateFlow<SiAskUiState> = _state.asStateFlow()
 
+    private val _history = MutableStateFlow(SiAskHistory())
+    val history: StateFlow<SiAskHistory> = _history.asStateFlow()
+
+    private val _capabilities = MutableStateFlow(SiAskCapabilities())
+    val capabilities: StateFlow<SiAskCapabilities> = _capabilities.asStateFlow()
+
+    private val _providerChanged = MutableStateFlow(false)
+    val providerChanged: StateFlow<Boolean> = _providerChanged.asStateFlow()
+
     private var job: Job? = null
+    private var conversation: SiConversation? = null
+    private var profileKey: String? = null
 
     init {
+        observeSettings()
         viewModelScope.launch {
             val guide = runner.preflight(SiFeature.CHAT)
             if (guide != null) _state.value = guide.toAskState()
@@ -79,10 +107,11 @@ class SiAskViewModel internal constructor(
         _question.value = value.take(SiPromptBuilder.MAX_QUESTION_LENGTH)
     }
 
-    /** 单轮提问：每次提交都是独立请求，不携带上一轮内容。 */
+    /** 提交一次提问；携带当前会话的有界历史。 */
     fun submit() {
         val question = _question.value.trim()
         if (question.isBlank() || job?.isActive == true) return
+        _providerChanged.value = false
         _state.value = SiAskUiState.Asking
         job = viewModelScope.launch { ask(question) }
     }
@@ -98,12 +127,51 @@ class SiAskViewModel internal constructor(
 
     fun newChat() {
         job?.cancel()
+        conversation = null
+        _history.value = SiAskHistory()
+        _providerChanged.value = false
         _question.value = ""
         _state.value = SiAskUiState.Idle
     }
 
+    fun dismissProviderNotice() {
+        _providerChanged.value = false
+    }
+
     fun cancel() {
         job?.cancel()
+    }
+
+    private fun observeSettings() {
+        viewModelScope.launch {
+            settings.settings.collect { current ->
+                val profile = current.profiles.firstOrNull { it.id == current.activeProfileId }
+                val preset = profile?.let { SiProviderPresets.find(it.providerId) }
+                _capabilities.value = SiAskCapabilities(
+                    searchSupported = preset?.supportsSearch ?: true,
+                    providerName = preset?.displayName,
+                )
+                val key = profile?.let { "${it.id}|${it.protocol}|${it.model}" }
+                if (key == profileKey) return@collect
+                val hadProfile = profileKey != null
+                profileKey = key
+                if (hadProfile) {
+                    job?.cancel()
+                    conversation = null
+                    _history.value = SiAskHistory()
+                    _providerChanged.value = true
+                    _state.value = SiAskUiState.Idle
+                }
+                if (profile == null) {
+                    conversation = null
+                    _history.value = SiAskHistory()
+                    _state.value = SiAskUiState.NoProfile
+                } else {
+                    val guide = runner.preflight(SiFeature.CHAT)
+                    _state.value = guide?.toAskState() ?: SiAskUiState.Idle
+                }
+            }
+        }
     }
 
     private suspend fun ask(question: String) {
@@ -120,14 +188,16 @@ class SiAskViewModel internal constructor(
         val prompts = SiPromptBuilder.chat(question, artistContext)
         val text = StringBuilder()
         val citations = LinkedHashMap<String, SiCitation>()
+        val history = conversation?.turns.orEmpty()
         val outcome = runner.run(
             SiRunSpec(
                 feature = SiFeature.CHAT,
                 systemPrompt = prompts.first,
                 userPrompt = prompts.second,
-                enableSearch = true,
+                enableSearch = _capabilities.value.searchSupported,
                 maxOutputTokens = SiPromptBuilder.CHAT_MAX_OUTPUT_TOKENS,
                 timeoutMs = SiPromptBuilder.REQUEST_TIMEOUT_MS,
+                history = history,
             )
         ) { event ->
             when (event) {
@@ -159,15 +229,61 @@ class SiAskViewModel internal constructor(
             }
         }
         _state.value = when (outcome) {
-            is SiRunOutcome.Completed -> SiAskUiState.Completed(
-                text = outcome.text,
-                citations = outcome.citations.distinctBy { it.url },
-                truncated = outcome.finishReason == SiFinishReason.LENGTH,
-                filtered = outcome.finishReason == SiFinishReason.CONTENT_FILTER,
-            )
+            is SiRunOutcome.Completed -> {
+                if (outcome.text.isNotBlank()) {
+                    appendTurn(question, outcome)
+                }
+                SiAskUiState.Completed(
+                    text = outcome.text,
+                    citations = outcome.citations.distinctBy { it.url },
+                    truncated = outcome.finishReason == SiFinishReason.LENGTH,
+                    filtered = outcome.finishReason == SiFinishReason.CONTENT_FILTER,
+                    unfinished = outcome.finishReason == SiFinishReason.UNKNOWN,
+                )
+            }
 
-            is SiRunOutcome.Failed -> outcome.error.toAskState()
+            is SiRunOutcome.Failed -> {
+                if (outcome.error.code == SiErrorCode.INVALID_REQUEST && history.isNotEmpty()) {
+                    conversation = null
+                    _history.value = SiAskHistory()
+                    SiAskUiState.Failed(
+                        SiError(SiErrorCode.INVALID_REQUEST, "上下文已失效，请重试", outcome.error)
+                    )
+                } else {
+                    outcome.error.toAskState()
+                }
+            }
         }
+    }
+
+    private fun appendTurn(question: String, outcome: SiRunOutcome.Completed) {
+        val turn = SiTurn(
+            question = question,
+            answer = outcome.text,
+            citations = outcome.citations.distinctBy { it.url },
+            nativeState = outcome.nativeState,
+        )
+        val current = conversation
+        conversation = if (
+            current != null &&
+            current.profileId == outcome.profileId &&
+            current.protocol == outcome.protocol &&
+            current.model == outcome.model
+        ) {
+            current.withTurn(turn)
+        } else {
+            SiConversation(
+                profileId = outcome.profileId,
+                protocol = outcome.protocol,
+                model = outcome.model,
+                turns = listOf(turn),
+            )
+        }
+        val updated = conversation
+        _history.value = SiAskHistory(
+            turns = updated?.turns?.size ?: 0,
+            recentQuestions = updated?.recentQuestions().orEmpty(),
+        )
     }
 
     private fun SiError.toAskState(): SiAskUiState = when (guideStateOrNull()) {

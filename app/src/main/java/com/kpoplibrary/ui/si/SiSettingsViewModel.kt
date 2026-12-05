@@ -163,9 +163,7 @@ class SiSettingsViewModel(app: Application) : AndroidViewModel(app) {
                 )
             ) { event ->
                 if (event is SiEvent.Completed &&
-                    (event.finishReason == SiFinishReason.LENGTH ||
-                        event.finishReason == SiFinishReason.CONTENT_FILTER ||
-                        event.text.isBlank())
+                    (event.finishReason == SiFinishReason.CONTENT_FILTER || event.text.isBlank())
                 ) {
                     throw SiError(SiErrorCode.INVALID_RESPONSE, "SI 测试响应不完整")
                 }

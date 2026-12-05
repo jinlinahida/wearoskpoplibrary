@@ -1,6 +1,5 @@
 package com.kpoplibrary.si
 
-import com.kpoplibrary.si.provider.DeepSeekSiProvider
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -13,17 +12,28 @@ data class SiRunSpec(
     val enableSearch: Boolean,
     val maxOutputTokens: Int,
     val timeoutMs: Long,
+    val history: List<SiTurn> = emptyList(),
+)
+
+data class SiCapabilities(
+    val providerId: SiProviderId,
+    val protocol: SiProtocol,
+    val model: String,
+    val supportsSearch: Boolean,
 )
 
 sealed interface SiRunOutcome {
     data class Completed(
+        val profileId: UUID,
         val providerId: SiProviderId,
+        val protocol: SiProtocol,
         val model: String,
         val latencyMs: Long,
         val text: String,
         val citations: List<SiCitation>,
         val usage: SiUsage?,
         val finishReason: SiFinishReason,
+        val nativeState: SiNativeState?,
     ) : SiRunOutcome
 
     data class Failed(val error: SiError) : SiRunOutcome
@@ -38,9 +48,7 @@ sealed interface SiRunOutcome {
 class SiRequestRunner(
     private val settings: SiSettingsRepository,
     private val usageStore: SiUsageStore,
-    private val client: SiClient = SiClient(
-        mapOf(SiProtocol.DEEPSEEK_CHAT to DeepSeekSiProvider(OkHttpSiTransport()))
-    ),
+    private val client: SiClient = SiClient(),
     private val decryptKey: (String) -> String = SiKeyStoreCrypto::decrypt,
     private val onUsageStorageError: (Throwable) -> Unit = {},
 ) {
@@ -57,6 +65,20 @@ class SiRequestRunner(
     } catch (error: Exception) {
         SiError(SiErrorCode.UNKNOWN, "SI 配置检查失败", error)
     }
+
+    /** 当前配置的能力；无当前配置时返回 null。 */
+    suspend fun capabilities(): SiCapabilities? {
+        val profile = settings.activeProfile() ?: return null
+        val preset = SiProviderPresets.find(profile.providerId)
+        return SiCapabilities(
+            providerId = profile.providerId,
+            protocol = profile.protocol,
+            model = profile.model ?: preset.defaultModel ?: "未知",
+            supportsSearch = preset.supportsSearch,
+        )
+    }
+
+    suspend fun supportsSearch(): Boolean = capabilities()?.supportsSearch == true
 
     suspend fun run(spec: SiRunSpec, onEvent: (SiEvent) -> Unit = {}): SiRunOutcome {
         var recordId: UUID? = null
@@ -83,6 +105,7 @@ class SiRequestRunner(
                     enableSearch = spec.enableSearch,
                     maxOutputTokens = spec.maxOutputTokens,
                     timeoutMs = spec.timeoutMs,
+                    history = spec.history,
                 )
             ).collect { event ->
                 if (event is SiEvent.Completed) usage = event.usage
@@ -94,13 +117,16 @@ class SiRequestRunner(
                 is SiEvent.Completed -> {
                     status = SiUsageStatus.SUCCEEDED
                     SiRunOutcome.Completed(
+                        profileId = resolved.profile.id,
                         providerId = resolved.profile.providerId,
+                        protocol = resolved.profile.protocol,
                         model = model,
                         latencyMs = System.currentTimeMillis() - startedAt,
                         text = end.text,
                         citations = end.citations,
                         usage = end.usage,
                         finishReason = end.finishReason,
+                        nativeState = end.nativeState,
                     )
                 }
 
@@ -136,7 +162,7 @@ class SiRequestRunner(
     private suspend fun resolve(feature: SiFeature): Resolved {
         val profile = settings.activeProfile()
             ?: throw SiError(SiErrorCode.NO_ACTIVE_PROFILE, "请先配置并选择 SI 服务商")
-        if (profile.protocol != SiProtocol.DEEPSEEK_CHAT) {
+        if (!client.supports(profile.protocol)) {
             throw SiError(SiErrorCode.UNSUPPORTED_PROVIDER, unsupportedMessage(feature))
         }
         val apiKey = decryptKey(profile.encryptedApiKey)
@@ -191,8 +217,8 @@ class SiRequestRunner(
     }
 
     private fun unsupportedMessage(feature: SiFeature): String = when (feature) {
-        SiFeature.TEST -> "阶段 2 仅支持 DeepSeek 测试"
-        else -> "该服务商将在后续阶段支持"
+        SiFeature.TEST -> "当前服务商尚未支持测试连接"
+        else -> "当前服务商尚未支持"
     }
 
     private fun incompleteMessage(feature: SiFeature): String = when (feature) {

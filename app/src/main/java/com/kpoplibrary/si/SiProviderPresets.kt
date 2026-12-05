@@ -8,15 +8,57 @@ data class SiProviderPreset(
     val defaultBaseUrl: String,
     val protocol: SiProtocol,
     val defaultModel: String? = null,
+    val supportsSearch: Boolean = true,
+    val usesNativeState: Boolean = false,
 )
 
 object SiProviderPresets {
     val all: List<SiProviderPreset> = listOf(
-        SiProviderPreset(SiProviderId.DEEPSEEK, "DeepSeek", "https://api.deepseek.com", SiProtocol.DEEPSEEK_CHAT, "deepseek-flash"),
-        SiProviderPreset(SiProviderId.CLAUDE, "Claude", "https://api.anthropic.com", SiProtocol.ANTHROPIC_MESSAGES),
-        SiProviderPreset(SiProviderId.OPENAI, "OpenAI", "https://api.openai.com", SiProtocol.OPENAI_RESPONSES),
-        SiProviderPreset(SiProviderId.GEMINI, "Gemini", "https://generativelanguage.googleapis.com", SiProtocol.GEMINI_INTERACTIONS),
-        SiProviderPreset(SiProviderId.CUSTOM, "自定义", "", SiProtocol.OPENAI_CHAT),
+        SiProviderPreset(
+            providerId = SiProviderId.DEEPSEEK,
+            displayName = "DeepSeek",
+            defaultBaseUrl = "https://api.deepseek.com",
+            protocol = SiProtocol.DEEPSEEK_CHAT,
+            defaultModel = "deepseek-flash",
+            supportsSearch = true,
+            usesNativeState = false,
+        ),
+        SiProviderPreset(
+            providerId = SiProviderId.CLAUDE,
+            displayName = "Claude",
+            defaultBaseUrl = "https://api.anthropic.com",
+            protocol = SiProtocol.ANTHROPIC_MESSAGES,
+            defaultModel = "claude-sonnet-5-5",
+            supportsSearch = true,
+            usesNativeState = true,
+        ),
+        SiProviderPreset(
+            providerId = SiProviderId.OPENAI,
+            displayName = "OpenAI",
+            defaultBaseUrl = "https://api.openai.com",
+            protocol = SiProtocol.OPENAI_RESPONSES,
+            defaultModel = "gpt-5.5",
+            supportsSearch = true,
+            usesNativeState = true,
+        ),
+        SiProviderPreset(
+            providerId = SiProviderId.GEMINI,
+            displayName = "Gemini",
+            defaultBaseUrl = "https://generativelanguage.googleapis.com",
+            protocol = SiProtocol.GEMINI_INTERACTIONS,
+            defaultModel = "gemini-3.6-flash",
+            supportsSearch = true,
+            usesNativeState = true,
+        ),
+        SiProviderPreset(
+            providerId = SiProviderId.CUSTOM,
+            displayName = "自定义",
+            defaultBaseUrl = "",
+            protocol = SiProtocol.OPENAI_CHAT,
+            defaultModel = null,
+            supportsSearch = false,
+            usesNativeState = false,
+        ),
     )
 
     fun find(providerId: SiProviderId): SiProviderPreset = all.first { it.providerId == providerId }

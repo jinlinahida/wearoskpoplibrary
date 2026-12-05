@@ -81,8 +81,9 @@ data class SiRequest(
     val enableSearch: Boolean,
     val maxOutputTokens: Int,
     val timeoutMs: Long,
+    val history: List<SiTurn> = emptyList(),
 ) {
-    override fun toString(): String = "SiRequest(profile=$profile, search=$enableSearch)"
+    override fun toString(): String = "SiRequest(profile=$profile, search=$enableSearch, history=${history.size})"
 }
 
 data class SiCitation(
@@ -98,6 +99,7 @@ data class SiUsage(
     val searchRequests: Long? = null,
     val fetchRequests: Long? = null,
     val totalTokens: Long? = null,
+    val cacheWriteTokens: Long? = null,
 )
 
 enum class SiFinishReason {
@@ -116,6 +118,7 @@ sealed interface SiEvent {
         val citations: List<SiCitation>,
         val usage: SiUsage?,
         val finishReason: SiFinishReason,
+        val nativeState: SiNativeState? = null,
     ) : SiEvent
 
     data class Failed(val error: SiError) : SiEvent
@@ -180,6 +183,7 @@ data class SiUsageSummary(
     val inputTokens: Long,
     val outputTokens: Long,
     val cachedInputTokens: Long,
+    val cacheWriteTokens: Long,
     val reasoningTokens: Long,
     val searchRequests: Long,
     val unknownSearchRequests: Int,

@@ -56,6 +56,14 @@ class DeepSeekSiProvider(
                 "messages",
                 JSONArray().apply {
                     put(JSONObject().put("role", "system").put("content", request.systemPrompt))
+                    request.history.forEach { turn ->
+                        if (turn.question.isNotBlank()) {
+                            put(JSONObject().put("role", "user").put("content", turn.question))
+                        }
+                        if (turn.answer.isNotBlank()) {
+                            put(JSONObject().put("role", "assistant").put("content", turn.answer))
+                        }
+                    }
                     put(JSONObject().put("role", "user").put("content", request.userPrompt))
                 },
             )

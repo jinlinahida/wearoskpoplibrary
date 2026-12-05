@@ -1,8 +1,10 @@
 package com.kpoplibrary.si
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SiProviderPresetsTest {
@@ -13,6 +15,21 @@ class SiProviderPresetsTest {
         assertEquals(SiProtocol.OPENAI_RESPONSES, SiProviderPresets.find(SiProviderId.OPENAI).protocol)
         assertEquals(SiProtocol.GEMINI_INTERACTIONS, SiProviderPresets.find(SiProviderId.GEMINI).protocol)
         assertEquals(SiProtocol.OPENAI_CHAT, SiProviderPresets.find(SiProviderId.CUSTOM).protocol)
+    }
+
+    @Test
+    fun `provider capabilities and defaults are declared centrally`() {
+        listOf(SiProviderId.DEEPSEEK, SiProviderId.CLAUDE, SiProviderId.OPENAI, SiProviderId.GEMINI).forEach {
+            val preset = SiProviderPresets.find(it)
+            assertTrue(preset.supportsSearch)
+            assertFalse(preset.defaultModel.isNullOrBlank())
+        }
+        assertTrue(SiProviderPresets.find(SiProviderId.CLAUDE).usesNativeState)
+        assertTrue(SiProviderPresets.find(SiProviderId.OPENAI).usesNativeState)
+        assertTrue(SiProviderPresets.find(SiProviderId.GEMINI).usesNativeState)
+        assertFalse(SiProviderPresets.find(SiProviderId.DEEPSEEK).usesNativeState)
+        assertFalse(SiProviderPresets.find(SiProviderId.CUSTOM).supportsSearch)
+        assertFalse(SiProviderPresets.find(SiProviderId.CUSTOM).usesNativeState)
     }
 
     @Test

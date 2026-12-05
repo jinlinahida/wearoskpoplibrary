@@ -19,6 +19,7 @@ import com.kpoplibrary.si.SiSettingsRepository
 import com.kpoplibrary.si.SiTransport
 import com.kpoplibrary.si.SiUsageStatus
 import com.kpoplibrary.si.SiUsageStore
+import com.kpoplibrary.si.fakeAllSiClient
 import com.kpoplibrary.si.fakeSiClient
 import com.kpoplibrary.si.saveTestProfile
 import com.kpoplibrary.si.sseTextBody
@@ -169,10 +170,34 @@ class SiNewsViewModelTest {
         assertTrue(records.any { it.model == model && it.status == SiUsageStatus.CANCELLED })
     }
 
+    @Test
+    fun `provider without search shows the unsupported state`() = runBlocking {
+        settings.saveTestProfile(
+            providerId = SiProviderId.CUSTOM,
+            protocol = SiProtocol.OPENAI_CHAT,
+            baseUrl = "https://example.com/v1",
+            model = "custom-model",
+        )
+        val transport = FakeSiTransport()
+
+        val vm = SiNewsViewModel(app, allRunner(transport), SiNewsCacheStore(app))
+        val state = awaitState(vm.state) { it !is SiNewsUiState.Loading }
+
+        assertEquals(SiNewsUiState.SearchUnsupported, state)
+        assertEquals(0, transport.requestCount)
+    }
+
     private fun runner(transport: SiTransport) = SiRequestRunner(
         settings = settings,
         usageStore = usageStore,
         client = fakeSiClient(transport),
+        decryptKey = { "secret-key" },
+    )
+
+    private fun allRunner(transport: SiTransport) = SiRequestRunner(
+        settings = settings,
+        usageStore = usageStore,
+        client = fakeAllSiClient(transport),
         decryptKey = { "secret-key" },
     )
 

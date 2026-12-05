@@ -4,17 +4,20 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.kpoplibrary.si.FakeSiTransport
 import com.kpoplibrary.si.SiClient
+import com.kpoplibrary.si.SiError
 import com.kpoplibrary.si.SiErrorCode
 import com.kpoplibrary.si.SiEvent
 import com.kpoplibrary.si.SiPromptBuilder
 import com.kpoplibrary.si.SiProtocol
 import com.kpoplibrary.si.SiProviderAdapter
+import com.kpoplibrary.si.SiProviderId
 import com.kpoplibrary.si.SiRequest
 import com.kpoplibrary.si.SiRequestRunner
 import com.kpoplibrary.si.SiSettingsRepository
 import com.kpoplibrary.si.SiTransport
 import com.kpoplibrary.si.SiUsageStatus
 import com.kpoplibrary.si.SiUsageStore
+import com.kpoplibrary.si.fakeAllSiClient
 import com.kpoplibrary.si.fakeSiClient
 import com.kpoplibrary.si.saveTestProfile
 import com.kpoplibrary.si.sseTextBody
@@ -25,6 +28,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -89,7 +93,7 @@ class SiAskViewModelTest {
     }
 
     @Test
-    fun `every submission is a single turn request`() = runBlocking {
+    fun `follow up includes the previous turn`() = runBlocking {
         settings.saveTestProfile()
         val transport = FakeSiTransport().apply {
             enqueue(body = sseTextBody("ANSWER-ONE"))
@@ -106,8 +110,49 @@ class SiAskViewModelTest {
 
         val second = transport.requests[1].body
         assertTrue(second.contains("SECOND-QUESTION"))
-        assertFalse(second.contains("FIRST-QUESTION"))
-        assertFalse(second.contains("ANSWER-ONE"))
+        assertTrue(second.contains("FIRST-QUESTION"))
+        assertTrue(second.contains("ANSWER-ONE"))
+        assertEquals(2, vm.history.value.turns)
+    }
+
+    @Test
+    fun `switching provider clears history and shows notice`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply { enqueue(body = sseTextBody("ANSWER")) }
+        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+
+        vm.updateQuestion("QUESTION")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertEquals(1, vm.history.value.turns)
+
+        settings.saveTestProfile(
+            providerId = SiProviderId.CLAUDE,
+            protocol = SiProtocol.ANTHROPIC_MESSAGES,
+            baseUrl = "https://api.anthropic.com",
+        )
+
+        withTimeout(10_000) { vm.providerChanged.first { it } }
+        assertEquals(0, vm.history.value.turns)
+    }
+
+    @Test
+    fun `custom provider disables search`() = runBlocking {
+        settings.saveTestProfile(
+            providerId = SiProviderId.CUSTOM,
+            protocol = SiProtocol.OPENAI_CHAT,
+            baseUrl = "https://example.com/v1",
+            model = "custom-model",
+        )
+        val transport = FakeSiTransport().apply { enqueue(body = sseTextBody("OK")) }
+        val vm = SiAskViewModel(app, null, allRunner(transport)) { null }
+
+        withTimeout(10_000) { vm.capabilities.first { !it.searchSupported } }
+        vm.updateQuestion("QUESTION")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+
+        assertFalse(transport.requests.single().body.contains("\"tools\""))
     }
 
     @Test
@@ -158,6 +203,53 @@ class SiAskViewModelTest {
     }
 
     @Test
+    fun `invalid context discards history and asks to retry`() = runBlocking {
+        settings.saveTestProfile()
+        var callCount = 0
+        val adapter = object : SiProviderAdapter {
+            override val protocol: SiProtocol = SiProtocol.DEEPSEEK_CHAT
+
+            override fun stream(request: SiRequest): Flow<SiEvent> {
+                callCount++
+                return if (callCount == 1) {
+                    flowOf(
+                        SiEvent.Completed(
+                            text = "ANSWER",
+                            citations = emptyList(),
+                            usage = null,
+                            finishReason = com.kpoplibrary.si.SiFinishReason.STOP,
+                        )
+                    )
+                } else {
+                    flowOf(SiEvent.Failed(SiError(SiErrorCode.INVALID_REQUEST, "bad context")))
+                }
+            }
+        }
+        val vm = SiAskViewModel(
+            app,
+            null,
+            SiRequestRunner(
+                settings = settings,
+                usageStore = usageStore,
+                client = SiClient(mapOf(SiProtocol.DEEPSEEK_CHAT to adapter)),
+                decryptKey = { "secret-key" },
+            ),
+        ) { null }
+
+        vm.updateQuestion("FIRST")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertEquals(1, vm.history.value.turns)
+
+        vm.updateQuestion("SECOND")
+        vm.submit()
+        val state = awaitState(vm.state) { it is SiAskUiState.Failed }
+
+        assertEquals(0, vm.history.value.turns)
+        assertEquals("上下文已失效，请重试", (state as SiAskUiState.Failed).error.message)
+    }
+
+    @Test
     fun `new chat clears question and answer`() = runBlocking {
         settings.saveTestProfile()
         val transport = FakeSiTransport().apply { enqueue(body = sseTextBody("ANSWER")) }
@@ -201,6 +293,13 @@ class SiAskViewModelTest {
         settings = settings,
         usageStore = usageStore,
         client = fakeSiClient(transport),
+        decryptKey = { "secret-key" },
+    )
+
+    private fun allRunner(transport: SiTransport) = SiRequestRunner(
+        settings = settings,
+        usageStore = usageStore,
+        client = fakeAllSiClient(transport),
         decryptKey = { "secret-key" },
     )
 
