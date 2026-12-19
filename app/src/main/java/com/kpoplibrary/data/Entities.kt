@@ -1,5 +1,6 @@
 package com.kpoplibrary.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 
@@ -35,7 +36,12 @@ data class Group(
     /** ACTIVE / HIATUS / DISBANDED */
     val careerStatus: String = "ACTIVE",
     val statusDate: String? = null,
-    val statusNote: String? = null
+    val statusNote: String? = null,
+    /** 粉丝名槽位 1~4，按槽位顺序展示，空槽忽略。 */
+    val fandomName1: String? = null,
+    val fandomName2: String? = null,
+    val fandomName3: String? = null,
+    val fandomName4: String? = null
 )
 
 @Entity(
@@ -70,8 +76,32 @@ data class Artist(
     val lifeStatus: String = "ALIVE",
     val statusDate: String? = null,
     val statusNote: String? = null,
-    val sourceUrl: String? = null
+    val sourceUrl: String? = null,
+    /** 粉丝名槽位 1~4，按槽位顺序展示，空槽忽略。 */
+    val fandomName1: String? = null,
+    val fandomName2: String? = null,
+    val fandomName3: String? = null,
+    val fandomName4: String? = null,
+    /** 出生名 / 本名（原文拼写）。 */
+    val birthName: String? = null,
+    val zodiac: String? = null,
+    val chineseZodiac: String? = null,
+    val height: String? = null,
+    val weight: String? = null,
+    val bloodType: String? = null,
+    val favoriteFruit: String? = null,
+    val favoriteSnack: String? = null
 )
+
+/** 过滤空槽并按槽位顺序用「/」拼接，例如「S2U/哈啾」。 */
+fun joinFandomNames(vararg names: String?): String =
+    names.mapNotNull { it?.trim()?.takeIf(String::isNotBlank) }.joinToString("/")
+
+val Group.fandomDisplayName: String
+    get() = joinFandomNames(fandomName1, fandomName2, fandomName3, fandomName4)
+
+val Artist.fandomDisplayName: String
+    get() = joinFandomNames(fandomName1, fandomName2, fandomName3, fandomName4)
 
 @Entity(
     tableName = "artist_aliases",
@@ -97,6 +127,27 @@ data class ArtistAlias(
     /** HIGH / MEDIUM / LOW */
     val confidence: String = "MEDIUM",
     val source: String? = null
+)
+
+@Entity(
+    tableName = "timeline_events",
+    indices = [
+        androidx.room.Index(value = ["ownerType", "ownerId"]),
+        androidx.room.Index(value = ["ownerType", "ownerId", "sortKey"])
+    ]
+)
+data class TimelineEvent(
+    @androidx.room.PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** ARTIST / GROUP */
+    val ownerType: String,
+    val ownerId: Long,
+    /** 展示用日期文本，例如「2025.02.24」或「2025」。 */
+    val dateText: String,
+    /** 排序键：yyyyMMdd，仅年份为 yyyy0000。 */
+    val sortKey: Int,
+    val title: String,
+    val description: String = "",
+    val category: String = ""
 )
 
 @Entity(tableName = "tags")
@@ -150,13 +201,15 @@ data class Favorite(
     @androidx.room.PrimaryKey(autoGenerate = true) val id: Long = 0,
     val targetId: Long,
     val targetType: String,
-    val createdTime: Long
+    val createdTime: Long,
+    @ColumnInfo(defaultValue = "0") val isBias: Boolean = false
 )
 
 data class FavoriteListItem(
     val targetId: Long,
     val targetType: String,
-    val targetName: String
+    val targetName: String,
+    val isBias: Boolean
 )
 
 data class CompanyBrowseItem(
@@ -197,7 +250,8 @@ data class TodayBirthdayItem(
     val birthday: String,
     val groupId: Long?,
     val groupName: String?,
-    val isFavorite: Boolean
+    val isFavorite: Boolean,
+    val isBias: Boolean
 )
 
 data class TodayDebutItem(
@@ -206,5 +260,12 @@ data class TodayDebutItem(
     val koreanName: String,
     val type: GroupType,
     val debutDate: String,
-    val isFavorite: Boolean
+    val isFavorite: Boolean,
+    val isBias: Boolean
+)
+
+@Entity(tableName = "library_source")
+data class LibrarySource(
+    @androidx.room.PrimaryKey val id: Int = 1,
+    val custom: Boolean
 )

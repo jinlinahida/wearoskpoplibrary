@@ -24,8 +24,7 @@ import java.util.LinkedHashMap
 import java.util.LinkedHashSet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
+import com.kpoplibrary.si.cancelWithParent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -65,6 +64,7 @@ class OpenAiSiProvider(
 
         val text = StringBuilder()
         val citations = LinkedHashMap<String, SiCitation>()
+        val metadata = SiSearchMetadata()
         val outputItems = mutableListOf<JSONObject>()
         val searchIds = LinkedHashSet<String>()
         var usage: SiUsage? = null
@@ -83,7 +83,7 @@ class OpenAiSiProvider(
                 timeoutMs = request.timeoutMs,
             )
         )
-        val cancellationHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
+        val cancellationHandle = call.cancelWithParent()
 
         try {
             call.execute().use { response ->
@@ -173,6 +173,15 @@ class OpenAiSiProvider(
             if (!terminal) {
                 throw SiError(SiErrorCode.INVALID_RESPONSE, "SI 响应提前中断")
             }
+            outputItems.forEach { item ->
+                if (item.optString("type") == "web_search_call" && item.optString("status") == "completed") {
+                    item.optJSONObject("action")?.optJSONArray("sources")?.objects { _, page -> metadata.addPage(page) }
+                    metadata.addPage(item.optJSONObject("page"))
+                }
+                item.optJSONArray("content")?.objects { _, part ->
+                    part.optJSONArray("annotations")?.objects { _, annotation -> captureCitation(annotation, citations) }
+                }
+            }
             val nativeState = if (outputItems.isNotEmpty()) {
                 SiNativeState(
                     protocol = protocol,
@@ -190,7 +199,7 @@ class OpenAiSiProvider(
             emit(
                 SiEvent.Completed(
                     text = text.toString(),
-                    citations = citations.values.toList(),
+                    citations = citations.values.map(metadata::attach),
                     usage = usage,
                     finishReason = finishReason,
                     nativeState = nativeState,
@@ -205,7 +214,7 @@ class OpenAiSiProvider(
         } catch (error: Exception) {
             emit(SiEvent.Failed(SiError(SiErrorCode.UNKNOWN, "SI 请求失败", error)))
         } finally {
-            cancellationHandle?.dispose()
+            cancellationHandle.complete()
         }
     }.flowOn(Dispatchers.IO)
 
@@ -286,7 +295,9 @@ class OpenAiSiProvider(
         val nested = annotation.optJSONObject("url_citation")
         val url = annotation.optStringOrNull("url") ?: nested?.optStringOrNull("url") ?: return null
         val title = annotation.optStringOrNull("title") ?: nested?.optStringOrNull("title")
-        val citation = SiCitation(url, title)
+        val citation = SiCitation(
+            url, title, annotation.optStringOrNull("published_at") ?: nested?.optStringOrNull("published_at")
+        )
         return if (citations.putIfAbsent(url, citation) == null) citation else null
     }
 

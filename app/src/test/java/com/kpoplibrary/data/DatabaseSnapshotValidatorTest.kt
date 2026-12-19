@@ -1,5 +1,6 @@
 package com.kpoplibrary.data
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.Assert.assertThrows
@@ -38,10 +39,28 @@ class DatabaseSnapshotValidatorTest {
 
         val encoded = DatabaseJsonCodec.encode(snapshot)
         val roundTrip = DatabaseJsonCodec.decode(encoded)
-        org.junit.Assert.assertEquals(snapshot.companies.size, roundTrip.companies.size)
-        org.junit.Assert.assertEquals(snapshot.groups.size, roundTrip.groups.size)
-        org.junit.Assert.assertEquals(snapshot.artists.size, roundTrip.artists.size)
-        org.junit.Assert.assertEquals(snapshot.artistAliases.size, roundTrip.artistAliases.size)
+        assertEquals(snapshot.companies.size, roundTrip.companies.size)
+        assertEquals(snapshot.groups.size, roundTrip.groups.size)
+        assertEquals(snapshot.artists.size, roundTrip.artists.size)
+        assertEquals(snapshot.artistAliases.size, roundTrip.artistAliases.size)
+        assertTrue(snapshot.timelineEvents.isNotEmpty())
+        assertEquals(snapshot.timelineEvents.size, roundTrip.timelineEvents.size)
+        val nayeon = snapshot.artists.single { it.id == 13L }
+        assertEquals("Im Na-yeon (임나연)", nayeon.birthName)
+        assertEquals(nayeon.birthName, roundTrip.artists.single { it.id == 13L }.birthName)
+        val hearts = snapshot.groups.single { it.id == 1L }
+        assertEquals("S2U", hearts.fandomName1)
+        assertEquals("哈啾", hearts.fandomName2)
+        assertEquals("S2U/哈啾", hearts.fandomDisplayName)
+        assertEquals(hearts.fandomName1, roundTrip.groups.single { it.id == 1L }.fandomName1)
+        assertTrue(snapshot.groups.none { "粉丝名" in it.description })
+    }
+
+    @Test
+    fun joinFandomNamesSkipsBlankSlotsAndKeepsOrder() {
+        assertEquals("S2U/哈啾", joinFandomNames("S2U", null, "  ", "哈啾"))
+        assertEquals("S2U", joinFandomNames("S2U", "", null, null))
+        assertEquals("", joinFandomNames(null, " ", ""))
     }
 
     @Test
@@ -94,6 +113,29 @@ class DatabaseSnapshotValidatorTest {
         }
 
         assertTrue(error.message.orEmpty().contains("不存在的 Group"))
+    }
+
+    @Test
+    fun timelineEventWithMissingOwnerIsRejected() {
+        val snapshot = validSnapshot().let {
+            it.copy(
+                timelineEvents = listOf(
+                    TimelineEvent(
+                        ownerType = "ARTIST",
+                        ownerId = 999,
+                        dateText = "2025.01.01",
+                        sortKey = 20250101,
+                        title = "Test"
+                    )
+                )
+            )
+        }
+
+        val error = assertThrows(DatabaseImportException::class.java) {
+            DatabaseSnapshotValidator.validate(snapshot)
+        }
+
+        assertTrue(error.message.orEmpty().contains("TimelineEvent 引用了不存在"))
     }
 
     @Test

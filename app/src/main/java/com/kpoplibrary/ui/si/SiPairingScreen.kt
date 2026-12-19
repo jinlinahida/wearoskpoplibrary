@@ -1,9 +1,14 @@
 package com.kpoplibrary.ui.si
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -11,9 +16,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.ListHeader
@@ -24,6 +44,9 @@ import com.kpoplibrary.ui.KPopCard
 import com.kpoplibrary.ui.KPopCardButton
 import com.kpoplibrary.ui.WearList
 import java.util.UUID
+import kotlin.math.min
+import kotlin.math.sqrt
+import kotlin.math.abs
 
 @Composable
 fun SiPairingScreen(
@@ -32,13 +55,15 @@ fun SiPairingScreen(
     onDone: () -> Unit,
 ) {
     val state by vm.pairingState.collectAsStateWithLifecycle()
+    val matrix = (state as? SiPairingUiState.Ready)?.qrCode
+    var qrSize by remember(matrix) { mutableFloatStateOf(.8f) }
 
     LaunchedEffect(targetId) { vm.startPairing(targetId) }
     DisposableEffect(targetId) {
         onDispose { vm.stopPairing(resetState = false) }
     }
 
-    WearList {
+    WearList(scaleItems = false) {
         item(key = "si-pairing-header") {
             ListHeader { Text(stringResource(R.string.si_pairing_title)) }
         }
@@ -51,13 +76,7 @@ fun SiPairingScreen(
             is SiPairingUiState.Ready -> {
                 item(key = "si-pairing-qr") {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        current.qrCode?.let { qr ->
-                            Image(
-                                bitmap = qr,
-                                contentDescription = stringResource(R.string.si_pairing_title),
-                                modifier = Modifier.size(220.dp).padding(4.dp),
-                            )
-                        }
+                        PairingQr(current.qrCode, qrSize) { qrSize = it }
                     }
                 }
                 item(key = "si-pairing-instruction") {
@@ -140,6 +159,68 @@ fun SiPairingScreen(
                     onRetry = { vm.startPairing(targetId) },
                     onCancel = onDone,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PairingQr(matrix: com.google.zxing.common.BitMatrix, slider: Float, onSizeChange: (Float) -> Unit) {
+    val config = LocalConfiguration.current
+    val physicalDensity = LocalContext.current.resources.displayMetrics.density
+    val density = LocalDensity.current
+    val screenPx = min(config.screenWidthDp, config.screenHeightDp) * physicalDensity
+    val screenLimit = if (config.isScreenRound) (screenPx - 8f * physicalDensity) / sqrt(2f)
+        else screenPx - 8f * physicalDensity
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val availablePx = min(screenLimit, with(density) { maxWidth.toPx() }).toInt()
+        val moduleSizes = (0..4).map { ((availablePx * (.6f + it * .1f)) / matrix.width).toInt() }
+            .filter { it > 0 }.distinct()
+        if (moduleSizes.isEmpty()) {
+            Text("屏幕空间不足，无法显示二维码")
+        } else {
+            val selected = moduleSizes.indices.minBy { abs(moduleSizes[it] * matrix.width - availablePx * slider) }
+            val codePx = moduleSizes[selected] * matrix.width
+            val area = with(density) { availablePx.toDp() }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(area), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.size(with(density) { codePx.toDp() }).semantics {
+                        contentDescription = "配对二维码"
+                    }) {
+                        val step = moduleSizes[selected].toFloat()
+                        drawRect(Color.White)
+                        for (y in 0 until matrix.height) for (x in 0 until matrix.width) {
+                            if (matrix[x, y]) drawRect(Color.Black, Offset(x * step, y * step), Size(step, step))
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("小")
+                    val update: (Float, Float) -> Unit = { x, width ->
+                        onSizeChange(.6f + .4f * (x / width).coerceIn(0f, 1f))
+                    }
+                    Canvas(
+                        Modifier.weight(1f).height(40.dp)
+                            .semantics {
+                                contentDescription = "二维码大小"
+                                progressBarRangeInfo = ProgressBarRangeInfo(slider, .6f..1f, (moduleSizes.size - 2).coerceAtLeast(0))
+                                setProgress { onSizeChange(it.coerceIn(.6f, 1f)); true }
+                            }
+                            .pointerInput(moduleSizes.size) {
+                                detectTapGestures { update(it.x, size.width.toFloat()) }
+                            }
+                            .pointerInput(moduleSizes.size) {
+                                detectHorizontalDragGestures { change, _ ->
+                                    update(change.position.x, size.width.toFloat())
+                                    change.consume()
+                                }
+                            }
+                    ) {
+                        drawLine(Color.Gray, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 4.dp.toPx())
+                        drawCircle(Color.White, 6.dp.toPx(), Offset(size.width * ((slider - .6f) / .4f), size.height / 2))
+                    }
+                    Text("大")
+                }
             }
         }
     }

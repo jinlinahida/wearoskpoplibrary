@@ -1,14 +1,5 @@
 # CLAUDE.md
 
-## 开发计划
-
-大功能的计划放在 docs/plans/ 下，docs/plans/README.md 是索引。
-- 只有当任务属于某个"进行中"的计划时，才读取该计划，并遵守其中的阶段和范围；开工前先向我复述当前阶段和下一步。
-- 属于计划的任务，每个阶段完成后，先更新计划文件（状态、决策记录、遗留问题）再 commit，然后才能结束。
-- 开发中如果计划需要调整，先告诉我，确认后修改计划文件，不要只在对话里说明。
-- 与计划无关的任务（其他功能、bug 修复等）不需要读计划，也不受其约束。
-- 拿不准任务是否属于某个计划时，先问我。
-
 ## 项目概览
 
 - **项目名称**：K-POP Library（仓库名 `wearfinder`，包名 `com.kpoplibrary`）
@@ -37,7 +28,7 @@
   - `KPopLibraryApp.kt`：Application 入口；初始化 `ImageAssetManager`、配置 Coil（15% 内存缓存），并在 `Dispatchers.IO` 异步执行启动种子同步。
   - `MainActivity.kt`：单 Activity 入口，挂载 `LibraryApp(viewModel())`。
 - `app/src/main/java/com/kpoplibrary/data/`
-  - `Entities.kt` / `Daos.kt` / `LibraryDatabase.kt`：Room **v5** 数据库（开启 `exportSchema = true`，schema 导出至 `app/schemas/`）。实体包含 `Artist`、`Group`、`Company`、`DatabaseInfo`、`Favorite`、`Tag`、`ArtistTag`、`ArtistAlias`。
+  - `Entities.kt` / `Daos.kt` / `LibraryDatabase.kt`：Room **v9** 数据库（开启 `exportSchema = true`，schema 导出至 `app/schemas/`）。实体包含 `Artist`、`Group`、`Company`、`DatabaseInfo`、`Favorite`、`Tag`、`ArtistTag`、`ArtistAlias`、`TimelineEvent`、`LibrarySource`；`Group` 与 `Artist` 含 `fandomName1..4` 粉丝名槽位，`Artist` 含 KProfiles 风格资料字段（本名、星座、生肖、身高、体重、血型、喜欢的水果/零食等）。
   - `DatabaseSeedLoader.kt` / `DatabaseTransferManager.kt`：负责读取 `assets/kpop_data.json`、启动增量/版本同步（`syncBundledSeedIfNeeded`）、JSON 导入导出、数据合法性校验（`DatabaseSnapshotValidator`）及并发互斥锁。
   - `LibraryRepository.kt`：封装查询、别名搜索、纪念日聚合（`todayBirthdays`、`todayDebuts`、`eventDaysInMonth`）、标签与随机发现。
   - `ImageAssetManager.kt`：扫描 `assets/images/artists/` 与 `assets/images/groups/`，按 `<id>.webp` 或 `<id>_<order>.webp`（支持 webp/png/jpg/jpeg）索引本地图片。
@@ -49,11 +40,13 @@
 
 ## 关键约定与踩坑记录
 
-1. **数据库与种子数据（Room v5）**
+1. **数据库与种子数据（Room v9）**
    - 修改实体或表结构时，必须递增 `LibraryDatabase` 版本号、编写 `Migration` 并导出新 schema，同时保留 `fallbackToDestructiveMigration()` 兜底。
    - 预置数据位于 `app/src/main/assets/kpop_data.json`（当前数据包版本已迭代至 v20+）；修改种子数据后务必运行 `DatabaseSnapshotValidatorTest` 确保校验通过。
    - `DatabaseSnapshotValidator` 已放宽艺人所属公司与团体所属公司必须一致的限制，以支持成员个人约或跨公司活动。
    - 世代支持**双标准**（国内饭圈六代 `generation` 与国际五代 `generationIntl`，可在设置中切换）；团体和艺人包含状态追踪字段（`careerStatus`、`memberStatus`、`lifeStatus` 等）。
+   - 粉丝名使用 `fandomName1..4` 四个可空槽位（按槽位顺序展示为 `S2U/哈啾`），已纳入搜索；无粉丝名时保持空值，不写入占位文本。
+  - 时间线存储在 `timeline_events` 表（`ownerType` = `ARTIST` / `GROUP`，`ownerId` 关联艺人或团体，`sortKey` 按 yyyyMMdd 排序），通过艺人/团体详情页的「时间线」入口在独立页面展示；资料与时间线来源说明只放在「关于」页，UI 不显示来源链接或「最新已知」类标识。
 
 2. **启动初始化稳定性**
    - `KPopLibraryApp.onCreate()` 中的后台种子同步协程必须保留 `CoroutineExceptionHandler` 与 `try-catch`，避免启动期异常直接导致应用崩溃。

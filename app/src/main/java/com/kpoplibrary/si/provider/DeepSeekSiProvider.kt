@@ -20,8 +20,7 @@ import java.net.UnknownHostException
 import java.util.LinkedHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
+import com.kpoplibrary.si.cancelWithParent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -89,7 +88,7 @@ class DeepSeekSiProvider(
                 timeoutMs = request.timeoutMs,
             )
         )
-        val cancellationHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
+        val cancellationHandle = call.cancelWithParent()
 
         try {
             call.execute().use { response ->
@@ -99,6 +98,7 @@ class DeepSeekSiProvider(
                 }
                 val text = StringBuilder()
                 val citations = LinkedHashMap<String, SiCitation>()
+                val metadata = SiSearchMetadata()
                 var usage: SiUsage? = null
                 var finishReason = SiFinishReason.UNKNOWN
                 var receivedDone = false
@@ -121,10 +121,12 @@ class DeepSeekSiProvider(
                     if (choices != null && choices.length() > 0) {
                         val choice = choices.getJSONObject(0)
                         val delta = choice.optJSONObject("delta")
+                        val query = metadata.event(
+                            choice.optJSONObject("server_tool_event") ?: delta?.optJSONObject("server_tool_event")
+                        )
+                        metadata.steps(delta?.optJSONArray("server_tool_calls"))
+                        if (query != null) emit(SiEvent.Searching(query))
                         if (delta != null) {
-                            val query = searchQuery(delta.optJSONObject("server_tool_event"))
-                            if (query != null) emit(SiEvent.Searching(query))
-
                             if (!delta.isNull("content")) {
                                 val part = delta.optString("content")
                                 if (part.isNotEmpty()) {
@@ -134,12 +136,7 @@ class DeepSeekSiProvider(
                             }
                             extractCitations(delta.optJSONArray("annotations")).forEach { citation ->
                                 if (citations.putIfAbsent(citation.url, citation) == null) {
-                                    emit(SiEvent.Citation(citation))
-                                }
-                            }
-                            extractServerToolCitations(delta.optJSONArray("server_tool_calls")).forEach { citation ->
-                                if (citations.putIfAbsent(citation.url, citation) == null) {
-                                    emit(SiEvent.Citation(citation))
+                                    emit(SiEvent.Citation(metadata.attach(citation)))
                                 }
                             }
                         }
@@ -155,8 +152,8 @@ class DeepSeekSiProvider(
                 emit(
                     SiEvent.Completed(
                         text = text.toString(),
-                        citations = citations.values.toList(),
-                        usage = usage,
+                        citations = citations.values.map(metadata::attach),
+                        usage = metadata.usage(usage, citations.size),
                         finishReason = finishReason,
                     )
                 )
@@ -170,31 +167,24 @@ class DeepSeekSiProvider(
         } catch (error: Exception) {
             emit(SiEvent.Failed(SiError(SiErrorCode.UNKNOWN, "SI 请求失败", error)))
         } finally {
-            cancellationHandle?.dispose()
+            cancellationHandle.complete()
         }
     }.flowOn(Dispatchers.IO)
 
     private fun parseUsage(usage: JSONObject?): SiUsage? {
         if (usage == null) return null
         val inputDetails = usage.optJSONObject("input_tokens_details")
-        val outputDetails = usage.optJSONObject("output_tokens_details")
+        val outputDetails = usage.optJSONObject("output_tokens_details") ?: usage.optJSONObject("completion_tokens_details")
         val serverToolUse = usage.optJSONObject("server_tool_use")
         return SiUsage(
-            inputTokens = usage.longOrNull("input_tokens"),
-            outputTokens = usage.longOrNull("output_tokens"),
-            cachedInputTokens = inputDetails?.longOrNull("cached_tokens"),
+            inputTokens = usage.longOrNull("input_tokens") ?: usage.longOrNull("prompt_tokens"),
+            outputTokens = usage.longOrNull("output_tokens") ?: usage.longOrNull("completion_tokens"),
+            cachedInputTokens = inputDetails?.longOrNull("cached_tokens") ?: usage.longOrNull("prompt_cache_hit_tokens"),
             reasoningTokens = outputDetails?.longOrNull("reasoning_tokens"),
             searchRequests = serverToolUse?.longOrNull("tool_search"),
             fetchRequests = serverToolUse?.longOrNull("tool_fetch"),
             totalTokens = usage.longOrNull("total_tokens"),
         )
-    }
-
-    private fun searchQuery(event: JSONObject?): String? {
-        if (event == null || event.optString("type") != "call_started") return null
-        val action = event.optJSONObject("call")?.optJSONObject("action") ?: return null
-        val queries = action.optJSONArray("queries") ?: return null
-        return if (queries.length() > 0) queries.optString(0) else null
     }
 
     private fun extractCitations(annotations: JSONArray?): List<SiCitation> {
@@ -206,23 +196,6 @@ class DeepSeekSiProvider(
                 val citation = annotation.optJSONObject("url_citation") ?: continue
                 val url = citation.optString("url")
                 if (url.isNotBlank()) add(SiCitation(url, citation.optString("title").takeIf { it.isNotBlank() }))
-            }
-        }
-    }
-
-    private fun extractServerToolCitations(calls: JSONArray?): List<SiCitation> {
-        if (calls == null) return emptyList()
-        return buildList {
-            for (index in 0 until calls.length()) {
-                val action = calls.optJSONObject(index)?.optJSONObject("action") ?: continue
-                val sources = action.optJSONArray("sources") ?: continue
-                for (sourceIndex in 0 until sources.length()) {
-                    val source = sources.optJSONObject(sourceIndex) ?: continue
-                    val url = source.optString("url")
-                    if (url.isNotBlank()) {
-                        add(SiCitation(url, source.optString("title").takeIf { it.isNotBlank() }))
-                    }
-                }
             }
         }
     }

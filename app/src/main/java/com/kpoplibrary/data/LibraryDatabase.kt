@@ -1,6 +1,10 @@
 package com.kpoplibrary.data
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabaseCorruptException
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -21,9 +25,11 @@ class Converters {
         Favorite::class,
         Tag::class,
         ArtistTag::class,
-        ArtistAlias::class
+        ArtistAlias::class,
+        TimelineEvent::class,
+        LibrarySource::class
     ],
-    version = 5,
+    version = 9,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -33,11 +39,14 @@ abstract class LibraryDatabase : RoomDatabase() {
     companion object {
         @Volatile private var INSTANCE: LibraryDatabase? = null
         fun get(context: Context): LibraryDatabase = INSTANCE ?: synchronized(this) {
-            INSTANCE ?: Room.databaseBuilder(context, LibraryDatabase::class.java, "kpop_library.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
-                .fallbackToDestructiveMigration()
-                .build().also { INSTANCE = it }
+            INSTANCE ?: open(context, "kpop_library.db").also { INSTANCE = it }
         }
+
+        internal fun open(context: Context, name: String): LibraryDatabase =
+            Room.databaseBuilder(context, LibraryDatabase::class.java, name)
+                .openHelperFactory(PreserveDatabaseOnCorruption)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+                .build()
 
         private val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
@@ -119,5 +128,86 @@ abstract class LibraryDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS library_source (id INTEGER NOT NULL PRIMARY KEY, custom INTEGER NOT NULL)")
+            }
+        }
+
+        private val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE favorites ADD COLUMN isBias INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        private val MIGRATION_7_8 = object : androidx.room.migration.Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE groups ADD COLUMN fandomName1 TEXT")
+                db.execSQL("ALTER TABLE groups ADD COLUMN fandomName2 TEXT")
+                db.execSQL("ALTER TABLE groups ADD COLUMN fandomName3 TEXT")
+                db.execSQL("ALTER TABLE groups ADD COLUMN fandomName4 TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN fandomName1 TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN fandomName2 TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN fandomName3 TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN fandomName4 TEXT")
+            }
+        }
+
+        private val MIGRATION_8_9 = object : androidx.room.migration.Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE artists ADD COLUMN birthName TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN zodiac TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN chineseZodiac TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN height TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN weight TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN bloodType TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN favoriteFruit TEXT")
+                db.execSQL("ALTER TABLE artists ADD COLUMN favoriteSnack TEXT")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS timeline_events (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        ownerType TEXT NOT NULL,
+                        ownerId INTEGER NOT NULL,
+                        dateText TEXT NOT NULL,
+                        sortKey INTEGER NOT NULL,
+                        title TEXT NOT NULL,
+                        description TEXT NOT NULL,
+                        category TEXT NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_timeline_events_ownerType_ownerId ON timeline_events(ownerType, ownerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_timeline_events_ownerType_ownerId_sortKey ON timeline_events(ownerType, ownerId, sortKey)")
+            }
+        }
+    }
+}
+
+private object PreserveDatabaseOnCorruption : SupportSQLiteOpenHelper.Factory {
+    override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper {
+        val delegate = configuration.callback
+        val callback = object : SupportSQLiteOpenHelper.Callback(delegate.version) {
+            override fun onConfigure(db: SupportSQLiteDatabase) = delegate.onConfigure(db)
+            override fun onCreate(db: SupportSQLiteDatabase) = delegate.onCreate(db)
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) =
+                delegate.onUpgrade(db, oldVersion, newVersion)
+            override fun onDowngrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) =
+                delegate.onDowngrade(db, oldVersion, newVersion)
+            override fun onOpen(db: SupportSQLiteDatabase) = delegate.onOpen(db)
+
+            override fun onCorruption(db: SupportSQLiteDatabase) {
+                // The default callback deletes the database. Report the failure and preserve it.
+                throw SQLiteDatabaseCorruptException("资料库文件损坏")
+            }
+        }
+        return FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(configuration.context)
+                .name(configuration.name)
+                .callback(callback)
+                .noBackupDirectory(configuration.useNoBackupDirectory)
+                .allowDataLossOnRecovery(false)
+                .build()
+        )
     }
 }

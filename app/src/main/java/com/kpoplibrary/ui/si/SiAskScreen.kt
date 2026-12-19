@@ -63,8 +63,8 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                 value = question,
                 onValueChange = vm::updateQuestion,
                 placeholder = stringResource(R.string.si_ask_placeholder),
+                // 手表输入法的「完成」只收起键盘，点「提问」才发送草稿。
                 imeAction = ImeAction.Done,
-                onSubmit = vm::submit,
             )
         }
         if (state !is SiAskUiState.NoProfile && state !is SiAskUiState.NeedsRepair) {

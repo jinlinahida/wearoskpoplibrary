@@ -111,7 +111,7 @@ class SiRequestRunnerTest {
         assertTrue(outcome is SiRunOutcome.Completed)
         val request = transport.requests.single()
         assertTrue(request.body.contains("deepseek_web_search"))
-        assertTrue(request.body.contains("\"max_tokens\":600"))
+        assertTrue(request.body.contains("\"max_tokens\":1500"))
         assertFalse(request.body.contains("secret-key"))
         assertEquals("Bearer secret-key", request.headers["Authorization"])
 

@@ -9,11 +9,13 @@ import java.time.Period
 import kotlin.random.Random
 
 class LibraryRepository(private val dao: LibraryDao) {
+    fun visibleGroupIds(type: String?) = dao.visibleGroupIds(type)
+    fun visibleArtistIds(type: String?) = dao.visibleArtistIds(type)
     fun artist(id: Long): Flow<Artist?> = dao.artist(id)
 
     fun artistTags(artistId: Long): Flow<List<Tag>> = dao.artistTags(artistId)
 
-    fun artistsByTag(tagId: Long): Flow<List<ArtistLinkItem>> = dao.artistsByTag(tagId)
+    fun artistsByTag(tagId: Long, kind: String? = null): Flow<List<ArtistLinkItem>> = dao.artistsByTag(tagId, kind)
 
     fun tags(): Flow<List<Tag>> = dao.tags()
 
@@ -25,58 +27,74 @@ class LibraryRepository(private val dao: LibraryDao) {
 
     fun members(groupId: Long): Flow<List<ArtistLinkItem>> = dao.members(groupId)
 
-    fun companyGroups(companyId: Long): Flow<List<GroupLinkItem>> = dao.companyGroups(companyId)
+    fun companyGroups(companyId: Long, kind: String? = null): Flow<List<GroupLinkItem>> = dao.companyGroups(companyId, kind)
 
     fun databaseInfo(): Flow<DatabaseInfo?> = dao.databaseInfo()
 
-    fun pagedCompanies(): Flow<List<CompanyBrowseItem>> = dao.companiesBrowse()
+    fun pagedCompanies(kind: String? = null): Flow<List<CompanyBrowseItem>> = dao.companiesBrowse(kind)
 
-    fun companyCategoryCounts(companyId: Long): Flow<CompanyCategoryCounts> = dao.companyCategoryCounts(companyId)
+    fun companyCategoryCounts(companyId: Long, kind: String? = null): Flow<CompanyCategoryCounts> = dao.companyCategoryCounts(companyId, kind)
 
-    fun pagedGroups(companyId: Long, type: String): Flow<List<GroupBrowseItem>> = dao.categoryGroups(companyId, type)
+    fun pagedGroups(companyId: Long, type: String, kind: String? = null): Flow<List<GroupBrowseItem>> = dao.categoryGroups(companyId, type, kind)
 
-    fun pagedSoloArtists(companyId: Long): Flow<List<ArtistBrowseItem>> = dao.soloArtists(companyId)
+    fun pagedSoloArtists(companyId: Long, kind: String? = null): Flow<List<ArtistBrowseItem>> = dao.soloArtists(companyId, kind)
 
     fun artistAliases(artistId: Long): Flow<List<ArtistAlias>> = dao.artistAliases(artistId)
 
-    fun groupsByGeneration(generation: String, international: Boolean): Flow<List<GroupSearchItem>> =
-        if (international) dao.groupsByGenerationIntl(generation.trim())
-        else dao.groupsByGeneration(generation.trim())
+    fun timelineEvents(ownerType: String, ownerId: Long): Flow<List<TimelineEvent>> =
+        dao.timelineEvents(ownerType, ownerId)
 
-    fun search(query: String): SearchResults {
-        val text = query.trim()
+    fun groupsByGeneration(generation: String, international: Boolean, kind: String? = null): Flow<List<GroupSearchItem>> =
+        if (international) dao.groupsByGenerationIntl(generation.trim(), kind)
+        else dao.groupsByGeneration(generation.trim(), kind)
+
+    fun search(query: String, groupType: String? = null): SearchResults {
+        val text = query.trim().replace("!", "!!").replace("%", "!%").replace("_", "!_")
         return SearchResults(
-            dao.searchArtists(text),
-            dao.searchGroups(text),
+            dao.searchArtists(text, groupType),
+            dao.searchGroups(text, groupType),
             dao.searchCompanies(text)
         )
     }
 
-    suspend fun randomTarget(): RandomTarget? {
-        val groupCount = dao.groupCount()
-        val artistCount = dao.artistCount()
-        val companyCount = dao.companyCount()
+    suspend fun randomTarget(kind: String? = null): RandomTarget? {
+        val groupCount = dao.groupCount(kind)
+        val artistCount = dao.artistCount(kind)
+        val companyCount = dao.companyCount(kind)
         val type = chooseRandomTargetType(groupCount, artistCount, companyCount) ?: return null
         return when (type) {
-            RandomTargetType.GROUP -> dao.groupAtOffset(Random.nextInt(groupCount))
+            RandomTargetType.GROUP -> dao.groupAtOffset(Random.nextInt(groupCount), kind)
                 ?.let { RandomTarget.GroupTarget(it) }
-            RandomTargetType.ARTIST -> dao.artistAtOffset(Random.nextInt(artistCount))
+            RandomTargetType.ARTIST -> dao.artistAtOffset(Random.nextInt(artistCount), kind)
                 ?.let { RandomTarget.ArtistTarget(it) }
-            RandomTargetType.COMPANY -> dao.companyAtOffset(Random.nextInt(companyCount))
+            RandomTargetType.COMPANY -> dao.companyAtOffset(Random.nextInt(companyCount), kind)
                 ?.let { RandomTarget.CompanyTarget(it) }
         }
     }
 
-    fun isFavorite(targetId: Long, targetType: String) = dao.isFavorite(targetId, targetType)
-    fun favorites(targetType: String) = dao.favorites(targetType)
-    suspend fun setFavorite(targetId: Long, targetType: String, favorite: Boolean) {
-        if (favorite) dao.insertFavorite(Favorite(targetId = targetId, targetType = targetType, createdTime = System.currentTimeMillis()))
-        else dao.removeFavorite(targetId, targetType)
+    fun favoriteState(targetId: Long, targetType: String) = dao.favorite(targetId, targetType).map {
+        when {
+            it == null -> FavoriteState.NONE
+            it.isBias -> FavoriteState.BIAS
+            else -> FavoriteState.FAVORITE
+        }
     }
 
-    fun todayBirthdays(date: LocalDate = LocalDate.now()): Flow<List<BirthdayUiModel>> {
+    fun favorites(targetType: String? = null, kind: String? = null) = dao.favorites(targetType, kind)
+
+    internal suspend fun greetingNames(kind: String?) = dao.greetingFavorites(kind).greetingNames()
+
+    suspend fun setFavorite(targetId: Long, targetType: String, favorite: Boolean, confirmedBias: Boolean = false) {
+        if (favorite) dao.insertFavorite(Favorite(targetId = targetId, targetType = targetType, createdTime = System.currentTimeMillis()))
+        else dao.removeFavorite(targetId, targetType, confirmedBias)
+    }
+
+    suspend fun setBias(targetId: Long, targetType: String, isBias: Boolean) =
+        dao.setBias(targetId, targetType, isBias)
+
+    fun todayBirthdays(date: LocalDate = LocalDate.now(), kind: String? = null): Flow<List<BirthdayUiModel>> {
         val monthDays = getMonthDaysForDate(date)
-        return dao.todayBirthdays(monthDays).map { list ->
+        return dao.todayBirthdays(monthDays, kind).map { list ->
             list.map { item ->
                 BirthdayUiModel(
                     id = item.id,
@@ -87,15 +105,16 @@ class LibraryRepository(private val dao: LibraryDao) {
                     groupName = item.groupName,
                     age = calculateAge(item.birthday, date),
                     isFavorite = item.isFavorite,
+                    isBias = item.isBias,
                     isLeapDaySpecial = item.birthday.endsWith("-02-29") && !date.isLeapYear
                 )
             }
         }.flowOn(Dispatchers.Default)
     }
 
-    fun todayDebuts(date: LocalDate = LocalDate.now()): Flow<List<DebutUiModel>> {
+    fun todayDebuts(date: LocalDate = LocalDate.now(), kind: String? = null): Flow<List<DebutUiModel>> {
         val monthDays = getMonthDaysForDate(date)
-        return dao.todayDebuts(monthDays).map { list ->
+        return dao.todayDebuts(monthDays, kind).map { list ->
             list.map { item ->
                 DebutUiModel(
                     id = item.id,
@@ -105,17 +124,20 @@ class LibraryRepository(private val dao: LibraryDao) {
                     debutDate = item.debutDate,
                     anniversaryYears = calculateDebutYears(item.debutDate, date),
                     isFavorite = item.isFavorite,
+                    isBias = item.isBias,
                     isLeapDaySpecial = item.debutDate.endsWith("-02-29") && !date.isLeapYear
                 )
             }
         }.flowOn(Dispatchers.Default)
     }
 
-    fun eventDaysInMonth(month: Int): Flow<Set<Int>> {
+    fun eventDaysInMonth(month: Int, kind: String? = null): Flow<Set<Int>> {
         val monthStr = String.format("%02d", month)
-        return dao.eventDaysInMonth(monthStr).map { it.toSet() }.flowOn(Dispatchers.Default)
+        return dao.eventDaysInMonth(monthStr, kind).map { it.toSet() }.flowOn(Dispatchers.Default)
     }
 }
+
+enum class FavoriteState { NONE, FAVORITE, BIAS }
 
 internal enum class RandomTargetType { GROUP, ARTIST, COMPANY }
 
@@ -154,7 +176,8 @@ data class BirthdayUiModel(
     val groupName: String?,
     val age: Int,
     val isFavorite: Boolean,
-    val isLeapDaySpecial: Boolean = false
+    val isLeapDaySpecial: Boolean = false,
+    val isBias: Boolean = false
 )
 
 data class DebutUiModel(
@@ -165,7 +188,8 @@ data class DebutUiModel(
     val debutDate: String,
     val anniversaryYears: Int,
     val isFavorite: Boolean,
-    val isLeapDaySpecial: Boolean = false
+    val isLeapDaySpecial: Boolean = false,
+    val isBias: Boolean = false
 )
 
 fun getMonthDaysForDate(date: LocalDate = LocalDate.now()): List<String> {

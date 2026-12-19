@@ -35,6 +35,29 @@ object ImageAssetManager {
 
     fun getGroupImages(groupId: Long): List<String> = groupImages[groupId].orEmpty()
 
+    private var bundledIdentities: LibraryIdentityIndex? = null
+
+    @Synchronized
+    internal fun imagesFor(assets: AssetManager, identity: LibraryIdentity,
+                           current: List<LibraryIdentity>): List<String> {
+        if (LibraryIdentityIndex(current).uniqueMatch(identity) != identity) return emptyList()
+        if (artistImages.isEmpty() && groupImages.isEmpty()) return emptyList()
+        val bundled = bundledIdentities ?: try {
+            LibraryIdentityIndex(DatabaseSeedLoader.loadSnapshot(assets).identities()).also {
+                bundledIdentities = it
+            }
+        } catch (error: Exception) {
+            Log.w(TAG, "Unable to verify bundled image identity", error)
+            return emptyList()
+        }
+        val match = bundled.uniqueMatch(identity) ?: return emptyList()
+        return when (match.type) {
+            "artist" -> getArtistImages(match.id)
+            "group" -> getGroupImages(match.id)
+            else -> emptyList()
+        }
+    }
+
     private fun indexDirectory(assets: AssetManager, dir: String): Map<Long, List<String>> {
         val files = try {
             assets.list(dir)?.toList() ?: emptyList()

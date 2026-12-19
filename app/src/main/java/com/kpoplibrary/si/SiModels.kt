@@ -89,6 +89,10 @@ data class SiRequest(
 data class SiCitation(
     val url: String,
     val title: String?,
+    val publishedAt: String? = null,
+    val snippet: String? = null,
+    val site: String? = null,
+    val cited: Boolean = true,
 )
 
 data class SiUsage(
@@ -100,6 +104,11 @@ data class SiUsage(
     val fetchRequests: Long? = null,
     val totalTokens: Long? = null,
     val cacheWriteTokens: Long? = null,
+    val independentSearchRequests: Long? = null,
+    val toolCallsStarted: Int? = null,
+    val toolCallsFailed: Int? = null,
+    val returnedSources: Int? = null,
+    val citedSources: Int? = null,
 )
 
 enum class SiFinishReason {
@@ -190,4 +199,6 @@ data class SiUsageSummary(
     val byProvider: Map<SiProviderId, Int>,
     val byModel: Map<String, Int>,
     val byFeature: Map<SiFeature, Int>,
+    val independentSearchRequests: Long,
+    val availableTokenCounts: Set<String>,
 )

@@ -19,7 +19,8 @@ data class DatabaseSnapshot(
     val artists: List<Artist>,
     val artistAliases: List<ArtistAlias> = emptyList(),
     val tags: List<Tag>,
-    val artistTags: List<ArtistTag>
+    val artistTags: List<ArtistTag>,
+    val timelineEvents: List<TimelineEvent> = emptyList()
 )
 
 data class DatabaseImportCounts(
@@ -28,7 +29,8 @@ data class DatabaseImportCounts(
     val artists: Int,
     val artistAliases: Int,
     val tags: Int,
-    val artistTags: Int
+    val artistTags: Int,
+    val timelineEvents: Int = 0
 )
 
 class DatabaseImportException(message: String, cause: Throwable? = null) :
@@ -113,6 +115,24 @@ object DatabaseSnapshotValidator {
                 invalid("ArtistAlias 重复：Artist ${alias.artistId} / ${alias.name}")
             }
         }
+
+        snapshot.timelineEvents.forEach { event ->
+            if (event.ownerType != "ARTIST" && event.ownerType != "GROUP") {
+                invalid("TimelineEvent 的 ownerType 无效：${event.ownerType}")
+            }
+            if (event.ownerId <= 0) invalid("TimelineEvent 的 ownerId 必须大于 0")
+            val ownerExists = if (event.ownerType == "ARTIST") {
+                event.ownerId in artistIds
+            } else {
+                event.ownerId in groupsById.keys
+            }
+            if (!ownerExists) {
+                invalid("TimelineEvent 引用了不存在的 ${event.ownerType} ${event.ownerId}")
+            }
+            if (event.dateText.isBlank()) invalid("TimelineEvent 的 dateText 不能为空")
+            if (event.sortKey <= 0) invalid("TimelineEvent 的 sortKey 必须大于 0")
+            if (event.title.isBlank()) invalid("TimelineEvent 的 title 不能为空")
+        }
     }
 
     private fun requireUniquePositiveIds(type: String, ids: List<Long>) {
@@ -169,7 +189,11 @@ object DatabaseJsonCodec {
                     description = item.optionalString("description", path),
                     careerStatus = item.optionalString("careerStatus", path).ifBlank { "ACTIVE" },
                     statusDate = item.optionalNullableString("statusDate", path),
-                    statusNote = item.optionalNullableString("statusNote", path)
+                    statusNote = item.optionalNullableString("statusNote", path),
+                    fandomName1 = item.optionalFandomName("fandomName1", path),
+                    fandomName2 = item.optionalFandomName("fandomName2", path),
+                    fandomName3 = item.optionalFandomName("fandomName3", path),
+                    fandomName4 = item.optionalFandomName("fandomName4", path)
                 )
             }
             val embeddedTagNames = linkedMapOf<Long, List<String>>()
@@ -199,9 +223,34 @@ object DatabaseJsonCodec {
                     lifeStatus = item.optionalString("lifeStatus", path).ifBlank { "ALIVE" },
                     statusDate = item.optionalNullableString("statusDate", path),
                     statusNote = item.optionalNullableString("statusNote", path),
-                    sourceUrl = item.optionalNullableString("sourceUrl", path)
+                    sourceUrl = item.optionalNullableString("sourceUrl", path),
+                    fandomName1 = item.optionalFandomName("fandomName1", path),
+                    fandomName2 = item.optionalFandomName("fandomName2", path),
+                    fandomName3 = item.optionalFandomName("fandomName3", path),
+                    fandomName4 = item.optionalFandomName("fandomName4", path),
+                    birthName = item.optionalNullableString("birthName", path),
+                    zodiac = item.optionalNullableString("zodiac", path),
+                    chineseZodiac = item.optionalNullableString("chineseZodiac", path),
+                    height = item.optionalNullableString("height", path),
+                    weight = item.optionalNullableString("weight", path),
+                    bloodType = item.optionalNullableString("bloodType", path),
+                    favoriteFruit = item.optionalNullableString("favoriteFruit", path),
+                    favoriteSnack = item.optionalNullableString("favoriteSnack", path)
                 )
             }
+
+            val timelineEvents = root.optJSONArray("timelineEvents")?.mapObjects("TimelineEvent") { item, path ->
+                TimelineEvent(
+                    id = 0,
+                    ownerType = item.requiredString("ownerType", path),
+                    ownerId = item.requiredLong("ownerId", path),
+                    dateText = item.requiredString("dateText", path),
+                    sortKey = item.requiredInt("sortKey", path),
+                    title = item.requiredString("title", path),
+                    description = item.optionalString("description", path),
+                    category = item.optionalString("category", path)
+                )
+            } ?: emptyList()
 
             val tags = root.optJSONArray("tags")?.mapObjects("Tag") { item, path ->
                 Tag(
@@ -264,7 +313,8 @@ object DatabaseJsonCodec {
                 artists = artists,
                 artistAliases = artistAliases,
                 tags = tags,
-                artistTags = topLevelRelations
+                artistTags = topLevelRelations,
+                timelineEvents = timelineEvents
             )
             DatabaseSnapshotValidator.validate(snapshot)
             return snapshot
@@ -305,6 +355,10 @@ object DatabaseJsonCodec {
                         put("careerStatus", group.careerStatus)
                         putNullable("statusDate", group.statusDate)
                         putNullable("statusNote", group.statusNote)
+                        putNullable("fandomName1", group.fandomName1)
+                        putNullable("fandomName2", group.fandomName2)
+                        putNullable("fandomName3", group.fandomName3)
+                        putNullable("fandomName4", group.fandomName4)
                     })
                 }
             })
@@ -334,6 +388,18 @@ object DatabaseJsonCodec {
                         putNullable("statusDate", artist.statusDate)
                         putNullable("statusNote", artist.statusNote)
                         putNullable("sourceUrl", artist.sourceUrl)
+                        putNullable("fandomName1", artist.fandomName1)
+                        putNullable("fandomName2", artist.fandomName2)
+                        putNullable("fandomName3", artist.fandomName3)
+                        putNullable("fandomName4", artist.fandomName4)
+                        putNullable("birthName", artist.birthName)
+                        putNullable("zodiac", artist.zodiac)
+                        putNullable("chineseZodiac", artist.chineseZodiac)
+                        putNullable("height", artist.height)
+                        putNullable("weight", artist.weight)
+                        putNullable("bloodType", artist.bloodType)
+                        putNullable("favoriteFruit", artist.favoriteFruit)
+                        putNullable("favoriteSnack", artist.favoriteSnack)
                     })
                 }
             })
@@ -370,6 +436,19 @@ object DatabaseJsonCodec {
                     })
                 }
             })
+            put("timelineEvents", JSONArray().apply {
+                snapshot.timelineEvents.forEach { event ->
+                    put(JSONObject().apply {
+                        put("ownerType", event.ownerType)
+                        put("ownerId", event.ownerId)
+                        put("dateText", event.dateText)
+                        put("sortKey", event.sortKey)
+                        put("title", event.title)
+                        put("description", event.description)
+                        put("category", event.category)
+                    })
+                }
+            })
         }.toString(2)
     }
 
@@ -396,6 +475,9 @@ object DatabaseJsonCodec {
         if (value !is String) invalid("$path.$key 必须是字符串或 null")
         return value
     }
+
+    private fun JSONObject.optionalFandomName(key: String, path: String): String? =
+        optionalNullableString(key, path)?.trim()?.takeIf { it.isNotBlank() }
 
     /** 读可选字符串；旧版本导出的文件缺少新字段时返回空串。 */
     private fun JSONObject.optionalString(key: String, path: String): String {
@@ -473,29 +555,17 @@ object DatabaseJsonCodec {
 
 val DatabaseTransferLock = Mutex()
 
-internal suspend fun replaceAllDataWithSnapshot(
-    database: LibraryDatabase,
-    snapshot: DatabaseSnapshot
-) {
-    val dao = database.libraryDao()
-    database.withTransaction {
-        dao.deleteAllArtistTags()
-        dao.deleteAllArtistAliases()
-        dao.deleteAllArtists()
-        dao.deleteAllGroups()
-        dao.deleteAllCompanies()
-        dao.deleteAllTags()
-        dao.deleteDatabaseInfo()
+internal data class DatabaseImportPreview(
+    val target: DatabaseSnapshot,
+    val source: DatabaseSnapshot?,
+    val custom: Boolean,
+    val previousSource: LibrarySource?,
+    val decisions: List<FavoriteTransferDecision>
+)
 
-        dao.insertCompanies(snapshot.companies)
-        dao.insertGroups(snapshot.groups)
-        dao.insertArtists(snapshot.artists)
-        dao.insertArtistAliases(snapshot.artistAliases.map { it.copy(id = 0) })
-        dao.insertTags(snapshot.tags)
-        dao.insertArtistTags(snapshot.artistTags)
-        dao.insertDatabaseInfo(snapshot.databaseInfo)
-        dao.deleteInvalidFavorites()
-    }
+internal sealed interface DatabaseImportResult {
+    data object Applied : DatabaseImportResult
+    data class Changed(val preview: DatabaseImportPreview) : DatabaseImportResult
 }
 
 class DatabaseTransferManager(
@@ -525,38 +595,68 @@ class DatabaseTransferManager(
         return DatabaseJsonCodec.decode(text)
     }
 
-    suspend fun apply(snapshot: DatabaseSnapshot) {
-        DatabaseSnapshotValidator.validate(snapshot)
+    internal suspend fun preview(snapshot: DatabaseSnapshot) =
         DatabaseTransferLock.withLock {
-            val wasCustom = DatabaseSourcePreferences.isCustom(appContext)
-            if (!DatabaseSourcePreferences.setCustom(appContext, true)) {
-                throw DatabaseImportException("无法保存自定义数据库状态")
-            }
-            try {
-                replaceAllDataWithSnapshot(database, snapshot)
-            } catch (error: Throwable) {
-                DatabaseSourcePreferences.setCustom(appContext, wasCustom)
-                throw error
+            database.withTransaction { createPreview(snapshot, custom = true) }
+        }
+
+    private suspend fun readSnapshot(): DatabaseSnapshot? {
+        val info = dao.databaseInfoValue() ?: return null
+        return DatabaseSnapshot(info, dao.allCompanies(), dao.allGroups(), dao.allArtists(),
+            dao.allArtistAliases(), dao.allTags(), dao.allArtistTags(), dao.allTimelineEvents())
+    }
+
+    private suspend fun createPreview(snapshot: DatabaseSnapshot, custom: Boolean): DatabaseImportPreview {
+        val old = readSnapshot()
+        return DatabaseImportPreview(snapshot, old, custom, dao.librarySource(),
+            compareFavorites(dao.allFavorites(), old?.identities().orEmpty(), snapshot.identities()))
+    }
+
+    internal suspend fun apply(preview: DatabaseImportPreview, confirmRemoval: Boolean): DatabaseImportResult =
+        DatabaseTransferLock.withLock {
+            database.withTransaction {
+                val latest = createPreview(preview.target, preview.custom)
+                if (latest != preview) return@withTransaction DatabaseImportResult.Changed(latest)
+                check(confirmRemoval || latest.decisions.none { it.newId == null })
+                replaceData(latest)
+                DatabaseImportResult.Applied
             }
         }
+
+    private suspend fun replaceData(preview: DatabaseImportPreview) {
+        val snapshot = preview.target
+        val favorites = preview.decisions.mapNotNull { decision ->
+            decision.newId?.let { decision.favorite.copy(targetId = it) }
+        }
+        dao.deleteAllFavorites()
+        dao.deleteAllArtistTags()
+        dao.deleteAllArtistAliases()
+        dao.deleteAllTimelineEvents()
+        dao.deleteAllArtists()
+        dao.deleteAllGroups()
+        dao.deleteAllCompanies()
+        dao.deleteAllTags()
+        dao.deleteDatabaseInfo()
+        dao.insertCompanies(snapshot.companies)
+        dao.insertGroups(snapshot.groups)
+        dao.insertArtists(snapshot.artists)
+        dao.insertArtistAliases(snapshot.artistAliases.map { it.copy(id = 0) })
+        dao.insertTimelineEvents(snapshot.timelineEvents.map { it.copy(id = 0) })
+        dao.insertTags(snapshot.tags)
+        dao.insertArtistTags(snapshot.artistTags)
+        dao.insertDatabaseInfo(snapshot.databaseInfo)
+        dao.restoreFavorites(favorites)
+        val validTargets = LibraryIdentityIndex(snapshot.identities()).byId
+        check(dao.allFavorites() == favorites && favorites.all {
+            validTargets.containsKey(it.targetType to it.targetId)
+        })
+        dao.saveLibrarySource(LibrarySource(custom = preview.custom))
     }
 
     suspend fun export(uri: Uri): DatabaseImportCounts {
         val snapshot = DatabaseTransferLock.withLock {
-            database.withTransaction {
-                val info = dao.databaseInfoValue()
-                    ?: throw DatabaseImportException("数据库信息不存在，无法导出")
-                DatabaseSnapshot(
-                    databaseInfo = info,
-                    companies = dao.allCompanies(),
-                    groups = dao.allGroups(),
-                    artists = dao.allArtists(),
-                    artistAliases = dao.allArtistAliases(),
-                    tags = dao.allTags(),
-                    artistTags = dao.allArtistTags()
-                )
-            }
-        }
+            database.withTransaction { readSnapshot() }
+        } ?: throw DatabaseImportException("数据库信息不存在，无法导出")
         val json = DatabaseJsonCodec.encode(snapshot)
         resolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use {
             it.write(json)
@@ -564,31 +664,30 @@ class DatabaseTransferManager(
         return snapshot.counts()
     }
 
-    companion object {
-        private const val MAX_JSON_CHARS = 5_000_000
-
-        suspend fun syncBundledSeedIfNeeded(
-            context: Context,
-            database: LibraryDatabase
-        ) {
-            DatabaseTransferLock.withLock {
-                val dao = database.libraryDao()
-                val current = dao.databaseInfoValue()
-                val isCustom = DatabaseSourcePreferences.isCustom(context)
-                // 自定义数据库且非空时，不覆盖用户导入的数据
-                if (current != null && isCustom) {
-                    return
+    internal suspend fun syncBundledSeedIfNeeded(): DatabaseImportPreview? =
+        DatabaseTransferLock.withLock {
+            val current = database.withTransaction {
+                if (dao.librarySource() == null) {
+                    dao.saveLibrarySource(LibrarySource(custom = DatabaseSourcePreferences.isCustom(appContext)))
                 }
-                val snapshot = DatabaseSeedLoader.loadSnapshot(context.assets)
-                if (current != null && current.databaseVersion >= snapshot.databaseInfo.databaseVersion) {
-                    return
-                }
-                replaceAllDataWithSnapshot(database, snapshot)
-                if (current == null) {
-                    DatabaseSourcePreferences.setCustom(context, false)
+                dao.databaseInfoValue()
+            }
+            if (current != null && dao.librarySource()?.custom == true) return@withLock null
+            val snapshot = DatabaseSeedLoader.loadSnapshot(appContext.assets)
+            if (current != null && current.databaseVersion >= snapshot.databaseInfo.databaseVersion) return@withLock null
+            database.withTransaction {
+                val preview = createPreview(snapshot, custom = false)
+                if (preview.decisions.any { it.action != FavoriteTransferAction.KEEP }) {
+                    preview
+                } else {
+                    replaceData(preview)
+                    null
                 }
             }
         }
+
+    companion object {
+        private const val MAX_JSON_CHARS = 5_000_000
     }
 }
 
@@ -600,11 +699,6 @@ object DatabaseSourcePreferences {
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
             .getBoolean(CUSTOM_DATABASE_KEY, false)
 
-    fun setCustom(context: Context, custom: Boolean): Boolean =
-        context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(CUSTOM_DATABASE_KEY, custom)
-            .commit()
 }
 
 fun DatabaseSnapshot.counts() = DatabaseImportCounts(
@@ -613,5 +707,6 @@ fun DatabaseSnapshot.counts() = DatabaseImportCounts(
     artists = artists.size,
     artistAliases = artistAliases.size,
     tags = tags.size,
-    artistTags = artistTags.size
+    artistTags = artistTags.size,
+    timelineEvents = timelineEvents.size
 )

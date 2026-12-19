@@ -72,7 +72,8 @@ internal object SiUsageSummarizer {
         val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
         val from = today.minusDays((days - 1).toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
         val selected = records.filter { it.startedAt >= from }
-        val withUsage = selected.mapNotNull { it.usage }
+        val withUsage = selected.mapNotNull { it.usage }.filter { it.independentSearchRequests == null }
+        val searches = selected.sumOf { it.usage?.independentSearchRequests ?: 0L }
         return SiUsageSummary(
             totalRequests = selected.size,
             succeeded = selected.count { it.status == SiUsageStatus.SUCCEEDED },
@@ -90,6 +91,14 @@ internal object SiUsageSummarizer {
             byProvider = selected.groupingBy { it.providerId }.eachCount(),
             byModel = selected.groupingBy { it.model }.eachCount(),
             byFeature = selected.groupingBy { it.feature }.eachCount(),
+            independentSearchRequests = searches,
+            availableTokenCounts = buildSet {
+                if (withUsage.any { it.inputTokens != null }) add("input")
+                if (withUsage.any { it.outputTokens != null }) add("output")
+                if (withUsage.any { it.cachedInputTokens != null }) add("cached")
+                if (withUsage.any { it.cacheWriteTokens != null }) add("write")
+                if (withUsage.any { it.reasoningTokens != null }) add("reasoning")
+            },
         )
     }
 }
@@ -142,6 +151,11 @@ internal object SiUsageJsonCodec {
         put("searchRequests", usage.searchRequests ?: JSONObject.NULL)
         put("fetchRequests", usage.fetchRequests ?: JSONObject.NULL)
         put("totalTokens", usage.totalTokens ?: JSONObject.NULL)
+        put("independentSearchRequests", usage.independentSearchRequests)
+        put("toolCallsStarted", usage.toolCallsStarted)
+        put("toolCallsFailed", usage.toolCallsFailed)
+        put("returnedSources", usage.returnedSources)
+        put("citedSources", usage.citedSources)
     }
 
     private fun decodeUsage(json: JSONObject): SiUsage = SiUsage(
@@ -153,6 +167,11 @@ internal object SiUsageJsonCodec {
         searchRequests = json.longOrNull("searchRequests"),
         fetchRequests = json.longOrNull("fetchRequests"),
         totalTokens = json.longOrNull("totalTokens"),
+        independentSearchRequests = json.longOrNull("independentSearchRequests"),
+        toolCallsStarted = json.longOrNull("toolCallsStarted")?.toInt(),
+        toolCallsFailed = json.longOrNull("toolCallsFailed")?.toInt(),
+        returnedSources = json.longOrNull("returnedSources")?.toInt(),
+        citedSources = json.longOrNull("citedSources")?.toInt(),
     )
 
     private fun JSONObject.longOrNull(key: String): Long? =

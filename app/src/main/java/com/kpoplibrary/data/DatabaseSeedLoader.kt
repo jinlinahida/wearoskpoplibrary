@@ -11,7 +11,8 @@ data class DatabaseSeed(
     val artistAliases: List<ArtistAlias>,
     val artistTagNames: Map<Long, List<String>>,
     val legacyTags: List<Tag>,
-    val legacyArtistTags: List<ArtistTag>
+    val legacyArtistTags: List<ArtistTag>,
+    val timelineEvents: List<TimelineEvent> = emptyList()
 )
 
 object DatabaseSeedLoader {
@@ -56,7 +57,11 @@ object DatabaseSeedLoader {
                     description = item.optString("description"),
                     careerStatus = item.optString("careerStatus", "ACTIVE"),
                     statusDate = item.nullableString("statusDate"),
-                    statusNote = item.nullableString("statusNote")
+                    statusNote = item.nullableString("statusNote"),
+                    fandomName1 = item.nullableString("fandomName1"),
+                    fandomName2 = item.nullableString("fandomName2"),
+                    fandomName3 = item.nullableString("fandomName3"),
+                    fandomName4 = item.nullableString("fandomName4")
                 )
             }
         }
@@ -106,10 +111,37 @@ object DatabaseSeedLoader {
                     lifeStatus = item.optString("lifeStatus", "ALIVE"),
                     statusDate = item.nullableString("statusDate"),
                     statusNote = item.nullableString("statusNote"),
-                    sourceUrl = item.nullableString("sourceUrl")
+                    sourceUrl = item.nullableString("sourceUrl"),
+                    fandomName1 = item.nullableString("fandomName1"),
+                    fandomName2 = item.nullableString("fandomName2"),
+                    fandomName3 = item.nullableString("fandomName3"),
+                    fandomName4 = item.nullableString("fandomName4"),
+                    birthName = item.nullableString("birthName"),
+                    zodiac = item.nullableString("zodiac"),
+                    chineseZodiac = item.nullableString("chineseZodiac"),
+                    height = item.nullableString("height"),
+                    weight = item.nullableString("weight"),
+                    bloodType = item.nullableString("bloodType"),
+                    favoriteFruit = item.nullableString("favoriteFruit"),
+                    favoriteSnack = item.nullableString("favoriteSnack")
                 )
             }
         }
+        val timelineEvents = root.optJSONArray("timelineEvents")?.let { array ->
+            List(array.length()) { index ->
+                val item = array.getJSONObject(index)
+                TimelineEvent(
+                    id = 0,
+                    ownerType = item.getString("ownerType"),
+                    ownerId = item.getLong("ownerId"),
+                    dateText = item.getString("dateText"),
+                    sortKey = item.getInt("sortKey"),
+                    title = item.getString("title"),
+                    description = item.optString("description"),
+                    category = item.optString("category")
+                )
+            }
+        } ?: emptyList()
         val artistAliases = root.optJSONArray("artistAliases")?.let { array ->
             List(array.length()) { index ->
                 val item = array.getJSONObject(index)
@@ -137,7 +169,8 @@ object DatabaseSeedLoader {
             artistAliases = artistAliases,
             artistTagNames = artistTagNames,
             legacyTags = legacyTags,
-            legacyArtistTags = legacyArtistTags
+            legacyArtistTags = legacyArtistTags,
+            timelineEvents = timelineEvents
         )
     }
 

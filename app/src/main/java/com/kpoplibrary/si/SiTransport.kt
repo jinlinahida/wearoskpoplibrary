@@ -3,6 +3,9 @@ package com.kpoplibrary.si
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CompletableJob
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -28,6 +31,12 @@ interface SiHttpCall {
     fun execute(): SiHttpResponse
     fun cancel()
 }
+
+// A completion handler on the blocking coroutine itself fires too late to unblock execute().
+internal suspend fun SiHttpCall.cancelWithParent(): CompletableJob =
+    Job(currentCoroutineContext()[Job]).also { child ->
+        child.invokeOnCompletion { cause -> if (cause != null) cancel() }
+    }
 
 interface SiTransport {
     fun newCall(request: SiHttpRequest): SiHttpCall

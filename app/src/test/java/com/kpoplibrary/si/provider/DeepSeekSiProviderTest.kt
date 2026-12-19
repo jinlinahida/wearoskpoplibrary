@@ -89,6 +89,24 @@ class DeepSeekSiProviderTest {
     }
 
     @Test
+    fun `reads official search event and only reports cited sources`() = runBlocking {
+        transport.enqueue(
+            body = """
+                data: {"choices":[{"delta":{},"server_tool_event":{"type":"call_started","call":{"action":{"queries":["recent kpop"]}}},"finish_reason":null}]}
+
+                data: {"choices":[{"delta":{"content":"News","annotations":[{"type":"url_citation","url_citation":{"url":"https://example.com/cited","title":"Cited"}}],"server_tool_calls":[{"index":0,"calls":[{"status":"completed","sources":[{"url":"https://example.com/uncited","title":"Uncited"}]}]}]},"finish_reason":"stop"}]}
+
+                data: [DONE]
+
+            """.trimIndent()
+        )
+        val events = provider.stream(request(enableSearch = true)).toList()
+        assertTrue(events.contains(SiEvent.Searching("recent kpop")))
+        val completed = events.filterIsInstance<SiEvent.Completed>().single()
+        assertEquals(listOf("https://example.com/cited"), completed.citations.map { it.url })
+    }
+
+    @Test
     fun `maps unauthorized response`() = runBlocking {
         transport.enqueue(status = 401, body = """{"error":{"message":"bad key"}}""")
         val event = provider.stream(request()).toList().single()
@@ -114,6 +132,37 @@ class DeepSeekSiProviderTest {
         )
         val completed = provider.stream(request()).toList().filterIsInstance<SiEvent.Completed>().single()
         assertEquals(SiFinishReason.LENGTH, completed.finishReason)
+    }
+
+    @Test
+    fun joinsFinalSourcesToActualAnnotationsAcrossStepsAndDeduplicatesFailures() = runBlocking {
+        transport.enqueue(body = """
+            data: {"choices":[{"server_tool_event":{"type":"call_started","step":0,"call":{"id":"s0","action":{"queries":["query"]}}},"delta":{}}]}
+
+            data: {"choices":[{"server_tool_event":{"type":"call_completed","step":0,"call":{"id":"s0","status":"failed","error":{"code":"failed"}}},"delta":{}}]}
+
+            data: {"choices":[{"server_tool_event":{"type":"call_started","step":1,"call":{"id":"s1","action":{"queries":["second"]}}},"delta":{"content":"回答"}}]}
+
+            data: {"choices":[{"server_tool_event":{"type":"call_completed","step":1,"call":{"id":"s1","status":"completed","sources":[{"url":"https://example.com/a","title":"原始标题","published_at":"2026-12-12T13:00:00Z"}]}},"delta":{}}]}
+
+            data: {"choices":[{"delta":{"server_tool_calls":[{"index":0,"calls":[{"id":"s0","status":"failed","sources":[{"url":"https://example.com/bad","published_at":"2026-12-13"}]}]},{"index":1,"calls":[{"id":"s1","status":"completed","sources":[{"url":"https://example.com/a","title":"原始标题","published_at":"2026-12-12T13:00:00Z","snippet":"正文"},{"url":"https://example.com/uncited","title":"未引用"}]},{"id":"s2","status":"completed","page":{"url":"https://example.com/b","published_at":"2026-12-12","title":"另一页"}}]}],"annotations":[{"type":"url_citation","url_citation":{"url":"https://example.com/a","title":"A"}},{"type":"url_citation","url_citation":{"url":"https://example.com/b","title":"B"}}]},"finish_reason":"stop"}],"usage":{"prompt_tokens":9,"completion_tokens":6,"server_tool_use":{"tool_search":2}}}
+
+            data: [DONE]
+
+        """.trimIndent())
+        val events = provider.stream(request(enableSearch = true)).toList()
+        assertEquals(listOf("query", "second"), events.filterIsInstance<SiEvent.Searching>().map { it.query })
+        val done = events.filterIsInstance<SiEvent.Completed>().single()
+        assertEquals(listOf("原始标题", "另一页"), done.citations.map { it.title })
+        assertEquals(listOf("2026-12-12T13:00:00Z", "2026-12-12"), done.citations.map { it.publishedAt })
+        assertEquals("正文", done.citations.first().snippet)
+        assertEquals(2, done.usage?.toolCallsStarted)
+        assertEquals(1, done.usage?.toolCallsFailed)
+        assertEquals(3, done.usage?.returnedSources)
+        assertEquals(2, done.usage?.citedSources)
+        assertEquals(2L, done.usage?.searchRequests)
+        assertEquals(9L, done.usage?.inputTokens)
+        assertEquals(6L, done.usage?.outputTokens)
     }
 
     private fun request(enableSearch: Boolean = false): SiRequest = SiRequest(

@@ -7,20 +7,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
+import com.kpoplibrary.si.FakeSiTransport
 import com.kpoplibrary.si.SiNewsCacheStore
 import com.kpoplibrary.si.SiRequestRunner
 import com.kpoplibrary.si.SiSettingsRepository
 import com.kpoplibrary.si.SiUsageStore
+import com.kpoplibrary.si.fakeSiClient
+import com.kpoplibrary.si.saveTestProfile
+import com.kpoplibrary.si.sseTextBody
 import com.kpoplibrary.ui.KPopTheme
 import com.kpoplibrary.ui.ThemeColor
 import com.kpoplibrary.ui.WearTextField
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -109,6 +119,60 @@ class SiScreensTest {
         }
         compose.onNodeWithText("尚未配置 SI").assertIsDisplayed()
         compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+    }
+
+    @Test
+    fun `finishing a global draft waits for an explicit ask click`() = checkAskDraft(artistId = null)
+
+    @Test
+    @Config(qualifiers = "w192dp-h192dp-round-mdpi")
+    fun `finishing an artist draft waits for an explicit ask click`() = checkAskDraft(artistId = 7L)
+
+    private fun checkAskDraft(artistId: Long?) = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val settings = SiSettingsRepository(app)
+        settings.saveTestProfile()
+        val profileId = checkNotNull(settings.activeProfile()).id
+        try {
+            val transport = FakeSiTransport().apply {
+                enqueue(body = sseTextBody("FIRST-ANSWER"))
+                enqueue(body = sseTextBody("SECOND-ANSWER"))
+            }
+            val runner = SiRequestRunner(
+                settings, SiUsageStore(app), client = fakeSiClient(transport), decryptKey = { "test" },
+            )
+            val vm = SiAskViewModel(app, artistId, runner) { "ARTIST-CONTEXT" }
+            compose.setContent {
+                KPopTheme(ThemeColor.PURPLE) {
+                    SiAskScreen(vm, openSiSettings = {})
+                }
+            }
+
+            val list = compose.onNode(hasScrollToIndexAction())
+            val input = compose.onNode(hasSetTextAction())
+            listOf("FIRST-QUESTION", "FOLLOW-UP").forEachIndexed { index, question ->
+                list.performScrollToNode(hasSetTextAction())
+                val beforeEditing = vm.state.value
+                input.performTextReplacement(question)
+                input.performImeAction()
+                compose.runOnIdle {
+                    assertEquals(beforeEditing, vm.state.value)
+                    assertEquals(question, vm.question.value)
+                    assertEquals(index, transport.requestCount)
+                }
+
+                list.performScrollToNode(hasText("提问"))
+                compose.onNodeWithText("提问").performClick()
+                compose.waitUntil(10_000) {
+                    compose.runOnIdle { vm.state.value is SiAskUiState.Completed }
+                }
+                assertEquals(index + 1, vm.history.value.turns)
+                assertEquals(index + 1, transport.requestCount)
+                assertTrue(transport.requests.last().body.contains(question))
+            }
+        } finally {
+            settings.deleteProfile(profileId)
+        }
     }
 
     @Test

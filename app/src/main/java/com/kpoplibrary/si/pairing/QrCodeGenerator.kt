@@ -7,8 +7,19 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.google.zxing.common.BitMatrix
 
 object QrCodeGenerator {
+    fun encode(content: String): BitMatrix? {
+        if (content.isBlank()) return null
+        return runCatching {
+            QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 0, 0, mapOf(
+                EncodeHintType.CHARACTER_SET to "UTF-8",
+                EncodeHintType.MARGIN to 4,
+                EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
+            ))
+        }.getOrNull()
+    }
     fun generate(content: String, sizePx: Int = 240): ImageBitmap? {
         if (content.isBlank() || sizePx <= 0) return null
         return runCatching {

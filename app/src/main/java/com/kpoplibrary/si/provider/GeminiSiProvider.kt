@@ -24,8 +24,7 @@ import java.util.LinkedHashMap
 import java.util.LinkedHashSet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
+import com.kpoplibrary.si.cancelWithParent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -67,6 +66,8 @@ class GeminiSiProvider(
 
         val text = StringBuilder()
         val citations = LinkedHashMap<String, SiCitation>()
+        val metadata = SiSearchMetadata()
+        val citedUrls = mutableSetOf<String>()
         val searchQueries = LinkedHashSet<String>()
         var usage: SiUsage? = null
         var finishReason = SiFinishReason.UNKNOWN
@@ -84,7 +85,7 @@ class GeminiSiProvider(
                 timeoutMs = request.timeoutMs,
             )
         )
-        val cancellationHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
+        val cancellationHandle = call.cancelWithParent()
 
         try {
             call.execute().use { response ->
@@ -120,8 +121,18 @@ class GeminiSiProvider(
                         }
                     }
                     grounding?.optJSONArray("groundingChunks")?.let { chunks ->
+                        val cited = mutableSetOf<Int>()
+                        grounding.optJSONArray("groundingSupports")?.objects { _, support ->
+                            support.optJSONArray("groundingChunkIndices")?.let { indices ->
+                                for (i in 0 until indices.length()) cited.add(indices.optInt(i))
+                            }
+                        }
                         for (index in 0 until chunks.length()) {
                             val web = chunks.optJSONObject(index)?.optJSONObject("web") ?: continue
+                            metadata.addPage(web)
+                            if (index in cited) {
+                                (web.optStringOrNull("uri") ?: web.optStringOrNull("url"))?.let(citedUrls::add)
+                            }
                             captureCitation(
                                 citations,
                                 web.optStringOrNull("uri") ?: web.optStringOrNull("url"),
@@ -159,7 +170,7 @@ class GeminiSiProvider(
             emit(
                 SiEvent.Completed(
                     text = text.toString(),
-                    citations = citations.values.toList(),
+                    citations = citations.values.map { metadata.attach(it).copy(cited = it.url in citedUrls) },
                     usage = usage,
                     finishReason = finishReason,
                     nativeState = nativeState,
@@ -174,7 +185,7 @@ class GeminiSiProvider(
         } catch (error: Exception) {
             emit(SiEvent.Failed(SiError(SiErrorCode.UNKNOWN, "SI 请求失败", error)))
         } finally {
-            cancellationHandle?.dispose()
+            cancellationHandle.complete()
         }
     }.flowOn(Dispatchers.IO)
 

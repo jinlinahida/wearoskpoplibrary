@@ -58,6 +58,31 @@ class SiUsageSummarizerTest {
         assertEquals(listOf(record), SiUsageJsonCodec.decode(SiUsageJsonCodec.encode(listOf(record))))
     }
 
+    @Test
+    fun independentSearchesNeverBecomeTokensOrBuiltInSearches() {
+        val searches = listOf(
+            record(now, SiUsageStatus.SUCCEEDED, SiUsage(independentSearchRequests = 1, returnedSources = 4)),
+            record(now, SiUsageStatus.FAILED, SiUsage(independentSearchRequests = 1)),
+        )
+        val onlySearch = SiUsageSummarizer.summarize(searches, now, 1, zone)
+        assertEquals(2, onlySearch.totalRequests)
+        assertEquals(2L, onlySearch.independentSearchRequests)
+        assertEquals(0, onlySearch.recordsWithUsage)
+        assertEquals(emptySet<String>(), onlySearch.availableTokenCounts)
+        val both = searches + record(now, SiUsageStatus.SUCCEEDED, SiUsage(
+            inputTokens = 77, outputTokens = 18, searchRequests = 0, toolCallsStarted = 0, citedSources = 1
+        ))
+        val reloaded = SiUsageJsonCodec.decode(SiUsageJsonCodec.encode(both))
+        assertEquals(both, reloaded)
+        val summary = SiUsageSummarizer.summarize(reloaded, now, 1, zone)
+        assertEquals(2L, summary.independentSearchRequests)
+        assertEquals(0L, summary.searchRequests)
+        assertEquals(0, summary.unknownSearchRequests)
+        assertEquals(setOf("input", "output"), summary.availableTokenCounts)
+        assertEquals(77L, summary.inputTokens)
+        assertEquals(18L, summary.outputTokens)
+    }
+
     private fun record(
         startedAt: Long,
         status: SiUsageStatus,

@@ -112,23 +112,27 @@ private fun TokenCard(summary: SiUsageSummary) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             UsageRow(
                 stringResource(R.string.si_usage_input_tokens),
-                if (hasUsage) summary.inputTokens.toString() else stringResource(R.string.si_usage_unknown),
+                if ("input" in summary.availableTokenCounts) summary.inputTokens.toString() else stringResource(R.string.si_usage_unknown),
             )
             UsageRow(
                 stringResource(R.string.si_usage_output_tokens),
-                if (hasUsage) summary.outputTokens.toString() else stringResource(R.string.si_usage_unknown),
+                if ("output" in summary.availableTokenCounts) summary.outputTokens.toString() else stringResource(R.string.si_usage_unknown),
             )
             UsageRow(
                 stringResource(R.string.si_usage_cached_tokens),
-                if (hasUsage) summary.cachedInputTokens.toString() else stringResource(R.string.si_usage_unknown),
+                if ("cached" in summary.availableTokenCounts) summary.cachedInputTokens.toString() else stringResource(R.string.si_usage_unknown),
             )
             UsageRow(
                 stringResource(R.string.si_usage_cache_write_tokens),
-                if (hasUsage) summary.cacheWriteTokens.toString() else stringResource(R.string.si_usage_unknown),
+                if ("write" in summary.availableTokenCounts) summary.cacheWriteTokens.toString() else stringResource(R.string.si_usage_unknown),
             )
             UsageRow(
                 stringResource(R.string.si_usage_reasoning_tokens),
-                if (hasUsage) summary.reasoningTokens.toString() else stringResource(R.string.si_usage_unknown),
+                if ("reasoning" in summary.availableTokenCounts) summary.reasoningTokens.toString() else stringResource(R.string.si_usage_unknown),
+            )
+            UsageRow(
+                stringResource(R.string.si_usage_independent_search),
+                summary.independentSearchRequests.toString(),
             )
             UsageRow(
                 stringResource(R.string.si_usage_search_requests),

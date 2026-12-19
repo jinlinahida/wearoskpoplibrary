@@ -23,8 +23,7 @@ import java.io.IOException
 import java.util.LinkedHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
+import com.kpoplibrary.si.cancelWithParent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -64,6 +63,8 @@ class ClaudeSiProvider(
         val allBlocks = JSONArray()
         val text = StringBuilder()
         val citations = LinkedHashMap<String, SiCitation>()
+        val metadata = SiSearchMetadata()
+        val citedUrls = mutableSetOf<String>()
         var usage: SiUsage? = null
         var finishReason = SiFinishReason.UNKNOWN
         var continuations = 0
@@ -84,7 +85,7 @@ class ClaudeSiProvider(
                         timeoutMs = request.timeoutMs,
                     )
                 )
-                val cancellationHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
+                val cancellationHandle = call.cancelWithParent()
                 var accumulator: ClaudeBlockAccumulator? = null
                 val callText = StringBuilder()
                 var callFinish = SiFinishReason.UNKNOWN
@@ -129,6 +130,7 @@ class ClaudeSiProvider(
                                             if (content != null) {
                                                 for (i in 0 until content.length()) {
                                                     val result = content.optJSONObject(i) ?: continue
+                                                    metadata.addPage(result)
                                                     captureCitation(
                                                         citations,
                                                         result.optStringOrNull("url"),
@@ -154,6 +156,8 @@ class ClaudeSiProvider(
 
                                         "citations_delta" -> {
                                             val citation = delta.optJSONObject("citation")
+                                            metadata.addPage(citation)
+                                            citation?.optStringOrNull("url")?.let(citedUrls::add)
                                             captureCitation(
                                                 citations,
                                                 citation?.optStringOrNull("url"),
@@ -202,7 +206,7 @@ class ClaudeSiProvider(
                         }
                     }
                 } finally {
-                    cancellationHandle?.dispose()
+                    cancellationHandle.complete()
                 }
 
                 val callBlocks = accumulator?.toJson() ?: JSONArray()
@@ -247,7 +251,7 @@ class ClaudeSiProvider(
             emit(
                 SiEvent.Completed(
                     text = text.toString(),
-                    citations = citations.values.toList(),
+                    citations = citations.values.map { metadata.attach(it).copy(cited = it.url in citedUrls) },
                     usage = usage,
                     finishReason = finishReason,
                     nativeState = nativeState,

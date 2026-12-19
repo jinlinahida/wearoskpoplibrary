@@ -1,6 +1,6 @@
 {
-  "databaseVersion": 25,
-  "lastUpdateDate": "2026-10-31",
+  "databaseVersion": 29,
+  "lastUpdateDate": "2026-12-19",
   "companies": [
     {
       "id": 1,
@@ -682,12 +682,14 @@
       "companyId": 1,
       "debutDate": "2025-02-24",
       "generation": "6",
-      "representativeWorks": "The Chase",
-      "description": "打断骨头连着筋，藕断丝连心连心",
+      "representativeWorks": "The Chase,Style,Pretty Please,Focus,Rude!,Lemon Tang,Iconic Heart,Moonride",
+      "description": "SM Entertainment 于 2025 年 2 月 24 日推出的八人女子组合，团名寓意用音乐与全球粉丝心连心，以更大的“我们”一起前进，“S2”形似爱心。2025 年获得 MAMA 最佳新人奖、Melon Music Awards 年度新人奖。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "S2U",
+      "fandomName2": "哈啾"
     },
     {
       "id": 2,
@@ -698,11 +700,12 @@
       "debutDate": "2020-11-17",
       "generation": "5",
       "representativeWorks": "Black Mamba,Next Level,Savage,Supernova,Armageddon",
-      "description": "SM Entertainment于2020年11月17日推出的四人女子组合，团名由Avatar X Experience的æ与aspect结合而成，粉丝名为MY。",
+      "description": "SM Entertainment于2020年11月17日推出的四人女子组合，团名由Avatar X Experience的æ与aspect结合而成。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MY"
     },
     {
       "id": 3,
@@ -713,11 +716,12 @@
       "debutDate": "2016-08-08",
       "generation": "4",
       "representativeWorks": "Whistle,Boombayah,DDU-DU DDU-DU,Kill This Love,How You Like That",
-      "description": "YG Entertainment于2016年8月8日推出的四人女子组合，团名寓意在粉色中加入否定意味，粉丝名为BLINK。",
+      "description": "YG Entertainment于2016年8月8日推出的四人女子组合，团名寓意在粉色中加入否定意味。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "BLINK"
     },
     {
       "id": 4,
@@ -727,12 +731,13 @@
       "companyId": 3,
       "debutDate": "2015-10-20",
       "generation": "4",
-      "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "JYP Entertainment于2015年10月20日通过选秀节目SIXTEEN推出的九人女子组合，粉丝名为ONCE。",
+      "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?,Fancy,Feel Special,The Feels,Strategy",
+      "description": "JYP Entertainment 于 2015 年 10 月 20 日通过选秀节目《SIXTEEN》推出的九人女子组合，以《Cheer Up》《TT》《What is Love?》等热门歌曲成为代表性三代女团。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ONCE"
     },
     {
       "id": 5,
@@ -743,11 +748,12 @@
       "debutDate": "2019-02-12",
       "generation": "5",
       "representativeWorks": "DALLA DALLA,ICY,WANNABE,Not Shy,LOCO,SNEAKERS",
-      "description": "JYP Entertainment于2019年2月12日推出的五人女子组合，粉丝名为MIDZY。",
+      "description": "JYP Entertainment于2019年2月12日推出的五人女子组合。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MIDZY"
     },
     {
       "id": 6,
@@ -758,11 +764,12 @@
       "debutDate": "2022-05-02",
       "generation": "5",
       "representativeWorks": "FEARLESS,ANTIFRAGILE,UNFORGIVEN,Perfect Night,EASY,CRAZY",
-      "description": "HYBE旗下厂牌Source Music于2022年5月2日推出的五人女子组合，粉丝名为FEARNOT。",
+      "description": "HYBE旗下厂牌Source Music于2022年5月2日推出的五人女子组合。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "FEARNOT"
     },
     {
       "id": 7,
@@ -773,11 +780,12 @@
       "debutDate": "2014-08-01",
       "generation": "4",
       "representativeWorks": "Happiness,Ice Cream Cake,Red Flavor,Peek-A-Boo,Psycho,Feel My Rhythm",
-      "description": "SM Entertainment于2014年8月1日推出的女子组合，2015年3月Yeri加入后固定为五人，粉丝名为ReVeluv。",
+      "description": "SM Entertainment于2014年8月1日推出的女子组合，2015年3月Yeri加入后固定为五人。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ReVeluv"
     },
     {
       "id": 8,
@@ -788,11 +796,13 @@
       "debutDate": "2007-08-05",
       "generation": "2",
       "representativeWorks": "Into The New World,Gee,Genie,Oh!,The Boys,I Got A Boy",
-      "description": "SM Entertainment于2007年8月5日推出的女子组合，原为九人，现以八人体制活动，粉丝名为SONE。",
+      "description": "SM Entertainment于2007年8月5日推出的女子组合，原为九人，现以八人体制活动。",
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "SONE",
+      "fandomName2": "夙愿"
     },
     {
       "id": 9,
@@ -803,11 +813,12 @@
       "debutDate": "2014-06-18",
       "generation": "4",
       "representativeWorks": "Mr.Ambiguous,Um Oh Ah Yeh,Decalcomanie,You're The Best,Starry Night,HIP",
-      "description": "RBW于2014年6月18日推出的四人女子组合，以扎实的现场唱功著称，粉丝名为MOO MOO。",
+      "description": "RBW于2014年6月18日推出的四人女子组合，以扎实的现场唱功著称。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MOO MOO"
     },
     {
       "id": 10,
@@ -818,11 +829,12 @@
       "debutDate": "2011-04-19",
       "generation": "3",
       "representativeWorks": "My My,NoNoNo,Mr.Chu,Luv,Remember,I'm So Sick",
-      "description": "IST Entertainment于2011年4月19日推出的女子组合，现以五人体制活动，粉丝名为PANDA。",
+      "description": "IST Entertainment于2011年4月19日推出的女子组合，现以五人体制活动。",
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "PANDA"
     },
     {
       "id": 11,
@@ -833,11 +845,12 @@
       "debutDate": "2015-04-20",
       "generation": "4",
       "representativeWorks": "Cupid,Closer,Secret Garden,The Fifth Season,Nonstop,Dun Dun Dance",
-      "description": "WM Entertainment于2015年4月20日推出的女子组合，现以六人体制活动，粉丝名为Miracle。",
+      "description": "WM Entertainment于2015年4月20日推出的女子组合，现以六人体制活动。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Miracle"
     },
     {
       "id": 12,
@@ -848,11 +861,12 @@
       "debutDate": "2018-05-02",
       "generation": "5",
       "representativeWorks": "LATATA,HANN,LION,Oh My God,TOMBOY,Nxde,Queencard",
-      "description": "Cube Entertainment于2018年5月2日推出的五人女子组合，以成员参与词曲创作的自制风格著称，粉丝名为Neverland。",
+      "description": "Cube Entertainment于2018年5月2日推出的五人女子组合，以成员参与词曲创作的自制风格著称。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Neverland"
     },
     {
       "id": 13,
@@ -863,11 +877,12 @@
       "debutDate": "2021-12-01",
       "generation": "5",
       "representativeWorks": "ELEVEN,LOVE DIVE,After LIKE,Kitsch,I AM,Baddie",
-      "description": "Starship Entertainment于2021年12月1日推出的六人女子组合，粉丝名为DIVE。",
+      "description": "Starship Entertainment于2021年12月1日推出的六人女子组合。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "DIVE"
     },
     {
       "id": 14,
@@ -878,11 +893,12 @@
       "debutDate": "2022-02-22",
       "generation": "5",
       "representativeWorks": "O.O,DICE,Young Dumb Stupid,See that?,DASH",
-      "description": "JYP Entertainment于2022年2月22日推出的女子组合，现以六人体制活动，粉丝名为NSWER。",
+      "description": "JYP Entertainment于2022年2月22日推出的女子组合，现以六人体制活动。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "NSWER"
     },
     {
       "id": 15,
@@ -893,11 +909,12 @@
       "debutDate": "2020-11-12",
       "generation": "5",
       "representativeWorks": "SO BAD,ASAP,STEREOTYPE,RUN2YOUNG,Poppy,Teddy Bear",
-      "description": "High Up Entertainment于2020年11月12日推出的六人女子组合，粉丝名为SWITH。",
+      "description": "High Up Entertainment于2020年11月12日推出的六人女子组合。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "SWITH"
     },
     {
       "id": 16,
@@ -908,11 +925,12 @@
       "debutDate": "2022-01-05",
       "generation": "5",
       "representativeWorks": "Athletic Girl,Rose Blossom,SEOUL,Run",
-      "description": "GLG Entertainment于2022年1月5日推出的四人女子组合，所有专辑概念都与运动相关，粉丝名为M1-KEY。",
+      "description": "GLG Entertainment于2022年1月5日推出的四人女子组合，所有专辑概念都与运动相关。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "M1-KEY"
     },
     {
       "id": 17,
@@ -923,11 +941,12 @@
       "debutDate": "2023-11-27",
       "generation": "6",
       "representativeWorks": "BATTER UP,Stuck In The Middle,SHEESH,FOREVER,DRIP",
-      "description": "YG Entertainment于2023年11月27日推出的七人女子组合，是继BLACKPINK后时隔七年推出的女团，粉丝名为MONSTIEZ。",
+      "description": "YG Entertainment于2023年11月27日推出的七人女子组合，是继BLACKPINK后时隔七年推出的女团。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MONSTIEZ"
     },
     {
       "id": 18,
@@ -938,11 +957,12 @@
       "debutDate": "2024-03-25",
       "generation": "6",
       "representativeWorks": "Magnetic,Lucky Girl Syndrome,Cherish (My Love),Tick-Tack",
-      "description": "HYBE旗下厂牌BELIFT LAB通过选秀节目R U Next?推出的五人女子组合，2024年3月25日出道，粉丝名为GLLIT。",
+      "description": "HYBE旗下厂牌BELIFT LAB通过选秀节目R U Next?推出的五人女子组合，2024年3月25日出道。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "GLLIT"
     },
     {
       "id": 19,
@@ -953,11 +973,12 @@
       "debutDate": "2017-01-13",
       "generation": "4",
       "representativeWorks": "Chase Me,Good Night,Fly High,Scream,BOCA,Odd Eye",
-      "description": "Dreamcatcher Company于2017年1月13日推出的七人女子组合，前身为MINX，以摇滚曲风著称，粉丝名为InSomnia。",
+      "description": "Dreamcatcher Company于2017年1月13日推出的七人女子组合，前身为MINX，以摇滚曲风著称。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "InSomnia"
     },
     {
       "id": 20,
@@ -968,11 +989,12 @@
       "debutDate": "2022-02-09",
       "generation": "5",
       "representativeWorks": "BOP BOP!,LOVEADE,MANIAC,Untie",
-      "description": "BPM Entertainment于2022年2月9日推出的三人女子组合，由GFRIEND出身的Eunha、SinB、Umji组成，粉丝名为Na.V。",
+      "description": "BPM Entertainment于2022年2月9日推出的三人女子组合，由GFRIEND出身的Eunha、SinB、Umji组成。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Na.V"
     },
     {
       "id": 21,
@@ -983,11 +1005,12 @@
       "debutDate": "2016-02-25",
       "generation": "4",
       "representativeWorks": "MoMoMo,Secret,Dreams Come True,As You Wish,BUTTERFLY,Last Sequence",
-      "description": "Starship Entertainment与乐华娱乐于2016年2月25日推出的女子组合，出道时为十三人，现以十人体制活动，粉丝名为UJUNG。",
+      "description": "Starship Entertainment与乐华娱乐于2016年2月25日推出的女子组合，出道时为十三人，现以十人体制活动。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "UJUNG"
     },
     {
       "id": 22,
@@ -998,11 +1021,12 @@
       "debutDate": "2023-07-05",
       "generation": "6",
       "representativeWorks": "Shhh,Bad News,Midas Touch,Sticky,Get Loud,Igloo",
-      "description": "S2 Entertainment于2023年7月5日推出的四人女子组合，粉丝名为KISSY。",
+      "description": "S2 Entertainment于2023年7月5日推出的四人女子组合。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "KISSY"
     },
     {
       "id": 23,
@@ -1013,11 +1037,12 @@
       "debutDate": "2024-09-06",
       "generation": "6",
       "representativeWorks": "MEOW,TOXIC,BODY,HANDS UP,DROP TOP",
-      "description": "THE BLACK LABEL于2024年9月6日推出的五人女子组合，是该厂牌首个女团，粉丝名为PAWMPAWM。",
+      "description": "THE BLACK LABEL于2024年9月6日推出的五人女子组合，是该厂牌首个女团。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "PAWMPAWM"
     },
     {
       "id": 24,
@@ -1028,11 +1053,12 @@
       "debutDate": "2022-01-03",
       "generation": "5",
       "representativeWorks": "WA DA DA,Up!,We Fresh,Giddy,Galileo",
-      "description": "通过Mnet选秀节目Girls Planet 999结成、2022年1月3日出道的企划女子组合，现以七人体制活动，粉丝名为Kep1ian。",
+      "description": "通过Mnet选秀节目Girls Planet 999结成、2022年1月3日出道的企划女子组合，现以七人体制活动。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Kep1ian"
     },
     {
       "id": 25,
@@ -1047,7 +1073,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "EYEKONS"
     },
     {
       "id": 26,
@@ -1058,11 +1085,12 @@
       "debutDate": "2021-06-10",
       "generation": "5",
       "representativeWorks": "Vanilla,VIVACE,ALIVE,Honey or Spice",
-      "description": "Cube Entertainment于2021年6月10日推出的女子组合，现以六人体制活动，粉丝名为SUMIT。",
+      "description": "Cube Entertainment于2021年6月10日推出的女子组合，现以六人体制活动。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "SUMIT"
     },
     {
       "id": 27,
@@ -1073,11 +1101,12 @@
       "debutDate": "2022-07-22",
       "generation": "5",
       "representativeWorks": "Attention,Hype Boy,Ditto,OMG,Super Shy",
-      "description": "HYBE旗下厂牌ADOR于2022年7月22日推出的女子组合，2025年12月Danielle离开后现以Minji、Hanni、Haerin、Hyein四人活动，粉丝名为Bunnies。",
+      "description": "HYBE旗下厂牌ADOR于2022年7月22日推出的女子组合，2025年12月Danielle离开后现以Minji、Hanni、Haerin、Hyein四人活动。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Bunnies"
     },
     {
       "id": 28,
@@ -1088,11 +1117,12 @@
       "debutDate": "2018-01-24",
       "generation": "5",
       "representativeWorks": "LOVE BOMB,DM,WE GO,Stay This Way,#menow,Supersonic",
-      "description": "通过Mnet《偶像学校》结成的女子组合，2018年1月24日出道，2025年1月起五名成员签约ASND并沿用团名继续活动，粉丝名为flover。",
+      "description": "通过Mnet《偶像学校》结成的女子组合，2018年1月24日出道，2025年1月起五名成员签约ASND并沿用团名继续活动。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "flover"
     },
     {
       "id": 29,
@@ -1103,11 +1133,12 @@
       "debutDate": "2022-03-18",
       "generation": "5",
       "representativeWorks": "Tippy Toes,MASCARA,SHOOTING STAR,LEFT RIGHT,WOKE UP",
-      "description": "XGALX于2022年3月18日推出的七人日本女子组合，全员日籍，以HipHop/R&B风格为主，2026年1月将团名含义变更为Xtraordinary Genes，粉丝名为ALPHAZ。",
+      "description": "XGALX于2022年3月18日推出的七人日本女子组合，全员日籍，以HipHop/R&B风格为主，2026年1月将团名含义变更为Xtraordinary Genes。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ALPHAZ"
     },
     {
       "id": 30,
@@ -1118,11 +1149,12 @@
       "debutDate": "2020-12-02",
       "generation": "5",
       "representativeWorks": "Make you happy,Step and a step,Take a picture,Poppin'Shakin'",
-      "description": "JYP Entertainment与Sony Music通过选秀节目《Nizi Project》推出的九人日本女子组合，2020年12月2日在日本正式出道，2023年10月韩国出道，粉丝名为WithU。",
+      "description": "JYP Entertainment与Sony Music通过选秀节目《Nizi Project》推出的九人日本女子组合，2020年12月2日在日本正式出道，2023年10月韩国出道。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WithU"
     },
     {
       "id": 31,
@@ -1133,11 +1165,12 @@
       "debutDate": "2022-11-18",
       "generation": "5",
       "representativeWorks": "Higher,Cupid,Starry Night,SOS,Pookie",
-      "description": "ATTRAKT于2022年11月18日推出的女子组合，歌曲《Cupid》曾打入公告牌百强单曲榜，2024年重组为以Keena为核心的五人体制，粉丝名为TWENY。",
+      "description": "ATTRAKT于2022年11月18日推出的女子组合，歌曲《Cupid》曾打入公告牌百强单曲榜，2024年重组为以Keena为核心的五人体制。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "TWENY"
     },
     {
       "id": 32,
@@ -1148,11 +1181,12 @@
       "debutDate": "2021-11-10",
       "generation": "5",
       "representativeWorks": "RING X RING,GingaMingaYo,EUNOIA,DANG! (hocus pocus)",
-      "description": "Mystic Story于2021年11月10日推出的首支女子组合，七人体制，队内无固定队长，粉丝名为Belllie've。",
+      "description": "Mystic Story于2021年11月10日推出的首支女子组合，七人体制，队内无固定队长。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Belllie've"
     },
     {
       "id": 33,
@@ -1163,11 +1197,12 @@
       "debutDate": "2020-05-13",
       "generation": "5",
       "representativeWorks": "woo!ah!,Bad Girl,Purple,Danger,BLUSH",
-      "description": "NV Entertainment（现H Music Entertainment）于2020年5月13日推出的女子组合，原名woo!ah!，2024年4月更改表记为WOOAH，现以五人体制活动，粉丝名为WOW。",
+      "description": "NV Entertainment（现H Music Entertainment）于2020年5月13日推出的女子组合，原名woo!ah!，2024年4月更改表记为WOOAH，现以五人体制活动。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WOW"
     },
     {
       "id": 34,
@@ -1178,11 +1213,12 @@
       "debutDate": "2021-09-08",
       "generation": "5",
       "representativeWorks": "GOT'YA,FRESH,Play Hide & Seek,ALARM,ON MY LIPS",
-      "description": "KM Entertainment于2021年9月8日推出的女子组合，2022年10月《Girls Planet 999》出身的郑智赟加入后固定为七人体制，粉丝名为Willing。",
+      "description": "KM Entertainment于2021年9月8日推出的女子组合，2022年10月《Girls Planet 999》出身的郑智赟加入后固定为七人体制。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Willing"
     },
     {
       "id": 35,
@@ -1197,7 +1233,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "TELEPOSSE"
     },
     {
       "id": 36,
@@ -1212,7 +1249,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Cander"
     },
     {
       "id": 37,
@@ -1223,11 +1261,12 @@
       "debutDate": "2024-03-26",
       "generation": "6",
       "representativeWorks": "YoYo,UhUh,LOVE ATTACK,Deja Vu,Glow Up",
-      "description": "The Muze Entertainment于2024年3月26日推出的五人女子组合，以香气为概念，2026年凭成员自制内容《巨济YAHO》走红，粉丝名为REMINE。",
+      "description": "The Muze Entertainment于2024年3月26日推出的五人女子组合，以香气为概念，2026年凭成员自制内容《巨济YAHO》走红。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "REMINE"
     },
     {
       "id": 38,
@@ -1238,11 +1277,12 @@
       "debutDate": "2024-11-25",
       "generation": "6",
       "representativeWorks": "IZNA,TIMEBOMB,SIGN,BEEP",
-      "description": "通过Mnet选秀节目《I-LAND 2: N/a》结成、WAKEONE于2024年11月25日推出的女子组合，由Teddy担任总制作人，现以六人体制活动，粉丝名为naya。",
+      "description": "通过Mnet选秀节目《I-LAND 2: N/a》结成、WAKEONE于2024年11月25日推出的女子组合，由Teddy担任总制作人，现以六人体制活动。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "naya"
     },
     {
       "id": 39,
@@ -1253,11 +1293,12 @@
       "debutDate": "2025-03-24",
       "generation": "6",
       "representativeWorks": "I DO ME,BTG,DANCING ALONE",
-      "description": "Starship Entertainment于2025年3月24日推出的五人女子组合，是IVE的直属师妹团，粉丝名为TiiiKiii。",
+      "description": "Starship Entertainment于2025年3月24日推出的五人女子组合，是IVE的直属师妹团。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "TiiiKiii"
     },
     {
       "id": 40,
@@ -1272,7 +1313,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "USTIE"
     },
     {
       "id": 41,
@@ -1283,11 +1325,12 @@
       "debutDate": "2025-06-23",
       "generation": "6",
       "representativeWorks": "F Girl,Bet You'll Regret It,I DON'T CARE",
-      "description": "P NATION推出的首支女子组合，2025年6月23日出道，由i-dle成员田小娟担任创意指导与音乐制作，粉丝名为Cherries。",
+      "description": "P NATION推出的首支女子组合，2025年6月23日出道，由i-dle成员田小娟担任创意指导与音乐制作。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Cherries"
     },
     {
       "id": 42,
@@ -1302,7 +1345,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ifory"
     },
     {
       "id": 43,
@@ -1313,11 +1357,12 @@
       "debutDate": "2024-10-16",
       "generation": "6",
       "representativeWorks": "WaveWay,Be a Star,Goldilocks Water",
-      "description": "金在中创办的iNKODE娱乐于2024年10月16日推出的女子组合，由前IZ*ONE成员本田仁美担任队长，2025年7月中国成员杨舒萌加入后转为八人体制，粉丝名为LOVvmE。",
+      "description": "金在中创办的iNKODE娱乐于2024年10月16日推出的女子组合，由前IZ*ONE成员本田仁美担任队长，2025年7月中国成员杨舒萌加入后转为八人体制。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "LOVvmE"
     },
     {
       "id": 44,
@@ -1328,11 +1373,12 @@
       "debutDate": "2024-04-01",
       "generation": "6",
       "representativeWorks": "Locked On,Ain't Nobody,Giddy Boy,Super Model",
-      "description": "EgoENT于2024年4月1日推出的女子组合，现由Kim、Paan、Suyeon、Jiyoon四人活动，粉丝名为VVinie。",
+      "description": "EgoENT于2024年4月1日推出的女子组合，现由Kim、Paan、Suyeon、Jiyoon四人活动。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "VVinie"
     },
     {
       "id": 45,
@@ -1347,7 +1393,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "VILLAIN-ON"
     },
     {
       "id": 46,
@@ -1358,11 +1405,12 @@
       "debutDate": "2024-04-17",
       "generation": "6",
       "representativeWorks": "SING!,Be Your Wave",
-      "description": "GOLDDUST Entertainment于2024年4月17日推出的六人女子组合，团名为BLUE WAVE缩写，粉丝名为WAVE。",
+      "description": "GOLDDUST Entertainment于2024年4月17日推出的六人女子组合，团名为BLUE WAVE缩写。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WAVE"
     },
     {
       "id": 47,
@@ -1377,7 +1425,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "KIIVELY"
     },
     {
       "id": 48,
@@ -1392,7 +1441,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "heartbeat"
     },
     {
       "id": 49,
@@ -1403,11 +1453,12 @@
       "debutDate": "2024-05-31",
       "generation": "6",
       "representativeWorks": "Virtual Angel,BURN",
-      "description": "MODHAUS旗下由本月少女前成员HeeJin、HaSeul、Kim Lip、JinSoul、Choerry五人组成的团体，2024年5月31日发行首张正规专辑《Dall》，粉丝名为OURII。",
+      "description": "MODHAUS旗下由本月少女前成员HeeJin、HaSeul、Kim Lip、JinSoul、Choerry五人组成的团体，2024年5月31日发行首张正规专辑《Dall》。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "OURII"
     },
     {
       "id": 50,
@@ -1418,11 +1469,12 @@
       "debutDate": "2023-02-13",
       "generation": "6",
       "representativeWorks": "Rising,Girls Never Die,Are You Alive",
-      "description": "MODHAUS推出的超大型女子组合，首支小分队2022年10月出道，2024年5月集结24人完整体发行首张正规专辑，粉丝名为WAV。",
+      "description": "MODHAUS推出的超大型女子组合，首支小分队2022年10月出道，2024年5月集结24人完整体发行首张正规专辑。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WAV"
     },
     {
       "id": 51,
@@ -1437,7 +1489,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "HITG"
     },
     {
       "id": 52,
@@ -1452,7 +1505,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "DVS"
     },
     {
       "id": 53,
@@ -1463,11 +1517,12 @@
       "debutDate": "2023-04-11",
       "generation": "6",
       "representativeWorks": "SYNCHRONICITY,Close My Eyes,Cat & Tiger,RRRUN",
-      "description": "BeBy Entertainment于2023年4月11日推出的五人多国籍女子组合，成员包含俄罗斯籍与印度籍，粉丝名为READY。",
+      "description": "BeBy Entertainment于2023年4月11日推出的五人多国籍女子组合，成员包含俄罗斯籍与印度籍。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "READY"
     },
     {
       "id": 54,
@@ -1482,7 +1537,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Prism"
     },
     {
       "id": 55,
@@ -1493,11 +1549,12 @@
       "debutDate": "2022-07-27",
       "generation": "5",
       "representativeWorks": "Pop? Pop!,TiCON,Shining Bright,Pretty Mob",
-      "description": "A2Z Entertainment于2022年7月27日推出的七人女子组合，全员为2005年出生的同龄人，实行队长轮换制，现任队长为Duna，粉丝名为MAEUM。",
+      "description": "A2Z Entertainment于2022年7月27日推出的七人女子组合，全员为2005年出生的同龄人，实行队长轮换制，现任队长为Duna。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MAEUM"
     },
     {
       "id": 56,
@@ -1508,11 +1565,12 @@
       "debutDate": "2024-03-27",
       "generation": "6",
       "representativeWorks": "SUPERWOMAN,CURIOUS,SWICY",
-      "description": "通过SBS选秀节目《Universe Ticket》结成的限定八人女子组合，2024年3月27日在F&F娱乐旗下出道，粉丝名为Ever After。",
+      "description": "通过SBS选秀节目《Universe Ticket》结成的限定八人女子组合，2024年3月27日在F&F娱乐旗下出道。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Ever After"
     },
     {
       "id": 57,
@@ -1523,11 +1581,13 @@
       "debutDate": "2012-04-08",
       "generation": "3",
       "representativeWorks": "MAMA,Growl,Call Me Baby,Monster,Ko Ko Bop,Love Shot",
-      "description": "SM Entertainment于2012年4月8日出道的男子组合，官方在册9人，2026年携正规八辑回归并展开世界巡演，粉丝名为EXO-L。",
+      "description": "SM Entertainment于2012年4月8日出道的男子组合，官方在册9人，2026年携正规八辑回归并展开世界巡演。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "EXO-L",
+      "fandomName2": "爱丽"
     },
     {
       "id": 58,
@@ -1538,11 +1598,13 @@
       "debutDate": "2005-11-06",
       "generation": "1",
       "representativeWorks": "U,Sorry Sorry,Bonamana,Mr.Simple,Black Suit",
-      "description": "SM Entertainment于2005年11月6日推出的男子组合，出道初期13人，现以9人体制活动，2025年举办出道20周年巡演，粉丝名为E.L.F。",
+      "description": "SM Entertainment于2005年11月6日推出的男子组合，出道初期13人，现以9人体制活动，2025年举办出道20周年巡演。",
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "E.L.F",
+      "fandomName2": "妖精"
     },
     {
       "id": 59,
@@ -1553,11 +1615,12 @@
       "debutDate": "2008-05-25",
       "generation": "2",
       "representativeWorks": "Replay,Ring Ding Dong,Lucifer,Sherlock,View,Don't Call Me",
-      "description": "SM Entertainment于2008年5月25日推出的男子组合，主唱钟铉2017年离世后以四人体制活动，2026年6月发行迷你六辑《Atmos》回归，粉丝名为SHINee WORLD。",
+      "description": "SM Entertainment于2008年5月25日推出的男子组合，主唱钟铉2017年离世后以四人体制活动，2026年6月发行迷你六辑《Atmos》回归。",
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "SHINee WORLD"
     },
     {
       "id": 60,
@@ -1568,11 +1631,13 @@
       "debutDate": "2003-12-26",
       "generation": "1",
       "representativeWorks": "Hug,Rising Sun,Mirotic,Why,Catch Me",
-      "description": "SM Entertainment于2003年12月26日推出的男子组合，现以U-Know与Max Changmin二人体制活动，粉丝名为Cassiopeia。",
+      "description": "SM Entertainment于2003年12月26日推出的男子组合，现以U-Know与Max Changmin二人体制活动。",
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Cassiopeia",
+      "fandomName2": "仙后"
     },
     {
       "id": 61,
@@ -1587,7 +1652,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "NCTzen 127"
     },
     {
       "id": 62,
@@ -1602,7 +1668,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "NCTzen DREAM"
     },
     {
       "id": 63,
@@ -1613,11 +1680,13 @@
       "debutDate": "2019-01-17",
       "generation": "5",
       "representativeWorks": "Take Off,Moonlight,Kick Back,Phantom,On My Youth",
-      "description": "SM Entertainment大型企划NCT的中国分队，2019年1月17日出道，现以钱锟、TEN、肖俊、黄冠亨、刘扬扬五人活动，粉丝名为WayZenNi。",
+      "description": "SM Entertainment大型企划NCT的中国分队，2019年1月17日出道，现以钱锟、TEN、肖俊、黄冠亨、刘扬扬五人活动。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WayZenNi",
+      "fandomName2": "威珍妮"
     },
     {
       "id": 64,
@@ -1628,11 +1697,13 @@
       "debutDate": "2023-09-04",
       "generation": "6",
       "representativeWorks": "Get A Guitar,Boom Boom Bass,Love 119,Siren,Odyssey",
-      "description": "SM Entertainment于2023年9月4日推出的六人男子组合，粉丝名为BRIIZE。",
+      "description": "SM Entertainment于2023年9月4日推出的六人男子组合。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "BRIIZE",
+      "fandomName2": "布栗子"
     },
     {
       "id": 65,
@@ -1647,7 +1718,9 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "NCTzen WISH",
+      "fandomName2": "愿珍妮"
     },
     {
       "id": 66,
@@ -1658,11 +1731,12 @@
       "debutDate": "2006-08-19",
       "generation": "2",
       "representativeWorks": "Lies,Haru Haru,Fantastic Baby,Bang Bang Bang,Still Life",
-      "description": "YG Entertainment于2006年8月19日推出的男子组合，现以G-DRAGON、太阳、大声三人体制活动，2026年出道20周年举办全球巡演，粉丝名为VIP。",
+      "description": "YG Entertainment于2006年8月19日推出的男子组合，现以G-DRAGON、太阳、大声三人体制活动，2026年出道20周年举办全球巡演。",
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "VIP"
     },
     {
       "id": 67,
@@ -1673,11 +1747,12 @@
       "debutDate": "2014-08-17",
       "generation": "4",
       "representativeWorks": "Empty,REALLY REALLY,LOVE ME LOVE ME,MILLIONS,I LOVE U",
-      "description": "YG Entertainment通过选秀节目《WIN》推出、2014年8月17日出道的四人男子组合，粉丝名为INNER CIRCLE。",
+      "description": "YG Entertainment通过选秀节目《WIN》推出、2014年8月17日出道的四人男子组合。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "INNER CIRCLE"
     },
     {
       "id": 68,
@@ -1688,11 +1763,12 @@
       "debutDate": "2020-08-07",
       "generation": "5",
       "representativeWorks": "BOY,JIKJIN,Hello,BONA BONA,King Kong",
-      "description": "YG Entertainment通过《YG宝石盒》推出、2020年8月7日出道的十人男子组合，粉丝名为TREASURE MAKER。",
+      "description": "YG Entertainment通过《YG宝石盒》推出、2020年8月7日出道的十人男子组合。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "TREASURE MAKER"
     },
     {
       "id": 69,
@@ -1703,11 +1779,12 @@
       "debutDate": "2014-04-07",
       "generation": "4",
       "representativeWorks": "200%,Give Love,DINOSAUR,Love Lee,Long D",
-      "description": "YG Entertainment于2014年4月7日出道的兄妹双人组合，由哥哥李灿赫与妹妹李秀贤组成，粉丝名为AKMUBEE。",
+      "description": "YG Entertainment于2014年4月7日出道的兄妹双人组合，由哥哥李灿赫与妹妹李秀贤组成。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "AKMUBEE"
     },
     {
       "id": 70,
@@ -1718,11 +1795,12 @@
       "debutDate": "2008-09-04",
       "generation": "2",
       "representativeWorks": "10 Out of 10,Again & Again,Heartbeat,Hands Up,My House",
-      "description": "JYP Entertainment于2008年9月4日推出的六人男子组合，粉丝名为Hottest。",
+      "description": "JYP Entertainment于2008年9月4日推出的六人男子组合。",
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Hottest"
     },
     {
       "id": 71,
@@ -1733,11 +1811,12 @@
       "debutDate": "2015-09-07",
       "generation": "4",
       "representativeWorks": "Congratulations,You Were Beautiful,Shoot Me,Zombie,Welcome to the Show",
-      "description": "JYP Entertainment于2015年9月7日推出的首支男子乐队，现以晟镇、Young K、元弼、度云四人活动，粉丝名为My Day。",
+      "description": "JYP Entertainment于2015年9月7日推出的首支男子乐队，现以晟镇、Young K、元弼、度云四人活动。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "My Day"
     },
     {
       "id": 72,
@@ -1748,11 +1827,12 @@
       "debutDate": "2018-03-25",
       "generation": "5",
       "representativeWorks": "District 9,God's Menu,Back Door,Thunderous,MANIAC,Chk Chk Boom",
-      "description": "JYP Entertainment通过同名选秀节目推出、2018年3月25日出道的八人男子组合，核心制作小分队为3RACHA，粉丝名为STAY。",
+      "description": "JYP Entertainment通过同名选秀节目推出、2018年3月25日出道的八人男子组合，核心制作小分队为3RACHA。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "STAY"
     },
     {
       "id": 73,
@@ -1763,11 +1843,12 @@
       "debutDate": "2021-12-06",
       "generation": "5",
       "representativeWorks": "Happy Death Day,Test Me,KNOCK,Beautiful Life",
-      "description": "JYP娱乐Studio J于2021年12月6日推出的六人男子乐队，粉丝名为Villain。",
+      "description": "JYP娱乐Studio J于2021年12月6日推出的六人男子乐队。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Villain"
     },
     {
       "id": 74,
@@ -1778,11 +1859,12 @@
       "debutDate": "2024-05-20",
       "generation": "6",
       "representativeWorks": "Miracle,Ride the Vibe,NALLINA,Beat-Boxer",
-      "description": "JYP娱乐与日本索尼音乐通过《Nizi Project 2》推出的七人日韩男子组合，2024年5月20日在韩国出道，粉丝名为NEX2Y。",
+      "description": "JYP娱乐与日本索尼音乐通过《Nizi Project 2》推出的七人日韩男子组合，2024年5月20日在韩国出道。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "NEX2Y"
     },
     {
       "id": 75,
@@ -1793,11 +1875,12 @@
       "debutDate": "2024-01-26",
       "generation": "6",
       "representativeWorks": "Girls of the Year,Commas,Little Miss,Tweak",
-      "description": "JYP娱乐与美国共和唱片通过选秀《A2K》推出的女子组合，原名VCHA，2025年8月改名GIRLSET重组再出发，现以Lexi、Camila、Kendall、Savanna四人活动，粉丝名为LOCKETS。",
+      "description": "JYP娱乐与美国共和唱片通过选秀《A2K》推出的女子组合，原名VCHA，2025年8月改名GIRLSET重组再出发，现以Lexi、Camila、Kendall、Savanna四人活动。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "LOCKETS"
     },
     {
       "id": 76,
@@ -1808,11 +1891,12 @@
       "debutDate": "2025-01-20",
       "generation": "6",
       "representativeWorks": "Umm Great,Mama Said,Like A Monster,My First Flip",
-      "description": "JYP Entertainment于2025年1月20日推出的七人男子组合，部分成员通过《LOUD》选出，团名取自滑板术语，粉丝名为WeFlip。",
+      "description": "JYP Entertainment于2025年1月20日推出的七人男子组合，部分成员通过《LOUD》选出，团名取自滑板术语。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WeFlip"
     },
     {
       "id": 77,
@@ -1823,11 +1907,12 @@
       "debutDate": "2018-09-21",
       "generation": "5",
       "representativeWorks": "Enough,Oh My Gosh,Too Busy,JUMP UP",
-      "description": "JYP中国法人与腾讯音乐合资的新声娱乐于2018年9月21日推出的中国少年嘻哈组合，六名成员均为中国籍，粉丝名为BOSS。",
+      "description": "JYP中国法人与腾讯音乐合资的新声娱乐于2018年9月21日推出的中国少年嘻哈组合，六名成员均为中国籍。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "BOSS"
     },
     {
       "id": 78,
@@ -1838,11 +1923,13 @@
       "debutDate": "2013-06-13",
       "generation": "3",
       "representativeWorks": "No More Dream,Fire,Blood Sweat & Tears,Spring Day,DNA,Dynamite,Butter",
-      "description": "BIGHIT MUSIC于2013年6月13日推出的七人男子组合，全员完成兵役后团体活动重启，粉丝名为ARMY。",
+      "description": "BIGHIT MUSIC于2013年6月13日推出的七人男子组合，全员完成兵役后团体活动重启。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ARMY",
+      "fandomName2": "阿米"
     },
     {
       "id": 79,
@@ -1853,11 +1940,13 @@
       "debutDate": "2015-05-26",
       "generation": "4",
       "representativeWorks": "Adore U,Mansae,Very Nice,Don't Wanna Cry,Super,God of Music",
-      "description": "Pledis Entertainment（现HYBE旗下）于2015年5月26日推出的十三人男子组合，分嘻哈、主唱、表演三队，粉丝名为CARAT。",
+      "description": "Pledis Entertainment（现HYBE旗下）于2015年5月26日推出的十三人男子组合，分嘻哈、主唱、表演三队。",
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "CARAT",
+      "fandomName2": "克拉"
     },
     {
       "id": 80,
@@ -1868,11 +1957,12 @@
       "debutDate": "2019-03-04",
       "generation": "5",
       "representativeWorks": "CROWN,Run Away,Blue Hour,Good Boy Gone Bad,Chasing That Feeling",
-      "description": "BIGHIT MUSIC于2019年3月4日推出的五人男子组合，粉丝名为MOA。",
+      "description": "BIGHIT MUSIC于2019年3月4日推出的五人男子组合。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MOA"
     },
     {
       "id": 81,
@@ -1883,11 +1973,12 @@
       "debutDate": "2020-11-30",
       "generation": "5",
       "representativeWorks": "Given-Taken,Drunk-Dazed,Tamed-Dashed,Bite Me,Sweet Venom",
-      "description": "BELIFT LAB通过选秀《I-LAND》推出、2020年11月30日出道的七人男子组合，粉丝名为ENGENE。",
+      "description": "BELIFT LAB通过选秀《I-LAND》推出、2020年11月30日出道的七人男子组合。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ENGENE"
     },
     {
       "id": 82,
@@ -1898,11 +1989,12 @@
       "debutDate": "2023-05-30",
       "generation": "6",
       "representativeWorks": "But I Like You,One and Only,Serenade,But Sometimes,Earth Wind & Fire",
-      "description": "KOZ Entertainment于2023年5月30日推出的六人男子组合，由ZICO担任总制作，粉丝名为ONEDOOR。",
+      "description": "KOZ Entertainment于2023年5月30日推出的六人男子组合，由ZICO担任总制作。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ONEDOOR"
     },
     {
       "id": 83,
@@ -1913,11 +2005,12 @@
       "debutDate": "2024-01-22",
       "generation": "6",
       "representativeWorks": "plot twist,If I'm S Can You Be My N,Double Take,Last Festival",
-      "description": "PLEDIS Entertainment（现HYBE旗下）于2024年1月22日推出的六人男子组合，含一名中国成员韩振，粉丝名为42。",
+      "description": "PLEDIS Entertainment（现HYBE旗下）于2024年1月22日推出的六人男子组合，含一名中国成员韩振。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "42"
     },
     {
       "id": 84,
@@ -1928,11 +2021,12 @@
       "debutDate": "2022-12-07",
       "generation": "5",
       "representativeWorks": "Under the Skin,Scent of you,Samidare,Deer Nine",
-      "description": "HYBE日本厂牌通过《&AUDITION》推出、2022年12月7日出道的九人男子组合，粉丝名为LUNÉ。",
+      "description": "HYBE日本厂牌通过《&AUDITION》推出、2022年12月7日出道的九人男子组合。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "LUNÉ"
     },
     {
       "id": 85,
@@ -1943,11 +2037,12 @@
       "debutDate": "2025-08-18",
       "generation": "6",
       "representativeWorks": "GO!,What You Want,JoyRide",
-      "description": "BIGHIT MUSIC于2025年8月18日推出的五人男子组合，团名源自COLOR OUTSIDE THE LINES，出道当年获MAMA最佳新人，粉丝名为CROWN。",
+      "description": "BIGHIT MUSIC于2025年8月18日推出的五人男子组合，团名源自COLOR OUTSIDE THE LINES，出道当年获MAMA最佳新人。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "COER"
     },
     {
       "id": 86,
@@ -1958,11 +2053,12 @@
       "debutDate": "2025-06-11",
       "generation": "6",
       "representativeWorks": "The Blue Sun,Seishun Incredibles",
-      "description": "HYBE日本厂牌通过选秀《应援-HIGH》推出、2025年6月11日出道的七人日本男子组合，团名意为蓝色火焰，粉丝名为aoring。",
+      "description": "HYBE日本厂牌通过选秀《应援-HIGH》推出、2025年6月11日出道的七人日本男子组合，团名意为蓝色火焰。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "aoring"
     },
     {
       "id": 87,
@@ -1973,11 +2069,12 @@
       "debutDate": "2009-09-05",
       "generation": "2",
       "representativeWorks": "LA chA TA,Chu~,NU ABO,Pinocchio,Hot Summer,Electric Shock,Red Light",
-      "description": "SM Entertainment于2009年9月5日推出的五人女子组合，粉丝名为Me U。2015年8月Sulli退出后以四人体制活动，团体自2015年起停止回归，未正式宣布解散。",
+      "description": "SM Entertainment于2009年9月5日推出的五人女子组合。2015年8月Sulli退出后以四人体制活动，团体自2015年起停止回归，未正式宣布解散。",
       "generationIntl": "2",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "自2015年起停止回归，未正式宣布解散"
+      "statusNote": "自2015年起停止回归，未正式宣布解散",
+      "fandomName1": "Me U"
     },
     {
       "id": 88,
@@ -1988,11 +2085,12 @@
       "debutDate": "2007-02-10",
       "generation": "2",
       "representativeWorks": "Irony,Tell Me,So Hot,Nobody,Be My Baby,Like This,Why So Lonely",
-      "description": "JYP Entertainment于2007年2月10日推出的女子组合，粉丝名为Wonderful。出道成员金泫雅于2007年退出，金宣美曾于2010年退出并在2015年归队；先艺、昭熙于2015年退出，2017年1月26日宣布解散。",
+      "description": "JYP Entertainment于2007年2月10日推出的女子组合。出道成员金泫雅于2007年退出，金宣美曾于2010年退出并在2015年归队；先艺、昭熙于2015年退出，2017年1月26日宣布解散。",
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2017-01-26",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Wonderful"
     },
     {
       "id": 89,
@@ -2003,11 +2101,12 @@
       "debutDate": "2010-07-01",
       "generation": "2",
       "representativeWorks": "Bad Girl Good Girl,Breathe,Good-bye Baby,Touch,Hush,Only You",
-      "description": "JYP Entertainment于2010年7月1日推出的四人女子组合，粉丝名为Say A。2016年5月孟佳合约到期退出，2017年12月27日正式解散。",
+      "description": "JYP Entertainment于2010年7月1日推出的四人女子组合。2016年5月孟佳合约到期退出，2017年12月27日正式解散。",
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2017-12-27",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Say A"
     },
     {
       "id": 90,
@@ -2018,11 +2117,12 @@
       "debutDate": "2009-05-17",
       "generation": "2",
       "representativeWorks": "Fire,I Don't Care,Can't Nobody,Go Away,I Am The Best,Come Back Home",
-      "description": "YG Entertainment于2009年5月17日推出的四人女子组合，粉丝名为Blackjack。2016年4月孔旻智退出，同年11月正式解散；2024年起四人在YG支持下以出道15周年为契机举行Welcome Back巡回演唱会重新合体活动。",
+      "description": "YG Entertainment于2009年5月17日推出的四人女子组合。2016年4月孔旻智退出，同年11月正式解散；2024年起四人在YG支持下以出道15周年为契机举行Welcome Back巡回演唱会重新合体活动。",
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2016-11",
-      "statusNote": "2016年11月解散，2024年重组巡回演唱会"
+      "statusNote": "2016年11月解散，2024年重组巡回演唱会",
+      "fandomName1": "Blackjack"
     },
     {
       "id": 91,
@@ -2033,11 +2133,12 @@
       "debutDate": "2009-07-29",
       "generation": "2",
       "representativeWorks": "Bo Peep Bo Peep,你为我疯狂,Roly-Poly,Lovey Dovey,Day By Day,Number Nine,Sexy Love",
-      "description": "Core Contents Media（现MBK Entertainment）于2009年7月29日推出的女子组合，粉丝名为QUEEN'S。成员历经多次变动，全宝蓝、朴素妍于2017年5月合约到期退出；2018年初成员与MBK合约全部到期后未续约，团体未正式解散但已停止活动。",
+      "description": "Core Contents Media（现MBK Entertainment）于2009年7月29日推出的女子组合。成员历经多次变动，全宝蓝、朴素妍于2017年5月合约到期退出；2018年初成员与MBK合约全部到期后未续约，团体未正式解散但已停止活动。",
       "generationIntl": "2",
       "careerStatus": "HIATUS",
       "statusDate": "2018-01-03",
-      "statusNote": "与MBK合约到期后全员不解散，转为个人活动；2021年发行《Re:T-ARA》"
+      "statusNote": "与MBK合约到期后全员不解散，转为个人活动；2021年发行《Re:T-ARA》",
+      "fandomName1": "QUEEN'S"
     },
     {
       "id": 92,
@@ -2048,11 +2149,12 @@
       "debutDate": "2007-03-29",
       "generation": "2",
       "representativeWorks": "Break It,Pretty Girl,Honey,Mister,Lupin,Jumping,Step,WHEN I MOVE",
-      "description": "DSP Media于2007年3月29日推出的女子组合，粉丝名为Kamilia。金成熙2008年退出，具荷拉、姜智英加入后形成经典五人阵容；郑妮可、姜智英2014年退出，许龄智加入后于2016年解散；2022年朴奎利、韩胜妍、郑妮可、姜智英、许龄智五人合体发行15周年纪念专辑MOVE AGAIN重新活动，2026年官宣全面重启活动。",
+      "description": "DSP Media于2007年3月29日推出的女子组合。金成熙2008年退出，具荷拉、姜智英加入后形成经典五人阵容；郑妮可、姜智英2014年退出，许龄智加入后于2016年解散；2022年朴奎利、韩胜妍、郑妮可、姜智英、许龄智五人合体发行15周年纪念专辑MOVE AGAIN重新活动，2026年官宣全面重启活动。",
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": "2016年解散，2022年重组，2026年重启活动"
+      "statusNote": "2016年解散，2022年重组，2026年重启活动",
+      "fandomName1": "Kamilia"
     },
     {
       "id": 93,
@@ -2063,11 +2165,12 @@
       "debutDate": "2010-06-04",
       "generation": "2",
       "representativeWorks": "Push Push,So Cool,Alone,Loving U,Give It To Me,Touch My Body,SHAKE IT,Lonely",
-      "description": "Starship Entertainment于2010年6月4日推出的四人女子组合，粉丝名为STAR1。2017年5月31日发行告别曲Lonely后于6月正式解散。",
+      "description": "Starship Entertainment于2010年6月4日推出的四人女子组合。2017年5月31日发行告别曲Lonely后于6月正式解散。",
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2017-05-31",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "STAR1"
     },
     {
       "id": 94,
@@ -2078,11 +2181,12 @@
       "debutDate": "2010-07-09",
       "generation": "2",
       "representativeWorks": "Tilt My Head,Expectation,Female President,Something,Darling,Ring My Bell,I'll Be Yours",
-      "description": "Dream T Entertainment于2010年7月9日推出的四人女子组合，粉丝名为Daisy。出道初期成员黄智善、禹智海先后退出，2019年成员合约到期后各自转投其他公司，团体未正式解散但停止活动。",
+      "description": "Dream T Entertainment于2010年7月9日推出的四人女子组合。出道初期成员黄智善、禹智海先后退出，2019年成员合约到期后各自转投其他公司，团体未正式解散但停止活动。",
       "generationIntl": "2",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "2019年合约到期后未续约，成员否认解散，长期无团体活动"
+      "statusNote": "2019年合约到期后未续约，成员否认解散，长期无团体活动",
+      "fandomName1": "Daisy"
     },
     {
       "id": 95,
@@ -2093,11 +2197,12 @@
       "debutDate": "2018-08-20",
       "generation": "5",
       "representativeWorks": "Hi High,Butterfly,So What,PTT (Paint the Town),Flip That",
-      "description": "Blockberry Creative通过每月公开一位成员的方式于2018年8月20日正式推出的十二人女子组合，粉丝名为Orbit。2022年11月Kim Chuu退出，2023年其余成员陆续与公司合约纠纷后离开，团体活动事实上停止。",
+      "description": "Blockberry Creative通过每月公开一位成员的方式于2018年8月20日正式推出的十二人女子组合。2022年11月Kim Chuu退出，2023年其余成员陆续与公司合约纠纷后离开，团体活动事实上停止。",
       "generationIntl": "4",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "成员已全部离开 BlockBerry Creative，未官宣解散，长期无团体活动"
+      "statusNote": "成员已全部离开 BlockBerry Creative，未官宣解散，长期无团体活动",
+      "fandomName1": "Orbit"
     },
     {
       "id": 96,
@@ -2108,11 +2213,12 @@
       "debutDate": "2015-08-24",
       "generation": "4",
       "representativeWorks": "Dream Candy,Muah!,Tinker Bell,Spring,LADIE,Mayday,Oh-e-Oh,LALALILALA",
-      "description": "DSP Media于2015年8月24日推出的女子组合，粉丝名为FINEAPPLE。首任队长全昭珉2015年退队，李玹珠2016年退队，尹彩暻、成娜妍加入后形成六人体制；2022年1月28日正式宣布解散。",
+      "description": "DSP Media于2015年8月24日推出的女子组合。首任队长全昭珉2015年退队，李玹珠2016年退队，尹彩暻、成娜妍加入后形成六人体制；2022年1月28日正式宣布解散。",
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-01-28",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "FINEAPPLE"
     },
     {
       "id": 97,
@@ -2123,11 +2229,12 @@
       "debutDate": "2014-11-17",
       "generation": "4",
       "representativeWorks": "Candy Jelly Love,Hi~,Ah-Choo,Destiny,Now We,That Day,Beautiful Days",
-      "description": "Woollim Entertainment于2014年11月17日推出的八人女子组合，粉丝名为Lovelinus。2021年11月16日除李美珠外七名成员合约到期未续约，团体事实解散，成员各自展开个人活动。",
+      "description": "Woollim Entertainment于2014年11月17日推出的八人女子组合。2021年11月16日除李美珠外七名成员合约到期未续约，团体事实解散，成员各自展开个人活动。",
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2021-11-16",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Lovelinus"
     },
     {
       "id": 98,
@@ -2138,11 +2245,12 @@
       "debutDate": "2015-01-16",
       "generation": "4",
       "representativeWorks": "Glass Bead,Me Gustas Tu,Rough,Navillera,FINGERTIP,Time For The Moon Night,Apple",
-      "description": "Source Music于2015年1月16日推出的六人女子组合，粉丝名为BUDDY。2021年5月22日全员合约到期，团体解散；成员丁恩妃、黄恩妃、金艺源于2022年以VIVIZ重新出道。",
+      "description": "Source Music于2015年1月16日推出的六人女子组合。2021年5月22日全员合约到期，团体解散；成员丁恩妃、黄恩妃、金艺源于2022年以VIVIZ重新出道。",
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2021-05-22",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "BUDDY"
     },
     {
       "id": 99,
@@ -2153,11 +2261,12 @@
       "debutDate": "2015-03-19",
       "generation": "4",
       "representativeWorks": "Pepe,High Heels,No Oh Oh,Hobgoblin,Black Dress,Helicopter",
-      "description": "Cube Entertainment于2015年3月19日推出的女子组合，粉丝名为Cheshire。庄锭欣2021年、Sorn 2022年先后退出；2022年起成员合约陆续到期，团体停止活动，成员崔有真通过选秀以Kep1er重新出道。",
+      "description": "Cube Entertainment于2015年3月19日推出的女子组合。庄锭欣2021年、Sorn 2022年先后退出；2022年起成员合约陆续到期，团体停止活动，成员崔有真通过选秀以Kep1er重新出道。",
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": "2022",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Cheshire"
     },
     {
       "id": 100,
@@ -2168,11 +2277,12 @@
       "debutDate": "2016-11-10",
       "generation": "4",
       "representativeWorks": "JJan! Koong! Kwang!,BBoom BBoom,BAAM,I'm So Hot,Thumbs Up,Ready Or Not",
-      "description": "MLD Entertainment通过选秀节目Finding MOMOLAND于2016年11月10日推出的女子组合，粉丝名为Merry-Go-Round。金泰河、李多斌、Daisy于2019年退出；2023年1月27日全员合约到期后团体解散，2025年六名成员签约新公司宣布完整体回归。",
+      "description": "MLD Entertainment通过选秀节目Finding MOMOLAND于2016年11月10日推出的女子组合。金泰河、李多斌、Daisy于2019年退出；2023年1月27日全员合约到期后团体解散，2025年六名成员签约新公司宣布完整体回归。",
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2023-01",
-      "statusNote": "2023年1月解散，2025年六人重组回归"
+      "statusNote": "2023年1月解散，2025年六人重组回归",
+      "fandomName1": "Merry-Go-Round"
     },
     {
       "id": 101,
@@ -2183,11 +2293,12 @@
       "debutDate": "2012-02-16",
       "generation": "3",
       "representativeWorks": "Whoz That Girl,Up & Down,Ah Yeah,Hot Pink,L.I.E,I Love You",
-      "description": "音乐制作人新沙洞老虎于2012年2月16日推出的女子组合，粉丝名为LEGGO。出道初期郑有智、姜蕙妍、罗海灵退出，徐慧潾、许率智加入后形成五人体制；2020年成员陆续离开Banana Culture，团体未正式解散，2022年为纪念出道十周年发行单曲专辑X。",
+      "description": "音乐制作人新沙洞老虎于2012年2月16日推出的女子组合。出道初期郑有智、姜蕙妍、罗海灵退出，徐慧潾、许率智加入后形成五人体制；2020年成员陆续离开Banana Culture，团体未正式解散，2022年为纪念出道十周年发行单曲专辑X。",
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "成员2020年离开Banana Culture，团体未解散；2022年发行十周年单曲《X》后无团体活动"
+      "statusNote": "成员2020年离开Banana Culture，团体未解散；2022年发行十周年单曲《X》后无团体活动",
+      "fandomName1": "LEGGO"
     },
     {
       "id": 102,
@@ -2198,11 +2309,12 @@
       "debutDate": "2011-04-08",
       "generation": "3",
       "representativeWorks": "Do You Know,High Heels,Rollin',We Ride,Chi Mat Ba Ram,Thank You",
-      "description": "Brave Entertainment于2011年4月8日推出的女子组合，粉丝名为Fearless。成员历经两次大换血，2017年起以金玟莹、南侑廷、洪恩智、李裕那四人体制活动，2021年凭Rollin'逆行爆红；2023年2月16日合约到期解散，同年四人以BB Girls之名重组继续活动。",
+      "description": "Brave Entertainment于2011年4月8日推出的女子组合。成员历经两次大换血，2017年起以金玟莹、南侑廷、洪恩智、李裕那四人体制活动，2021年凭Rollin'逆行爆红；2023年2月16日合约到期解散，同年四人以BB Girls之名重组继续活动。",
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2023-02-16",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Fearless"
     },
     {
       "id": 103,
@@ -2213,11 +2325,12 @@
       "debutDate": "2018-10-29",
       "generation": "5",
       "representativeWorks": "La Vie en Rose,Violeta,Fiesta,Secret Story of the Swan,Panorama",
-      "description": "通过Mnet选秀节目Produce 48选出的十二人限定女子组合，2018年10月29日出道，粉丝名为WIZ*ONE。2021年4月29日限定合约到期后正式解散，成员分别回归原公司展开个人活动。",
+      "description": "通过Mnet选秀节目Produce 48选出的十二人限定女子组合，2018年10月29日出道。2021年4月29日限定合约到期后正式解散，成员分别回归原公司展开个人活动。",
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2021-04-29",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WIZ*ONE"
     },
     {
       "id": 104,
@@ -2228,11 +2341,12 @@
       "debutDate": "2019-01-21",
       "generation": "5",
       "representativeWorks": "Q&A,Really Really,Hands Up,Aloha Oe,Love So Sweet,Love In Space,P.O.W!",
-      "description": "FNC Entertainment于2019年1月21日推出的女子组合，粉丝名为Lullet。金京主、加藤心、黄姿婷于2019年12月退出；2024年4月22日FNC宣布组合解散。",
+      "description": "FNC Entertainment于2019年1月21日推出的女子组合。金京主、加藤心、黄姿婷于2019年12月退出；2024年4月22日FNC宣布组合解散。",
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2024-04-22",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Lullet"
     },
     {
       "id": 105,
@@ -2243,11 +2357,12 @@
       "debutDate": "2019-03-18",
       "generation": "5",
       "representativeWorks": "Bon Bon Chocolat,Adios,DUN DUN,LA DI DA,FIRST,PIRATE,ZOMBIE",
-      "description": "乐华娱乐（Yuehua Entertainment）于2019年3月18日推出的六人女子组合，粉丝名为FOREVER。2025年5月13日官方宣布解散；同年9月朴智媛、金施贤、许庾琳、曹世林四人签约新公司维持EVERGLOW队名重组活动。",
+      "description": "乐华娱乐（Yuehua Entertainment）于2019年3月18日推出的六人女子组合。2025年5月13日官方宣布解散；同年9月朴智媛、金施贤、许庾琳、曹世林四人签约新公司维持EVERGLOW队名重组活动。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "FOREVER"
     },
     {
       "id": 106,
@@ -2258,11 +2373,12 @@
       "debutDate": "2017-08-08",
       "generation": "4",
       "representativeWorks": "I don't like your Girlfriend,La La La,Picky Picky,Tiki-Taka(99%),CRUSH,CoinciDestiny",
-      "description": "Fantagio于2017年8月8日推出的八人女子组合，粉丝名为Ki-Ling，磪有情、金度延曾通过Produce 101以I.O.I成员身份出道。团体活动于2024年8月8日结束，2024年8月16日所属社正式宣布解散。",
+      "description": "Fantagio于2017年8月8日推出的八人女子组合，磪有情、金度延曾通过Produce 101以I.O.I成员身份出道。团体活动于2024年8月8日结束，2024年8月16日所属社正式宣布解散。",
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2024-08-16",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Ki-Ling"
     },
     {
       "id": 107,
@@ -2277,7 +2393,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2024-12-03",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "SignFan"
     },
     {
       "id": 108,
@@ -2307,7 +2424,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2021-12",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "NINECHO"
     },
     {
       "id": 110,
@@ -2322,7 +2440,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "LOCKEY"
     },
     {
       "id": 111,
@@ -2337,7 +2456,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-07",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "糖纸"
     },
     {
       "id": 112,
@@ -2348,11 +2468,12 @@
       "debutDate": "2020-06-30",
       "generation": "5",
       "representativeWorks": "Tag Me (@Me),Zig Zag,After School,Holiday Party,Vacation",
-      "description": "PlayM Entertainment（现IST Entertainment）于2020年6月30日推出的女子组合，粉丝名为Daileee。2022年6月申智阭退出后以六人体制活动；2025年2月26日全员合约到期不续约，组合解散。",
+      "description": "PlayM Entertainment（现IST Entertainment）于2020年6月30日推出的女子组合。2022年6月申智阭退出后以六人体制活动；2025年2月26日全员合约到期不续约，组合解散。",
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2025-02-26",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Daileee"
     },
     {
       "id": 113,
@@ -2367,7 +2488,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-05-22",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "HAEDAL"
     },
     {
       "id": 114,
@@ -2382,7 +2504,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2021-06",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "AWEXUM"
     },
     {
       "id": 115,
@@ -2397,7 +2520,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "LUMINA"
     },
     {
       "id": 116,
@@ -2412,7 +2536,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-07",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "BBLANC"
     },
     {
       "id": 117,
@@ -2423,11 +2548,12 @@
       "debutDate": "2021-02-17",
       "generation": "5",
       "representativeWorks": "DOOM DOOM TA,RUB-A-DUM,WE ARE YOUNG,KISS",
-      "description": "TR Entertainment与Mellow Entertainment于2021年2月17日推出的女子组合，由制作人新沙洞老虎与环球音乐共同企划，粉丝名为TRUE。2023年7月今夏因健康原因退出后以六人体制活动；2025年3月公司破产后组合停止活动。",
+      "description": "TR Entertainment与Mellow Entertainment于2021年2月17日推出的女子组合，由制作人新沙洞老虎与环球音乐共同企划。2023年7月今夏因健康原因退出后以六人体制活动；2025年3月公司破产后组合停止活动。",
       "generationIntl": "4",
       "careerStatus": "HIATUS",
       "statusDate": "2025-03",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "TRUE"
     },
     {
       "id": 118,
@@ -2442,7 +2568,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WINXY"
     },
     {
       "id": 119,
@@ -2453,11 +2580,12 @@
       "debutDate": "2021-03-15",
       "generation": "5",
       "representativeWorks": "Ponzona,Zombie,memeM,Nerdy,Sweet Juice",
-      "description": "RBW于2021年3月15日推出的女子组合，MAMAMOO师妹团，粉丝名为PLORY。2022年朴志殷退出后以六人体制活动；2025年8月RBW宣布组合于同年11月终止团体活动。",
+      "description": "RBW于2021年3月15日推出的女子组合，MAMAMOO师妹团。2022年朴志殷退出后以六人体制活动；2025年8月RBW宣布组合于同年11月终止团体活动。",
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2025-11",
-      "statusNote": "2025年11月终止团体活动"
+      "statusNote": "2025年11月终止团体活动",
+      "fandomName1": "PLORY"
     },
     {
       "id": 120,
@@ -2472,7 +2600,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-04-22",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "SURE"
     },
     {
       "id": 121,
@@ -2483,11 +2612,12 @@
       "debutDate": "2021-03-09",
       "generation": "5",
       "representativeWorks": "Spit it out,Rain on me,Salute",
-      "description": "ANS Entertainment于2021年3月9日推出的六人女子组合，为ANS解散后重组的女团，粉丝名为MVP。成员Bian于2022年退出，组合其后逐渐停止活动。",
+      "description": "ANS Entertainment于2021年3月9日推出的六人女子组合，为ANS解散后重组的女团。成员Bian于2022年退出，组合其后逐渐停止活动。",
       "generationIntl": "4",
       "careerStatus": "HIATUS",
       "statusDate": "2022",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MVP"
     },
     {
       "id": 122,
@@ -2498,11 +2628,12 @@
       "debutDate": "2021-08-04",
       "generation": "5",
       "representativeWorks": "Fly Up High,DA DA DA,Bye Bye Bye",
-      "description": "Good Luck Entertainment（古天乐旗下One Cool Jacso与韩方合资）于2021年8月4日推出的四人女子组合，由三名韩国成员与一名中国成员组成，粉丝名为CASTLE。",
+      "description": "Good Luck Entertainment（古天乐旗下One Cool Jacso与韩方合资）于2021年8月4日推出的四人女子组合，由三名韩国成员与一名中国成员组成。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "CASTLE"
     },
     {
       "id": 123,
@@ -2513,11 +2644,12 @@
       "debutDate": "2021-09-23",
       "generation": "5",
       "representativeWorks": "Beyond of BB,RAT A TAT,Boggle Boggle",
-      "description": "BY-U Entertainment于2021年9月23日推出的女子组合，通过线上征选组成的亚洲向团体，粉丝名为Wibbon。成员历经更替，现以GAHYUN、Chaeeun、SORI、Via四人活动。",
+      "description": "BY-U Entertainment于2021年9月23日推出的女子组合，通过线上征选组成的亚洲向团体。成员历经更替，现以GAHYUN、Chaeeun、SORI、Via四人活动。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Wibbon"
     },
     {
       "id": 124,
@@ -2532,7 +2664,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-12-08",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Rainboo"
     },
     {
       "id": 125,
@@ -2547,7 +2680,8 @@
       "generationIntl": "4",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Nova"
     },
     {
       "id": 126,
@@ -2558,11 +2692,12 @@
       "debutDate": "2022-04-04",
       "generation": "5",
       "representativeWorks": "Love in Bloom,Que Sera Sera,A Dream Of ILY:1",
-      "description": "FC ENM于2022年4月4日推出的六人女子组合，四名成员曾参加Girls Planet 999，粉丝名为ONLY:1。",
+      "description": "FC ENM于2022年4月4日推出的六人女子组合，四名成员曾参加Girls Planet 999。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ONLY:1"
     },
     {
       "id": 127,
@@ -2573,11 +2708,12 @@
       "debutDate": "2022-05-05",
       "generation": "5",
       "representativeWorks": "SHUT DOWN,CLASSY,SURPRISE,TARGET",
-      "description": "MBC选秀节目《放学后的心动》选出、M25于2022年5月5日推出的七人女子组合，元知敏以第一名C位出道并任center，洪慧朱任队长，粉丝名为CLIKE:y。",
+      "description": "MBC选秀节目《放学后的心动》选出、M25于2022年5月5日推出的七人女子组合，元知敏以第一名C位出道并任center，洪慧朱任队长。",
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "CLIKE:y"
     },
     {
       "id": 128,
@@ -2592,7 +2728,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Lapis"
     },
     {
       "id": 129,
@@ -2618,11 +2755,12 @@
       "debutDate": "2022-09-16",
       "generation": "5",
       "representativeWorks": "Rose,FLIRTING,the flowers swayed",
-      "description": "YES IM Entertainment于2022年9月16日推出的女子组合，由歌手任昌丁投资打造，粉丝名为bloomii。2024年转至Pocket7娱乐并加入两名新成员以七人体制活动；2026年4月成员先后宣布离开，组合解散。",
+      "description": "YES IM Entertainment于2022年9月16日推出的女子组合，由歌手任昌丁投资打造。2024年转至Pocket7娱乐并加入两名新成员以七人体制活动；2026年4月成员先后宣布离开，组合解散。",
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2026-04",
-      "statusNote": "2026年4月成员离开，组合解散"
+      "statusNote": "2026年4月成员离开，组合解散",
+      "fandomName1": "bloomii"
     },
     {
       "id": 131,
@@ -2637,7 +2775,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "I-Q"
     },
     {
       "id": 132,
@@ -2652,7 +2791,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ABLE"
     },
     {
       "id": 134,
@@ -2667,7 +2807,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MABY"
     },
     {
       "id": 135,
@@ -2682,7 +2823,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ADAY"
     },
     {
       "id": 136,
@@ -2697,7 +2839,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "EL7Z U"
     },
     {
       "id": 137,
@@ -2708,11 +2851,12 @@
       "debutDate": "2023-09-15",
       "generation": "6",
       "representativeWorks": "Sensitive,Girls' Night",
-      "description": "CTDENM于2023年9月15日推出的五人女子组合，由前LOONA成员田姬振（队长）、ViVi、YeoJin、Go Won、Olivia Hye组成，粉丝名为C.Loo。2024年成员与厂牌合约陆续终止，组合停止活动。",
+      "description": "CTDENM于2023年9月15日推出的五人女子组合，由前LOONA成员田姬振（队长）、ViVi、YeoJin、Go Won、Olivia Hye组成。2024年成员与厂牌合约陆续终止，组合停止活动。",
       "generationIntl": "5",
       "careerStatus": "HIATUS",
       "statusDate": "2024",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "C.Loo"
     },
     {
       "id": 138,
@@ -2727,7 +2871,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Golzers"
     },
     {
       "id": 139,
@@ -2742,7 +2887,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "VLIGHTS"
     },
     {
       "id": 140,
@@ -2757,7 +2903,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "W1NGs"
     },
     {
       "id": 141,
@@ -2772,7 +2919,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "YOU:ME"
     },
     {
       "id": 142,
@@ -2787,7 +2935,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "REBORN"
     },
     {
       "id": 143,
@@ -2802,7 +2951,8 @@
       "generationIntl": "5",
       "careerStatus": "HIATUS",
       "statusDate": "2024-11",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MABY"
     },
     {
       "id": 144,
@@ -2813,11 +2963,12 @@
       "debutDate": "2024-12-20",
       "generation": "6",
       "representativeWorks": "Under My Skin,BOSS",
-      "description": "李秀满创立的A2O Entertainment于2024年12月20日推出的五人女子组合，成员均为2005年后出生，出道曲Under My Skin曾登上美国电台榜，粉丝名为MAYnia。",
+      "description": "李秀满创立的A2O Entertainment于2024年12月20日推出的五人女子组合，成员均为2005年后出生，出道曲Under My Skin曾登上美国电台榜。",
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MAYnia"
     },
     {
       "id": 145,
@@ -2832,7 +2983,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "HONEYs"
     },
     {
       "id": 146,
@@ -2847,7 +2999,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": null,
-      "statusNote": "2024年解散，未发布正式解散公告"
+      "statusNote": "2024年解散，未发布正式解散公告",
+      "fandomName1": "P_LONG"
     },
     {
       "id": 147,
@@ -2862,7 +3015,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Ddung-ddang-ies"
     },
     {
       "id": 148,
@@ -2877,7 +3031,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "CHACHA"
     },
     {
       "id": 149,
@@ -2897,7 +3052,7 @@
     {
       "id": 150,
       "name": "TUIDE",
-      "koreanName": "",
+      "koreanName": "튜이드",
       "type": "GIRL",
       "companyId": 4,
       "debutDate": "2026-08-24",
@@ -2922,7 +3077,8 @@
       "generationIntl": "1",
       "careerStatus": "DISBANDED",
       "statusDate": "2002-12",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Friend"
     },
     {
       "id": 152,
@@ -2937,7 +3093,8 @@
       "generationIntl": "1",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Pinky"
     },
     {
       "id": 153,
@@ -2952,7 +3109,8 @@
       "generationIntl": "1",
       "careerStatus": "DISBANDED",
       "statusDate": "2006",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Baby Angels"
     },
     {
       "id": 154,
@@ -2967,7 +3125,8 @@
       "generationIntl": "1",
       "careerStatus": "DISBANDED",
       "statusDate": "2015",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Jewel Box"
     },
     {
       "id": 155,
@@ -2997,7 +3156,9 @@
       "generationIntl": "1",
       "careerStatus": "DISBANDED",
       "statusDate": "2006",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Goddess",
+      "fandomName2": "女神"
     },
     {
       "id": 157,
@@ -3012,7 +3173,8 @@
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2016-06",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "4NIA"
     },
     {
       "id": 158,
@@ -3027,7 +3189,8 @@
       "generationIntl": "2",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "2015年后无团体活动，Pledis 未发布正式解散公告"
+      "statusNote": "2015年后无团体活动，Pledis 未发布正式解散公告",
+      "fandomName1": "Playgirlz"
     },
     {
       "id": 159,
@@ -3042,7 +3205,8 @@
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": "2026-06-03",
-      "statusNote": "2026年6月全烋星、郑荷娜与一名新成员重组，由 RBW 制作"
+      "statusNote": "2026年6月全烋星、郑荷娜与一名新成员重组，由 RBW 制作",
+      "fandomName1": "Secret Time"
     },
     {
       "id": 160,
@@ -3057,7 +3221,8 @@
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2016-11",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Rain-nous"
     },
     {
       "id": 161,
@@ -3072,7 +3237,8 @@
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2019-02-24",
-      "statusNote": "2019年2月正式解散；2025年成员为15周年重聚举办见面会"
+      "statusNote": "2019年2月正式解散；2025年成员为15周年重聚举办见面会",
+      "fandomName1": "MINE"
     },
     {
       "id": 162,
@@ -3087,7 +3253,8 @@
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": null,
-      "statusNote": "2017年起成员合约到期离开，事实上已解散"
+      "statusNote": "2017年起成员合约到期离开，事实上已解散",
+      "fandomName1": "Darling"
     },
     {
       "id": 163,
@@ -3102,7 +3269,8 @@
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2018-02",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Twinkle"
     },
     {
       "id": 164,
@@ -3132,7 +3300,8 @@
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2020",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "A1ST"
     },
     {
       "id": 166,
@@ -3147,7 +3316,8 @@
       "generationIntl": "2",
       "careerStatus": "HIATUS",
       "statusDate": "2013",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Chocolatier"
     },
     {
       "id": 167,
@@ -3162,7 +3332,8 @@
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "成员全部离开公司，停止团体活动，未正式解散"
+      "statusNote": "成员全部离开公司，停止团体活动，未正式解散",
+      "fandomName1": "Elvis"
     },
     {
       "id": 168,
@@ -3177,7 +3348,8 @@
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": "2017",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Sketchbook"
     },
     {
       "id": 169,
@@ -3192,7 +3364,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2017-02",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Mercury"
     },
     {
       "id": 170,
@@ -3207,7 +3380,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2019-05",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Hello Cupid"
     },
     {
       "id": 171,
@@ -3237,7 +3411,8 @@
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": "2020-02-17",
-      "statusNote": "合约到期离开Polaris，未官宣解散，成员各自发展"
+      "statusNote": "合约到期离开Polaris，未官宣解散，成员各自发展",
+      "fandomName1": "LAVELY"
     },
     {
       "id": 173,
@@ -3252,7 +3427,8 @@
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": "2017",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "BESTiny"
     },
     {
       "id": 174,
@@ -3267,7 +3443,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2018-07",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Black Pearl"
     },
     {
       "id": 175,
@@ -3282,7 +3459,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2019-02",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "W.A.F.F.L.E"
     },
     {
       "id": 176,
@@ -3312,7 +3490,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2018-12-26",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Me2"
     },
     {
       "id": 178,
@@ -3327,7 +3506,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-09",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Latte"
     },
     {
       "id": 179,
@@ -3342,7 +3522,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2021-12-30",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "SolBangOol"
     },
     {
       "id": 180,
@@ -3372,7 +3553,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2015-08",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Voller"
     },
     {
       "id": 182,
@@ -3402,7 +3584,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-09",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "AID"
     },
     {
       "id": 184,
@@ -3417,7 +3600,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2020-12-31",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Danjjak"
     },
     {
       "id": 185,
@@ -3432,7 +3616,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2017-01-31",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Angdoongi"
     },
     {
       "id": 186,
@@ -3447,7 +3632,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2019-05-24",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "HIgh"
     },
     {
       "id": 187,
@@ -3462,7 +3648,8 @@
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": "2020",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Dear"
     },
     {
       "id": 188,
@@ -3477,7 +3664,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2024-10-12",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Happi"
     },
     {
       "id": 189,
@@ -3492,7 +3680,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2018-10-12",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WOO U"
     },
     {
       "id": 190,
@@ -3507,7 +3696,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2023-01-22",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Groo"
     },
     {
       "id": 191,
@@ -3522,7 +3712,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Page"
     },
     {
       "id": 192,
@@ -3537,7 +3728,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2024-04-27",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "LEAF"
     },
     {
       "id": 193,
@@ -3567,7 +3759,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-08-13",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Fanforce"
     },
     {
       "id": 195,
@@ -3582,7 +3775,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2024-11-14",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "EYE"
     },
     {
       "id": 196,
@@ -3597,7 +3791,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2020-08-20",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ANSER"
     },
     {
       "id": 197,
@@ -3612,7 +3807,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2022-04",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Achoo"
     },
     {
       "id": 198,
@@ -3627,7 +3823,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2024-12-31",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Ketchy"
     },
     {
       "id": 199,
@@ -3657,7 +3854,8 @@
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "未官宣解散，长期停止活动"
+      "statusNote": "未官宣解散，长期停止活动",
+      "fandomName1": "Beotchu"
     },
     {
       "id": 201,
@@ -3672,7 +3870,9 @@
       "generationIntl": "1",
       "careerStatus": "DISBANDED",
       "statusDate": "2001-05",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Club H.O.T.",
+      "fandomName2": "白饭"
     },
     {
       "id": 202,
@@ -3687,7 +3887,8 @@
       "generationIntl": "1",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": "2000年解散，2016年重组活动"
+      "statusNote": "2000年解散，2016年重组活动",
+      "fandomName1": "YellowKies"
     },
     {
       "id": 203,
@@ -3702,7 +3903,9 @@
       "generationIntl": "1",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Shinhwa Changjo",
+      "fandomName2": "神话创造"
     },
     {
       "id": 204,
@@ -3717,7 +3920,9 @@
       "generationIntl": "1",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "2006年起无限期暂停活动，未官宣解散；2026年6月宋柏京宣布退出"
+      "statusNote": "2006年起无限期暂停活动，未官宣解散；2026年6月宋柏京宣布退出",
+      "fandomName1": "Hip Hop Village",
+      "fandomName2": "嘻哈村民"
     },
     {
       "id": 205,
@@ -3732,7 +3937,8 @@
       "generationIntl": "1",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Fan god"
     },
     {
       "id": 206,
@@ -3747,7 +3953,8 @@
       "generationIntl": "2",
       "careerStatus": "HIATUS",
       "statusDate": "2010-06-29",
-      "statusNote": "成员合约到期后各自发展，未官宣解散；2025年三人以 HENECIA 名义重组"
+      "statusNote": "成员合约到期后各自发展，未官宣解散；2025年三人以 HENECIA 名义重组",
+      "fandomName1": "Triple S"
     },
     {
       "id": 207,
@@ -3762,7 +3969,8 @@
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Primadonna"
     },
     {
       "id": 208,
@@ -3777,7 +3985,8 @@
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "I AM"
     },
     {
       "id": 209,
@@ -3792,7 +4001,8 @@
       "generationIntl": "2",
       "careerStatus": "HIATUS",
       "statusDate": "2024-12-31",
-      "statusNote": "2024年底与Tango Music合约到期，进入无限期暂停；2023年曾以六人完整体回归"
+      "statusNote": "2024年底与Tango Music合约到期，进入无限期暂停；2023年曾以六人完整体回归",
+      "fandomName1": "KISS ME"
     },
     {
       "id": 210,
@@ -3807,7 +4017,8 @@
       "generationIntl": "2",
       "careerStatus": "DISBANDED",
       "statusDate": "2017",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "B2UTY"
     },
     {
       "id": 211,
@@ -3822,7 +4033,8 @@
       "generationIntl": "2",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "2014年李准、天动退队；2017年所属社 J.Tune Camp 停业，未官宣解散"
+      "statusNote": "2014年李准、天动退队；2017年所属社 J.Tune Camp 停业，未官宣解散",
+      "fandomName1": "A+"
     },
     {
       "id": 212,
@@ -3837,7 +4049,8 @@
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "BOICE"
     },
     {
       "id": 213,
@@ -3852,7 +4065,8 @@
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "INSPIRIT"
     },
     {
       "id": 214,
@@ -3867,7 +4081,8 @@
       "generationIntl": "2",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "BANA"
     },
     {
       "id": 215,
@@ -3882,7 +4097,8 @@
       "generationIntl": "3",
       "careerStatus": "DISBANDED",
       "statusDate": "2022",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "L.O.Λ.E"
     },
     {
       "id": 216,
@@ -3897,7 +4113,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MELODY"
     },
     {
       "id": 217,
@@ -3912,7 +4129,8 @@
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": null,
-      "statusNote": "2023年Ravi退队；2024年Ken、Leo合约到期离开Jellyfish，仍表示愿以VIXX活动，未官宣解散"
+      "statusNote": "2023年Ravi退队；2024年Ken、Leo合约到期离开Jellyfish，仍表示愿以VIXX活动，未官宣解散",
+      "fandomName1": "ST☆RLIGHT"
     },
     {
       "id": 218,
@@ -3927,7 +4145,10 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "I GOT7",
+      "fandomName2": "Ahgase",
+      "fandomName3": "鸟宝宝"
     },
     {
       "id": 219,
@@ -3942,7 +4163,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "MONBEBE"
     },
     {
       "id": 220,
@@ -3957,7 +4179,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "N.Fia"
     },
     {
       "id": 221,
@@ -3972,7 +4195,8 @@
       "generationIntl": "3",
       "careerStatus": "HIATUS",
       "statusDate": "2025-01-28",
-      "statusNote": "2025年1月六名成员与TOP Media终止专属合约，组合未官宣解散"
+      "statusNote": "2025年1月六名成员与TOP Media终止专属合约，组合未官宣解散",
+      "fandomName1": "HONEY10"
     },
     {
       "id": 222,
@@ -3987,7 +4211,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "iKONIC"
     },
     {
       "id": 223,
@@ -4002,7 +4227,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "AROHA"
     },
     {
       "id": 224,
@@ -4017,7 +4243,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "UNIVERSE"
     },
     {
       "id": 225,
@@ -4032,7 +4259,9 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "NCTzen",
+      "fandomName2": "西珍妮"
     },
     {
       "id": 226,
@@ -4047,7 +4276,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "FANTASY"
     },
     {
       "id": 227,
@@ -4062,7 +4292,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "GOLDENNESS"
     },
     {
       "id": 228,
@@ -4077,7 +4308,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "THE B"
     },
     {
       "id": 229,
@@ -4092,7 +4324,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ATINY"
     },
     {
       "id": 230,
@@ -4107,7 +4340,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ABNEW"
     },
     {
       "id": 231,
@@ -4122,7 +4356,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "FIX"
     },
     {
       "id": 232,
@@ -4137,7 +4372,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "GEM"
     },
     {
       "id": 233,
@@ -4152,7 +4388,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "BB"
     },
     {
       "id": 234,
@@ -4167,7 +4404,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "LUVITY"
     },
     {
       "id": 235,
@@ -4182,7 +4420,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "RUi"
     },
     {
       "id": 236,
@@ -4197,7 +4436,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "DREAMIN"
     },
     {
       "id": 237,
@@ -4212,7 +4452,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "P1ece"
     },
     {
       "id": 238,
@@ -4227,7 +4468,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2024-02-29",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "EDELWEISS"
     },
     {
       "id": 239,
@@ -4242,7 +4484,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ZENITH"
     },
     {
       "id": 240,
@@ -4257,7 +4500,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "FOR X"
     },
     {
       "id": 241,
@@ -4272,7 +4516,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2026-07-14",
-      "statusNote": "2026年7月五名成员合约到期离开，组合事实上解散"
+      "statusNote": "2026年7月五名成员合约到期离开，组合事实上解散",
+      "fandomName1": "ELSE"
     },
     {
       "id": 242,
@@ -4287,7 +4532,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "iE"
     },
     {
       "id": 243,
@@ -4302,7 +4548,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "THX"
     },
     {
       "id": 244,
@@ -4317,7 +4564,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "TURNING"
     },
     {
       "id": 245,
@@ -4332,7 +4580,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ROADY"
     },
     {
       "id": 246,
@@ -4347,7 +4596,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "LUV8"
     },
     {
       "id": 247,
@@ -4362,7 +4612,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "ZEROSE"
     },
     {
       "id": 248,
@@ -4377,7 +4628,8 @@
       "generationIntl": "3",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "LIGHT"
     },
     {
       "id": 249,
@@ -4392,7 +4644,8 @@
       "generationIntl": "4",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "YOUNIZ"
     },
     {
       "id": 250,
@@ -4407,7 +4660,8 @@
       "generationIntl": "4",
       "careerStatus": "DISBANDED",
       "statusDate": "2024-07",
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "NOW"
     },
     {
       "id": 251,
@@ -4422,7 +4676,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "Aneee"
     },
     {
       "id": 252,
@@ -4437,7 +4692,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "WAYFY"
     },
     {
       "id": 253,
@@ -4497,7 +4753,8 @@
       "generationIntl": "5",
       "careerStatus": "ACTIVE",
       "statusDate": null,
-      "statusNote": null
+      "statusNote": null,
+      "fandomName1": "KO1LY"
     },
     {
       "id": 257,
@@ -4537,13 +4794,13 @@
       "chineseName": "崔志宇",
       "koreanName": "지우",
       "nationality": "Korea",
-      "mbti": "ISFJ",
+      "mbti": "INFJ（原ISTJ）",
       "emoji": "🍓",
-      "position": "队长，门面，领舞，领唱",
-      "favoriteFood": "草莓味意大利冰淇淋",
-      "favoriteColor": "深蓝色，深绿色",
+      "position": "队长，领舞，门面，领唱",
+      "favoriteFood": "泡菜汤、牛排",
+      "favoriteColor": "藏青、深绿",
       "animalSymbol": "小鹿",
-      "funFacts": "首尔江东区古德洞出身，芭蕾练了六七年；家里养宠物狗Kong。",
+      "funFacts": "• 首尔江东区古德洞出身，家中有父母和一位 2004 年生的哥哥；名字寓意“实现崇高而有意义的梦想”。\n• 6 岁开始学芭蕾，练了约 6–7 年；中学六年级时在便利店购物被 SM 星探发掘。\n• 第一次试镜时清唱了韩国国歌；练习生生涯约 6 年 8 个月。\n• 家里养宠物狗 Kong；是一名天主教徒，受洗名为 Stella。\n• 会戴眼镜，擅长日语绕口令，还会抛接杂耍（在体育课表演评估中练成）。\n• 昵称有 Mychuu、Cherry、Juu 等，个人标签是 #shorthairedsenior。\n• 喜欢看动画片、旅行和逛游乐园，出门旅行一定会带日记本。\n• 喜欢香水，希望能和成员们一起去调香工坊；比起雨天更喜欢下雪天。\n• 偶像榜样是 aespa 的 Karina，常被说像 Naevis，被称为“人类 Naevis”。\n• 负责给成员们拍照，对短发造型比长发更有自信。\n• 队友 Carmen 认为她声音像天籁；她则说自己是队里最害羞的人。",
       "tags": [
         "草莓",
         "队长",
@@ -4554,12 +4811,20 @@
       "groupId": 1,
       "companyId": 1,
       "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
-      "description": "秋水鹿眸",
+      "description": "Hearts2Hearts 队长。首尔江东区古德洞出身，芭蕾练习六七年，在便利店购物时被 SM 星探发掘。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "birthName": "Choi Ji-woo (최지우)",
+      "zodiac": "处女座",
+      "chineseZodiac": "狗",
+      "height": "168–169 cm",
+      "weight": null,
+      "bloodType": "A",
+      "favoriteFruit": "草莓",
+      "favoriteSnack": "草莓冰淇淋"
     },
     {
       "id": 2,
@@ -4567,11 +4832,11 @@
       "chineseName": "卡门",
       "koreanName": "카르멘",
       "nationality": "Indonesia",
-      "mbti": "ENFJ",
+      "mbti": "ENFP（原ISFP/ESFP/INFP）",
       "emoji": "🌴",
       "position": "主唱",
-      "favoriteFood": "披萨",
-      "favoriteColor": "粉色",
+      "favoriteFood": "披萨、炒年糕、五花肉、印尼巴东菜",
+      "favoriteColor": "粉色、天蓝、红色",
       "animalSymbol": "鸟",
       "tags": [
         "巴厘岛"
@@ -4581,13 +4846,21 @@
       "groupId": 1,
       "companyId": 1,
       "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
-      "description": "巴厘岛岛花",
+      "description": "Hearts2Hearts 主唱，首位在 SM 娱乐出道的印尼籍偶像。来自巴厘岛登巴萨，母亲是职业歌手。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "funFacts": "印尼巴厘岛登巴萨出身，母亲是职业歌手；练习生时期常被叫“Bali Girl”。"
+      "funFacts": "• 印尼巴厘岛登巴萨出身，家中除父母外还有姐姐（2000 年生）、哥哥（2003 年生）和弟弟（2007 年生）。\n• 母亲 Ayu Handayani 是职业歌手；父母在家乡经营餐厅和综合艺术工作室。\n• 2018 年在巴厘岛学生体育周获得女子跳高第一名。\n• 通过 Zoom 线上试镜进入 SM，前后唱了约 100 首歌才通过；父母原本反对她当歌手，她是通过后才告知家人。\n• 在 SM 练习约两年，是首位在 SM 出道的印尼偶像。\n• 会印尼语、英语和韩语，能弹钢琴、吉他、鼓和小提琴。\n• 看到少女时代《The Boys》MV 后萌生成为 K-Pop 偶像的梦想；榜样是 BoA。\n• 家里养猫 Luna，如果变成动物会选鸟；害怕大型犬。\n• 喜欢烹饪和烘焙，热爱冰淇淋，宿舍冰箱里常备很多。\n• 讨厌酸黄瓜、香蕉、大蒜、洋葱、蘑菇和海鲜；喜欢晴天。\n• 自称 Hearts2Hearts 的“阳光”，MBTI 曾在多个结果间变化，最近更新为 ENFP。",
+      "birthName": "Nyoman Ayu Carmenita",
+      "zodiac": "白羊座",
+      "chineseZodiac": "狗",
+      "height": "168 cm",
+      "weight": null,
+      "bloodType": "O",
+      "favoriteFruit": "西瓜、李子",
+      "favoriteSnack": "面包、冰淇淋"
     },
     {
       "id": 3,
@@ -4595,11 +4868,11 @@
       "chineseName": "柳河岚",
       "koreanName": "유하",
       "nationality": "Korea",
-      "mbti": "INTJ",
+      "mbti": "INFJ（原INTJ/ISFJ）",
       "emoji": "🎀",
-      "position": "主唱，舞担，ace",
-      "favoriteFood": "面包",
-      "favoriteColor": "白色，天蓝色，粉色",
+      "position": "主唱，舞担，ACE",
+      "favoriteFood": "薄荷巧克力",
+      "favoriteColor": "白色、天蓝、粉色",
       "animalSymbol": "兔子",
       "tags": [
         "兔子"
@@ -4609,13 +4882,21 @@
       "groupId": 1,
       "companyId": 1,
       "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
-      "description": "河南人",
+      "description": "Hearts2Hearts 主唱兼舞担，队内训练时间最长的成员。江原道原州出身，擅长钢琴，中文和英文都很流利。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "funFacts": "江原道原州出身，有个双胞胎姐姐（她大两分钟）；MBTI为INTJ。"
+      "sourceUrl": "https://kprofiles.com/hearts2hearts-members-profile/",
+      "funFacts": "• 江原道原州出身，家中有父母、双胞胎姐姐（比她大两分钟）和 2013 年生的妹妹。\n• 6 岁开始学钢琴，曾在第 4 届春川市全国音乐比赛获钢琴第一名；拥有绝对音感。\n• 被 SM 星探发掘过三次；第一次试镜演唱《冰雪奇缘》的《Love is an Open Door》。\n• 练习生生涯约 7–8 年，是 Hearts2Hearts 中训练最久的成员，曾与 aespa 成员一起练习。\n• 艺名取自本名“Yu Haram”的前两个字母；英文名 Maria Yu。\n• 队内中文说得最好，英文也相当不错；擅长成语问答和倒着说话。\n• 害怕恐怖片、虫子和队友 YE-ON；旅行时一定会带帽子。\n• 喜欢迪士尼，最喜欢长发公主乐佩；喜欢粉色、蝴蝶结、三叶草和花。\n• 不太能吃胡萝卜；喜欢薄荷巧克力味的东西，在咖啡店常点草莓拿铁。\n• 队友眼里的她是“全能型”，性格可爱又古灵精怪，经常说梦话。\n• 从小学开始就是 TWICE 粉丝，本命是 Nayeon；榜样是泰妍和 Nayeon。",
+      "birthName": "Yu Ha-ram (유하람)",
+      "zodiac": "白羊座",
+      "chineseZodiac": "猪",
+      "height": "164 cm",
+      "weight": null,
+      "bloodType": "B",
+      "favoriteFruit": null,
+      "favoriteSnack": "冰淇淋、面包"
     },
     {
       "id": 4,
@@ -4623,13 +4904,13 @@
       "chineseName": "金多绚",
       "koreanName": "스텔라",
       "nationality": "Canada,Korea",
-      "mbti": "ENTP",
+      "mbti": "ENTP（原ENFP）",
       "emoji": "🧁",
       "position": "主唱",
-      "favoriteFood": "纸杯蛋糕",
+      "favoriteFood": "牛排、泡菜炖排骨、五花肉",
       "favoriteColor": "粉色",
       "animalSymbol": "狐狸",
-      "funFacts": "蔚山出身，四五岁时随家人移居加拿大温哥华；昵称“粉色公主”。",
+      "funFacts": "• 蔚山出生，父母和一位 2002 年生的哥哥；4–5 岁时随家人移居加拿大温哥华，之后回到韩国并在釜山生活。\n• 在釜山 Music Doctor Academy 的内部试镜中同时被 32 家经纪公司看中。\n• 第一次试镜演唱了 Chrisette Michele 的《Like A Dream》；在 SM 练习约 1 年 6 个月。\n• 韩语和英语流利，会弹吉他、贝斯和鼓，曾是学校演唱会与爵士乐队以及滑雪社团成员。\n• 跆拳道黑带，是个左撇子；睡眠很好，坐着也能睡着。\n• 非常爱吃甜点，尤其是纸杯蛋糕、芝士蛋糕和提拉米苏。\n• 喜欢玩《我的世界》和《集合啦！动物森友会》，最喜欢少女时代的泰妍和 Tiffany。\n• 有着“粉色公主”“Tteokbokki”等昵称，个人座右铭是“Just keep swimming”。\n• 看起来害羞高冷，实际非常爱玩爱闹；是成员里食量最小的人。\n• 常被 Carmen 吐槽丢手机；个人标签是 #gorgeoussleepy、#pinkgirl 和 #cat。",
       "tags": [
         "加拿大"
       ],
@@ -4638,12 +4919,20 @@
       "groupId": 1,
       "companyId": 1,
       "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
-      "description": "果汁美貌心萌一",
+      "description": "Hearts2Hearts 主唱，韩裔加拿大人。蔚山出生，幼年移居加拿大温哥华，跆拳道黑带，担任组合出道预告英文旁白。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "birthName": "Kim Da-hyun (김다현)",
+      "zodiac": "双子座",
+      "chineseZodiac": "猪",
+      "height": "167 cm",
+      "weight": null,
+      "bloodType": "O",
+      "favoriteFruit": "蓝莓、香蕉",
+      "favoriteSnack": "乌龟薯片、焦糖黄油味品客、纸杯蛋糕"
     },
     {
       "id": 5,
@@ -4846,15 +5135,25 @@
       "groupId": 4,
       "companyId": 3,
       "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "TWICE领唱与门面，队内大姐",
+      "description": "TWICE 大姐、领唱兼门面。2010 年通过 JYP 公开试镜成为练习生，是首位公开的 TWICE 成员，2022 年以《IM NAYEON》Solo 出道。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "mbti": "ISTP",
-      "favoriteColor": "紫色（曾在VLIVE提到）",
-      "funFacts": "本名林娜琏，1995年生于首尔，是TWICE最早被公开、也是队内年纪最大的成员。她曾提到自己左腿因童年车祸留下后遗症，力量较弱。"
+      "mbti": "ISTP（原ISFP）",
+      "favoriteColor": "紫色（应援色为天蓝）",
+      "funFacts": "• 1995 年 9 月 22 日生于首尔，家中有一位妹妹 Im Seo-yeon；表亲是 EVNNE 出身的 Ji Yunseo。\n• 童年参加儿童模特比赛时曾被 JYP 星探发掘，但母亲拒绝；2010 年她瞒着家人参加 JYP 公开试镜并通过。\n• 曾是 JYP 预备女团 6MIX 成员；2015 年成为《SIXTEEN》首位公开成员，最终获得第 2 名。\n• 是 f(x) Krystal、少女时代泰妍、Oh My Girl 和 IU 的粉丝。\n• 左腿因童年车祸留下后遗症，力量较弱；害怕大海和烟花。\n• 不能吃非三文鱼寿司和鸡爪，喜欢辣食、酱油蟹和三文鱼寿司。\n• 最有自信的部位是嘴唇；专注时会不自觉皱眉。\n• 有一只叫 Kkaengi 的兔子玩偶，常和它说话，也会让成员们跟它说话。\n• 韩文名“나연”常被叫成“MC Rail”，个人喜欢紫色，TWICE 应援色是天空蓝。\n• 2022 年 6 月 24 日以首张迷你专辑《IM NAYEON》Solo 出道，主打曲《POP!》。\n• 2025 年 8 月成为户外品牌 GROVE 首位品牌大使。",
+      "birthName": "Im Na-yeon (임나연)",
+      "zodiac": "处女座",
+      "chineseZodiac": "猪",
+      "height": "163 cm",
+      "weight": "47 kg",
+      "bloodType": "A",
+      "favoriteFood": "酱油蟹、三文鱼寿司、辣食、鸡肉饭、越南粉",
+      "favoriteFruit": null,
+      "favoriteSnack": "果冻、甜食",
+      "animalSymbol": "兔子"
     },
     {
       "id": 14,
@@ -4869,14 +5168,25 @@
       "groupId": 4,
       "companyId": 3,
       "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "TWICE副唱",
+      "description": "TWICE 副唱，队内“妈妈”担当。2010 年通过 JYP 选秀成为练习生，曾与姐姐孔升妍共同担任《人气歌谣》MC，2026 年签约 VARO Entertainment 继续 TWICE 活动。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "mbti": "ESFJ",
-      "funFacts": "本名俞敬完（유경완），小学三年级时因原名听起来像男孩而改名为俞定延。父亲是韩国传统料理厨师，姐姐是演员孔升妍。"
+      "mbti": "ESFJ（原ISFP/ISFJ）",
+      "funFacts": "• 1996 年 11 月 1 日生于京畿道水原，家中有两位姐姐：演员孔升妍和职场人 Seo-yeon。\n• 本名俞敬完（유경완），小学三年级时因名字像男生而合法改名为俞定延（유정연）。\n• 父亲刘昌俊曾担任前总统金大中的私人厨师，并在首尔广场酒店担任韩餐主厨 20 多年。\n• 2010 年 3 月 1 日通过 JYP 第 6 期公开选秀成为练习生；当天同时被 JYP 和 SM 录取，最终选择 JYP。\n• 在队长匿名投票中排名第 2；会吹萨克斯，也学过吉他，是左右手通用者。\n• 队里负责打扫宿舍，被称为“TWICE 的妈妈”；擅长抓虫。\n• 喜欢拼装 Nanoblock 和乐高，喜欢辣炒年糕、肉和海螺拌菜，不喜欢莲藕。\n• 家里养贵宾犬 Nanan；不喜欢用香水，改用身体喷雾。\n• 2020 年 10 月和 2021 年 8 月曾因心理焦虑两度暂停活动，2022 年 2 月在北美巡演中恢复团体活动。\n• 2026 年 8 月 10 日宣布离开 JYP 娱乐，签约 VARO Entertainment，但仍以 TWICE 成员身份活动。",
+      "birthName": "Yoo Kyung-wan (유경완)",
+      "zodiac": "天蝎座",
+      "chineseZodiac": "鼠",
+      "height": "169 cm（官方）/ 167.7 cm（实际）",
+      "weight": "50 kg",
+      "bloodType": "O",
+      "favoriteFood": "辣炒年糕、肉、海螺拌菜",
+      "favoriteColor": "黄绿色",
+      "favoriteFruit": null,
+      "favoriteSnack": null,
+      "animalSymbol": null
     },
     {
       "id": 15,
@@ -4891,14 +5201,25 @@
       "groupId": 4,
       "companyId": 3,
       "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "TWICE主舞，日本京都出身",
+      "description": "TWICE 主舞，日本京都府京田边市出身。2012 年通过 JYP 试镜，2023 年与 Sana、Mina 组成小分队 MISAMO。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
       "mbti": "INTP",
-      "funFacts": "出身日本京都府京田边市，与姐姐的舞蹈视频被JYP看到后赴韩参加选秀。2012年4月13日通过JYP试镜，姐姐则落选。"
+      "funFacts": "• 1996 年 11 月 9 日生于日本京都府京田边市，有一位大两岁的姐姐 Hana。\n• 3 岁开始学跳舞，因为想跟姐姐一起；和姐姐的舞蹈视频被 JYP 看到后受邀试镜。\n• 2012 年 4 月 13 日通过 JYP 试镜，姐姐落选。\n• 2015 年参加《SIXTEEN》，第 6 集遭淘汰，总决赛被 J.Y. Park 追加选入 TWICE，原因是出色的舞蹈实力。\n• “Momo”在日语中意为桃子；代表色是粉色，喜欢猪蹄和部队锅。\n• 不爱吃黄瓜、西瓜和甜瓜，也不喜欢喝牛奶；对三文鱼过敏。\n• 害怕高处和过山车；自称长得像浣熊，签名里也画了浣熊。\n• 睡觉时间在队内最长，随处都能睡着；有张嘴发呆的习惯。\n• 家里养了三只母狗 Petco、Pudding 和 Lucky，虽然对狗毛过敏。\n• 2019 年至 2021 年曾与 Super Junior 希澈公开交往。\n• 2023 年 7 月随 MISAMO 发行首张迷你专辑《Masterpiece》。",
+      "birthName": "Hirai Momo (平井 もも)",
+      "zodiac": "天蝎座",
+      "chineseZodiac": "鼠",
+      "height": "167 cm（官方）/ 163 cm（实际）",
+      "weight": "48 kg",
+      "bloodType": "A",
+      "favoriteFood": "猪蹄、部队锅",
+      "favoriteColor": "粉色",
+      "favoriteFruit": null,
+      "favoriteSnack": null,
+      "animalSymbol": "浣熊"
     },
     {
       "id": 16,
@@ -4913,15 +5234,25 @@
       "groupId": 4,
       "companyId": 3,
       "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "TWICE副唱，日本大阪出身",
+      "description": "TWICE 副唱、MISAMO 队长，日本大阪天王寺区出身。2012 年与 Momo 同日通过 JYP 试镜，2021 年成为首位发行个人单曲的成员。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
       "mbti": "ENFP",
-      "favoriteColor": "紫色、粉色、白色、黑色、米色（但不喜欢紫色衣服）",
-      "funFacts": "生于日本大阪天王寺区，是家中独女。与Momo同一天（2012年4月13日）通过JYP试镜。"
+      "favoriteColor": "紫色、粉色、白色、黑色、米色",
+      "funFacts": "• 1996 年 12 月 29 日生于日本大阪天王寺区，是家中独生女。\n• 2009 年曾在日本演艺公司 EXPG 训练；2012 年 4 月 13 日在购物时被星探发掘，与 Momo 同日通过 JYP 试镜。\n• 参加《SIXTEEN》获得第 6 名；2012 年曾作为 6MIX 候补成员准备出道，后计划取消。\n• 2014 年出演 GOT7《A》MV；代表色为紫色。\n• 擅长书法（小学时学过），也擅长解开绳结；自我评价“有点笨手笨脚”。\n• 性格乐观，喜欢购物，同时收集香水和身体喷雾；害怕打雷，也不喜欢独处。\n• 喜欢紫色、粉色、白色、黑色和米色，但不喜欢紫色衣服；讨厌茄子和豆类，对花粉过敏。\n• 喜欢辣食和酸奶冰沙，也爱看恐怖片（会一边尖叫一边看）。\n• 2021 年 2 月 21 日发行翻唱曲《毕业（Sotsugyou）》，成为 TWICE 首位发行个人单曲的成员。\n• 2023 年 7 月作为 MISAMO 队长随小分队出道，发行首张迷你专辑《Masterpiece》。",
+      "birthName": "Minatozaki Sana (湊崎 紗夏)",
+      "zodiac": "摩羯座",
+      "chineseZodiac": "鼠",
+      "height": "168 cm（官方）/ 163 cm（实际）",
+      "weight": "48 kg",
+      "bloodType": "B",
+      "favoriteFood": "辣食、酸奶冰沙",
+      "favoriteFruit": null,
+      "favoriteSnack": null,
+      "animalSymbol": null
     },
     {
       "id": 17,
@@ -4930,7 +5261,7 @@
       "koreanName": "지효",
       "nationality": "Korea",
       "position": "队长，主唱",
-      "funFacts": "本名朴智秀，出道前合法改名为朴志效；是TWICE训练时间最长的成员，长达10年。队长一职由成员匿名投票选出，而非公司指定。",
+      "funFacts": "• 1997 年 2 月 1 日生于京畿道九里市，有两个妹妹：TUIDE 成员 Seoyeon 和演员李海音。\n• 童年参加 Junior Naver 儿童角色比赛获得第 2 名后成为 JYP 练习生；曾在 SM 娱乐练习约 1 年。\n• 在 JYP 训练长达 10 年，是 TWICE 中训练时间最长的成员；本名朴智秀，临近《SIXTEEN》前合法改名为朴志效。\n• 队长由成员匿名投票选出，而非公司指定。\n• 出道前曾担任爱茉莉太平洋旗下 Innisfree 青少年品牌 TN 的专属模特。\n• 代表色是杏黄色，代表 Emoji 是独角兽；招牌大眼让她有“Hyo-mas”等外号。\n• 喜欢红色，喜欢酸奶冰沙、鸡肉和肉，很讨厌西兰花；对菠萝过敏。\n• 爱好上网和看网络漫画，压力大时喜欢去练歌房；成员公认她是队内酒量最好的人。\n• 成员们选她为最爱哭、也最怕虫的人。\n• 2023 年 8 月 18 日发行首张个人迷你专辑《ZONE》，以《Killin' Me Good》Solo 出道。\n• 2026 年 10 月 21 日宣布离开 JYP，成立个人公司 EMITHAUS，仍作为 TWICE 成员活动。",
       "tags": [
         "队长"
       ],
@@ -4939,14 +5270,25 @@
       "groupId": 4,
       "companyId": 3,
       "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "TWICE队长兼主唱，通过SIXTEEN节目选出",
+      "description": "TWICE 队长兼主唱。2005 年成为 JYP 练习生，训练长达 10 年，2023 年以《ZONE》Solo 出道，2026 年成立个人公司 EMITHAUS。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "mbti": "ESTP",
-      "favoriteColor": "红色"
+      "mbti": "ESTP（原ISFP/ESFP）",
+      "favoriteColor": "红色",
+      "birthName": "Park Ji-soo (박지수)",
+      "zodiac": "水瓶座",
+      "chineseZodiac": "牛",
+      "height": "162 cm（官方）/ 160 cm（实际）",
+      "weight": "56 kg（官方）/ 49 kg（实际）",
+      "bloodType": "O",
+      "emoji": "🦄",
+      "favoriteFood": "酸奶冰沙、鸡肉、肉",
+      "favoriteFruit": null,
+      "favoriteSnack": null,
+      "animalSymbol": null
     },
     {
       "id": 18,
@@ -4961,14 +5303,25 @@
       "groupId": 4,
       "companyId": 3,
       "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "TWICE主舞之一，曾学习芭蕾多年",
+      "description": "TWICE 副唱兼主舞，日本小分队 MISAMO 成员。出生于美国得克萨斯州圣安东尼奥，幼年移居日本神户，曾学习芭蕾 11 年。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "mbti": "ISTP",
-      "funFacts": "出生于美国圣安东尼奥，父母均为日本人，幼年随家人移居日本神户。有一个1992年出生的哥哥。"
+      "mbti": "ISTP（原ISFP）",
+      "funFacts": "• 1997 年 3 月 24 日生于美国得克萨斯州圣安东尼奥，父母均为日本人，幼年移居日本神户。\n• 曾持有美国国籍，2019 年放弃；英文名 Sharon Myoui，家里有一位哥哥 Kai。\n• 父亲名井彰是临床教授；本人是天主教徒。\n• 学习芭蕾 11 年，后在现代舞学校训练；因与朋友翻跳少女时代舞蹈而开始关注 K-Pop。\n• 2014 年 1 月 2 日通过 JYP 日本公开试镜加入公司，是 TWICE 中训练时间最短的成员。\n• 出道前出演过 Junho《Feel》、GOT7《Stop Stop It》、miss A《Only You》等 MV。\n• 性格安静，外号“企鹅”“黑天鹅”；喜欢搜索美食店和购物。\n• 喜欢紫色和靛蓝，喜欢吃零食，尤其爱吃亨氏番茄酱配鸡蛋，也爱喝美式咖啡。\n• 最喜欢的芭蕾舞剧是《海盗》，最喜欢《哈利·波特》里的赫敏；最爱的宝可梦是谜拟丘。\n• 2019 年 7 月因舞台焦虑暂停活动，2020 年逐步恢复；2026 年 2 月 24 日 JYP 宣布她因健康原因短暂休息。\n• 2023 年 7 月随 MISAMO 发行首张迷你专辑《Masterpiece》。",
+      "birthName": "Myoui Mina (名井 南)",
+      "zodiac": "白羊座",
+      "chineseZodiac": "牛",
+      "height": "163 cm",
+      "weight": "46 kg",
+      "bloodType": "A",
+      "favoriteFood": "番茄酱配鸡蛋",
+      "favoriteColor": "紫色、靛蓝",
+      "favoriteFruit": null,
+      "favoriteSnack": "零食",
+      "animalSymbol": "企鹅"
     },
     {
       "id": 19,
@@ -4983,14 +5336,25 @@
       "groupId": 4,
       "companyId": 3,
       "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "TWICE副唱与领rapper，以综艺感著称",
+      "description": "TWICE 副唱兼领 Rapper，以综艺感和“鹰舞”闻名。京畿道城南市出生，2012 年通过 JYP 试镜，曾固定出演《Weekly Idol》。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
       "mbti": "ISFJ",
-      "funFacts": "生于京畿道城南市银杏洞；中学时在青少年舞蹈节独舞时被JYP星探发掘。2012年7月7日通过试镜成为练习生。"
+      "funFacts": "• 1998 年 5 月 28 日生于京畿道城南市银杏洞，有一位哥哥 Myung-soo。\n• 中学时在青少年舞蹈节上表演独舞，被 JYP 星探发掘；2012 年 7 月 7 日通过试镜。\n• 同时通过 SM、JYP 和 YG 试镜，最终选择 JYP。\n• 出道前因“鹰舞”视频在韩国走红；2015 年参加《SIXTEEN》获得第 5 名。\n• 代表色是白色，因皮肤白皙被叫“豆腐”。\n• 会弹钢琴，非常喜欢巧克力，说“没有巧克力活不下去”；最爱喝巧克力牛奶。\n• 害怕动物，也害怕独自待在黑暗的地方；不能看恐怖电影。\n• 视线不好，平时戴隐形眼镜；有摸鼻子的习惯。\n• 2016 年成为《Weekly Idol》固定嘉宾主持，与 SinB、Jackson、Joohoney 同台。\n• 2026 年 2 月 11 日 JYP 宣布她因脚踝受伤缺席北美巡演。",
+      "birthName": "Kim Da-hyun (김다현)",
+      "zodiac": "双子座",
+      "chineseZodiac": "虎",
+      "height": "165 cm（官方）/ 161 cm（实际）",
+      "weight": "48 kg",
+      "bloodType": "O",
+      "favoriteFood": "巧克力、巧克力牛奶",
+      "favoriteColor": "白色",
+      "favoriteFruit": null,
+      "favoriteSnack": "巧克力",
+      "animalSymbol": null
     },
     {
       "id": 20,
@@ -5005,14 +5369,25 @@
       "groupId": 4,
       "companyId": 3,
       "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "TWICE主rapper，擅长绘画与作词",
+      "description": "TWICE 主 Rapper 兼副唱，擅长绘画与作词。首尔江东区遁村洞出身，2025 年以《Lil Fantasy Vol.1》Solo 出道，2026 年成立个人厂牌 LIL FANTASY。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "mbti": "INFP",
-      "funFacts": "生于首尔江东区遁村洞，有一个2000年出生的弟弟。2012年6月6日通过JYP试镜。"
+      "mbti": "INFP-T",
+      "funFacts": "• 1999 年 4 月 23 日生于首尔江东区遁村洞，有一位弟弟 Jeong-hun。\n• 2012 年 6 月 6 日通过 JYP 试镜，练习约三年后参加《SIXTEEN》并获得第 7 名。\n• 毕业自翰林演艺艺术高中；英文名 Katrina Son。\n• 喜欢画画、篮球和迪士尼动画，会写歌；与 Jihyo 共同创作了 TWICE 歌曲《Eye Eye Eyes》。\n• 喜欢蔬菜等健康食物，但不喜欢甜食，也不吃豆类。\n• 睡眠质量极好，通常是成员里睡得最多的人；和 Dahyun 一起负责宿舍洗碗。\n• 好朋友包括 BLACKPINK 的 Rosé 和 Somi；与 Zion.T 公开交往中。\n• 偏爱黑色和紫色；自认害羞，但唱歌和说唱一样有实力。\n• 2025 年 9 月 12 日发行首张个人正规专辑《Lil Fantasy Vol.1》，Solo 出道。\n• 2026 年 8 月 13 日宣布不与 JYP 续约，成立个人厂牌 LIL FANTASY，仍继续 TWICE 活动。",
+      "birthName": "Son Chae-young (손채영)",
+      "zodiac": "金牛座",
+      "chineseZodiac": "兔",
+      "height": "163 cm（官方）/ 159 cm（实际）",
+      "weight": "46 kg",
+      "bloodType": "B",
+      "favoriteFood": "蔬菜、健康食物",
+      "favoriteColor": "黑色、紫色（应援色为红色）",
+      "favoriteFruit": null,
+      "favoriteSnack": null,
+      "animalSymbol": null
     },
     {
       "id": 21,
@@ -5029,13 +5404,25 @@
       "groupId": 4,
       "companyId": 3,
       "representativeWorks": "Like OOH-AHH,Cheer Up,TT,Knock Knock,Signal,LIKEY,What is Love?",
-      "description": "TWICE门面与忙内，来自中国台湾",
+      "description": "TWICE 副唱、门面兼忙内，来自中国台湾台南。2012 年被 JYP 发掘赴韩练习，2024 年以《abouTZU》Solo 出道。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
-      "funFacts": "来自台湾，是TWICE唯一的台湾成员，也是队内忙内。2015年通过《SIXTEEN》被追加进最终出道名单。"
+      "sourceUrl": "https://kprofiles.com/twice-members-profile/",
+      "funFacts": "• 1999 年 6 月 14 日生于中国台湾台南，有一位哥哥；父母在台湾南部经营皮肤科诊所连锁，母亲还开了两家咖啡店。\n• 2012 年在台南 MUSE 演艺工作坊被 JYP 星探发掘，同年 11 月 15 日赴韩开始练习生生活。\n• 原本未列入《SIXTEEN》参赛名单，临时替代受伤的 Lena 参赛；总决赛落选后经观众投票追加进入 TWICE。\n• 是首位从台湾出道的 K-Pop 女偶像。\n• 英文名 Sally Chou，毕业自翰林演艺艺术高中，家里养狗 Gucci。\n• 喜欢蓝色和靛蓝，喜欢炸猪排、紫菜包饭和 Choco-ae-mong 巧克力牛奶。\n• 喜欢尤达大师并能模仿其声音，因此有“Yoda”的昵称；也能动耳朵、卷舌和手腕转整圈。\n• 在偶像明星运动会射箭时的“甩发神图”走红。\n• 2024 年 9 月 6 日以首张迷你专辑《abouTZU》Solo 出道。\n• 2025 年 9 月宣布与美国艺人合作数字单曲《Blink》。\n• 2026 年 7 月 14 日报道称未与 JYP 续约，但将继续参加 TWICE 团体活动。",
+      "mbti": "ISFP",
+      "birthName": "Chou Tzu-yu (周子瑜)",
+      "zodiac": "双子座",
+      "chineseZodiac": "兔",
+      "height": "170 cm",
+      "weight": "48 kg",
+      "bloodType": "A",
+      "favoriteFood": "炸猪排、紫菜包饭",
+      "favoriteColor": "靛蓝 / 蓝色",
+      "favoriteFruit": null,
+      "favoriteSnack": "Choco-ae-mong 巧克力牛奶",
+      "animalSymbol": null
     },
     {
       "id": 22,
@@ -12175,7 +12562,7 @@
       "nationality": "Korea",
       "position": "副唱，门面",
       "tags": [],
-      "birthday": "1987-02-10",
+      "birthday": "1986-04-07",
       "debutDate": "2005-11-06",
       "groupId": 58,
       "companyId": 1,
@@ -12185,7 +12572,7 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null,
+      "sourceUrl": "https://kprofiles.com/super-junior-members-profile/",
       "funFacts": "首尔出身，家中独子；父亲是韩国大型超市连锁的老板。"
     },
     {
@@ -15813,9 +16200,10 @@
       "koreanName": "마틴",
       "nationality": "Canada",
       "position": "队长，制作人，主唱",
-      "funFacts": "加韩混血，出道前参与ILLIT《Magnetic》等曲制作",
+      "funFacts": "首尔松坡区出身，曾在加拿大渥太华生活，父亲加拿大人、母亲韩国人，有个2001年生的姐姐；2018年平昌冬奥会童声合唱团成员，2019-2020年加入BIGHIT MUSIC；参与TXT《Deja Vu》《Miracle》《Beautiful Stranger》、ILLIT《Magnetic》、LE SSERAFIM《Pierrot》、ENHYPEN《Outside》、&TEAM《GoodBoy》等曲制作；喜欢的颜色是橙色。",
       "tags": [
-        "队长"
+        "队长",
+        "制作人"
       ],
       "birthday": "2008-03-20",
       "debutDate": "2025-08-18",
@@ -15827,7 +16215,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/cortis-members-profile/",
+      "favoriteColor": "橙色",
+      "animalSymbol": "狗（意大利灰狗）",
+      "emoji": "🐕"
     },
     {
       "id": 514,
@@ -15836,8 +16227,10 @@
       "koreanName": "제임스",
       "nationality": "China",
       "position": "主舞",
-      "funFacts": "中国香港-泰国混血，精通五国语言，参与TXT、ILLIT编舞",
-      "tags": [],
+      "funFacts": "出生于香港，泰裔母亲与华裔父亲，精通泰、中、韩、英、日五国语言；曾是练习生组合Trainee A成员；参与TXT《Deja Vu》《Miracle》、ILLIT《Magnetic》、&TEAM《GoodBoy》等曲创作，并参与《Magnetic》编舞；喜欢粉色，爱吃焦糖布丁、年糕汤、五花肉、珍珠奶茶等。",
+      "tags": [
+        "制作人"
+      ],
       "birthday": "2005-10-14",
       "debutDate": "2025-08-18",
       "groupId": 85,
@@ -15848,7 +16241,12 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/cortis-members-profile/",
+      "mbti": "INTP",
+      "favoriteColor": "粉色",
+      "favoriteFood": "焦糖布丁、拉面零食、巧克力、牛奶、年糕汤、鸡肉、五花肉、烤牛排骨饼、珍珠奶茶、豆沙包",
+      "animalSymbol": "鹰",
+      "emoji": "🦅"
     },
     {
       "id": 515,
@@ -15867,7 +16265,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/cortis-members-profile/",
+      "mbti": "ISFP",
+      "favoriteFood": "拉面",
+      "favoriteColor": "黑色、白色",
+      "animalSymbol": "乌龟",
+      "emoji": "🐢",
+      "funFacts": "首尔出身，曾为童模，少年时期打过篮球，会说韩语和英语；2023-2024年加入BIGHIT MUSIC，参与出道EP《COLOR OUTSIDE THE LINES》中《GO!》《What You Want》《FaSHioN》《JoyRide》四曲制作；爱吃拉面，喜欢黑白色和猫。"
     },
     {
       "id": 516,
@@ -15875,7 +16279,9 @@
       "chineseName": "严成玹",
       "koreanName": "성현",
       "nationality": "Korea",
-      "tags": [],
+      "tags": [
+        "制作人"
+      ],
       "birthday": "2009-01-13",
       "debutDate": "2025-08-18",
       "groupId": 85,
@@ -15886,7 +16292,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/cortis-members-profile/",
+      "mbti": "INTP",
+      "favoriteFood": "巴西莓碗",
+      "favoriteColor": "绿色、灰色",
+      "animalSymbol": "狐狸",
+      "emoji": "🦊",
+      "funFacts": "大田西区出身，有个2012年生的妹妹；2021年加入BIGHIT MUSIC，练习约五年，练习生时期创作了约百首曲子；参与出道EP全部五首歌曲制作；爱好电影、篮球、滑板、骑行，不喜欢薄荷巧克力，喜欢吃巴西莓碗。"
     },
     {
       "id": 517,
@@ -15895,7 +16307,7 @@
       "koreanName": "건호",
       "nationality": "Korea",
       "position": "忙内",
-      "funFacts": "前游泳运动员，因吃薯条视频走红",
+      "funFacts": "前游泳选手，曾保持第一名到小学六年级，因吃薯条视频走红；京畿道水原市长安区出身，有个2005年生的姐姐，养吉娃娃Cookie；2021年加入BIGHIT MUSIC；参与出道EP四曲制作；喜欢薯条和海盐焦糖冰淇淋，偏爱冬季。",
       "tags": [
         "忙内"
       ],
@@ -15909,7 +16321,12 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/cortis-members-profile/",
+      "mbti": "INTP",
+      "favoriteFood": "薯条、海盐焦糖冰淇淋",
+      "favoriteColor": "复古色调、粉色、绿色",
+      "animalSymbol": "小狗",
+      "emoji": "🐶"
     },
     {
       "id": 518,
@@ -15931,7 +16348,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/aoen-members-profile/",
+      "mbti": "ISFJ",
+      "favoriteColor": "棕色、藏青色",
+      "favoriteFood": "梅干",
+      "funFacts": "埼玉县出身，A型血；曾为24kumi与VOYZ BOY成员，练习约一年八个月，《应援-HIGH》决赛第2名；喜欢棕色和藏青色，爱吃梅干，爱好足球、听音乐和看动漫。"
     },
     {
       "id": 519,
@@ -15940,7 +16361,9 @@
       "koreanName": "루카",
       "nationality": "Japan",
       "position": "副队长",
-      "tags": [],
+      "tags": [
+        "副队长"
+      ],
       "birthday": "2003-11-01",
       "debutDate": "2025-06-11",
       "groupId": 86,
@@ -15951,7 +16374,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/aoen-members-profile/",
+      "mbti": "ENFJ",
+      "favoriteColor": "绿色、黄色",
+      "favoriteFood": "和菓子",
+      "funFacts": "宫崎县出身，A型血；前LDH EXPG宫崎练习生、24kumi成员，练习约两年，《应援-HIGH》决赛第4名；喜欢绿色和黄色，爱吃和菓子，爱好时尚与咖啡。"
     },
     {
       "id": 520,
@@ -15959,7 +16386,7 @@
       "chineseName": "藤野雅久",
       "koreanName": "가쿠",
       "nationality": "Japan",
-      "funFacts": "曾参加《&AUDITION》",
+      "funFacts": "长野县出身，O型血；曾参加《&AUDITION》，后为24kumi练习生，练习约四年，《应援-HIGH》决赛第6名；喜欢鳗鱼饭和拉面，偏爱绿色、棕色、红色，爱好摄影与摄像。",
       "tags": [],
       "birthday": "2004-04-25",
       "debutDate": "2025-06-11",
@@ -15971,7 +16398,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/aoen-members-profile/",
+      "mbti": "ENFP",
+      "favoriteColor": "绿色、棕色、红色",
+      "favoriteFood": "鳗鱼饭、拉面"
     },
     {
       "id": 521,
@@ -15991,7 +16421,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/aoen-members-profile/",
+      "mbti": "INFJ",
+      "favoriteColor": "红色、黄色",
+      "favoriteFood": "肉和土豆",
+      "funFacts": "群马县出身，B型血；3岁起学习古典芭蕾至初三，曾参加《&AUDITION》，是SEVENTEEN粉丝，榜样为BTS智旻；喜欢红色和黄色，爱吃肉和土豆，爱好空手道、看动漫。"
     },
     {
       "id": 522,
@@ -16010,7 +16444,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/aoen-members-profile/",
+      "mbti": "ESTP",
+      "favoriteColor": "粉色",
+      "funFacts": "东京都出身，O型血；就读早稻田大学，练习约六个月，《应援-HIGH》决赛第3名；喜欢粉色，爱好游泳、篮球、打游戏和睡觉。"
     },
     {
       "id": 523,
@@ -16018,7 +16455,7 @@
       "chineseName": "伊泽京助",
       "koreanName": "쿄스케",
       "nationality": "Japan",
-      "funFacts": "选秀节目第1名C位出道",
+      "funFacts": "神奈川县出身，B型血；前24kumi练习生，练习约一年十一个月，《应援-HIGH》决赛第1名；喜欢蓝色和草莓，爱好毛绒玩偶，休息日喜欢宅家补觉。",
       "tags": [],
       "birthday": "2005-09-25",
       "debutDate": "2025-06-11",
@@ -16030,7 +16467,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/aoen-members-profile/",
+      "mbti": "ESFJ",
+      "favoriteColor": "蓝色",
+      "favoriteFood": "草莓"
     },
     {
       "id": 524,
@@ -16052,7 +16492,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/aoen-members-profile/",
+      "mbti": "ISFP",
+      "favoriteColor": "黑色、白色",
+      "funFacts": "宫城县出身，A型血；前24kumi练习生，练习约四年，《应援-HIGH》决赛第7名；擅长作词、唱歌和韩语，喜欢黑白色和卫衣，儿时梦想是当喜剧演员。"
     },
     {
       "id": 525,
@@ -16073,7 +16516,8 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "fandomName1": "K.I.T"
     },
     {
       "id": 526,
@@ -16094,7 +16538,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "fandomName1": "SONE",
+      "fandomName2": "夙愿"
     },
     {
       "id": 527,
@@ -16115,7 +16561,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "fandomName1": "SONE",
+      "fandomName2": "夙愿"
     },
     {
       "id": 528,
@@ -16136,7 +16584,8 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "fandomName1": "Soulmate"
     },
     {
       "id": 529,
@@ -16157,7 +16606,8 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "fandomName1": "COMMON"
     },
     {
       "id": 530,
@@ -22876,12 +23326,16 @@
       "companyId": 4,
       "representativeWorks": "Sunkiss,TUNE & PLAY",
       "description": "TUIDE队长兼主唱，2006年生，曾就读翰林艺术高中",
-      "tags": [],
+      "tags": [
+        "队长"
+      ],
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/tuide-members-profile/",
+      "birthday": "2006-10-11",
+      "mbti": "ENFP"
     },
     {
       "id": 892,
@@ -22899,7 +23353,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/tuide-members-profile/",
+      "birthday": "2008-03-04",
+      "mbti": "ENTP",
+      "funFacts": "TWICE队长朴志效的亲妹妹，出道前曾以Source Music练习生身份受到关注。"
     },
     {
       "id": 893,
@@ -22918,12 +23375,14 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/tuide-members-profile/",
+      "birthday": "2008-04-11",
+      "mbti": "ISTJ"
     },
     {
       "id": 894,
       "name": "JIA",
-      "nationality": "Korea",
+      "nationality": "Korea,United States",
       "debutDate": "2026-08-24",
       "groupId": 150,
       "companyId": 4,
@@ -22934,7 +23393,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/tuide-members-profile/",
+      "birthday": "2008-08-22",
+      "mbti": "ENFJ",
+      "koreanName": "지아",
+      "position": "全能"
     },
     {
       "id": 895,
@@ -22950,7 +23413,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/tuide-members-profile/",
+      "birthday": "2010-10-09",
+      "mbti": "INTJ",
+      "koreanName": "사키"
     },
     {
       "id": 896,
@@ -22966,7 +23432,11 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/tuide-members-profile/",
+      "birthday": "2011-01-04",
+      "mbti": "INFP",
+      "koreanName": "세아",
+      "position": "门面"
     },
     {
       "id": 897,
@@ -22977,12 +23447,18 @@
       "companyId": 4,
       "representativeWorks": "Sunkiss,TUNE & PLAY",
       "description": "TUIDE忙内，HYBE首位韩英混血成员",
-      "tags": [],
+      "tags": [
+        "忙内"
+      ],
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": "https://kprofiles.com/tuide-members-profile/",
+      "birthday": "2011-01-07",
+      "mbti": "ENFP",
+      "koreanName": "이하늬",
+      "position": "忙内"
     },
     {
       "id": 898,
@@ -36287,14 +36763,27 @@
       "groupId": 1,
       "companyId": 1,
       "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
-      "description": "Hearts2Hearts成员，京畿道利川市出身",
+      "description": "Hearts2Hearts 主舞兼 Rapper。京畿道利川长大，因舞蹈视频通过社交平台私信被 SM 发掘。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": "https://zh.wikipedia.org/wiki/Hearts2Hearts",
-      "mbti": "ISTP",
-      "funFacts": "京畿道高阳出生、利川长大，有个2006年生的哥哥，家里养玩具贵宾犬Sky。看了BoA的《ID; Peace B》后决定当偶像，SM是通过舞蹈视频私信发掘她的。"
+      "sourceUrl": "https://kprofiles.com/hearts2hearts-members-profile/",
+      "mbti": "ISFJ（原ISTJ/INTJ/ISFP）",
+      "funFacts": "• 京畿道高阳出生，在利川长大，家中有父母和一位 2006 年生的哥哥；出身军人家庭。\n• 家里养玩具贵宾犬 Sky（Haneul）；害怕飞机、飞行和过山车。\n• 看到 BoA《ID; Peace B》的表演视频后梦想成为偶像；通过舞蹈视频被 SM 私信发掘。\n• 第一次试镜演唱了李遐怡的《Holo》；练习生生涯约 4–5 年。\n• 已通过初中和高中学历认定考试；特长是模仿 NPC 角色。\n• 能做平板支撑超过 10 分钟，喜欢研究舞蹈编排，队友说她是学新编舞最快的人。\n• 昵称有 Jamkuromi、Jjun、Jueun Oppa 等；自称是队里的“Super Cutie”。\n• 喜欢紫色、藏青和黑色，喜欢葡萄柚蜂蜜红茶；喜欢《哈利·波特》（学院是斯莱特林）和吉卜力动画。\n• 喜欢的艺人有 IVE 张元英、Red Velvet Seulgi，榜样是 BoA 和 Seulgi。\n• 个人座右铭是“努力从不辜负人”。",
+      "position": "主舞，Rapper，主唱",
+      "emoji": "👾",
+      "birthName": "Kim Ju-eun (김주은)",
+      "zodiac": "射手座",
+      "chineseZodiac": "鼠",
+      "height": "166 cm",
+      "weight": null,
+      "bloodType": "A",
+      "favoriteFood": null,
+      "favoriteColor": "紫色、藏青、黑色",
+      "favoriteFruit": "西瓜",
+      "favoriteSnack": "冰淇淋",
+      "animalSymbol": null
     },
     {
       "id": 1558,
@@ -36308,14 +36797,27 @@
       "groupId": 1,
       "companyId": 1,
       "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
-      "description": "Hearts2Hearts成员，京畿道龙仁市出身",
+      "description": "Hearts2Hearts 队内最高成员，Rapper 兼主唱。首尔出生、京畿道龙仁长大，曾担任 MBC《Show! Music Core》MC。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": "https://zh.wikipedia.org/wiki/Hearts2Hearts",
-      "mbti": "ENFJ",
-      "funFacts": "首尔出生、京畿道龙仁长大，有个2005年生的姐姐，养马尔济斯犬Aegi。2022年10月16日入社，比IAN晚一天；是队里最容易哭的成员，也是《名侦探柯南》粉丝。"
+      "sourceUrl": "https://kprofiles.com/hearts2hearts-members-profile/",
+      "mbti": "ENFJ（原INFJ/ESFP）",
+      "funFacts": "• 首尔出生，在京畿道龙仁长大，家中有父母和一位 2005 年生的姐姐。\n• 家里养马尔济斯犬 Aegi；最害怕老鼠。\n• 第一次试镜唱了韩国国歌；2022 年 10 月 16 日加入 SM，比 IAN 晚一天。\n• 练习生生涯约 3 年，已通过初中和高中学历认定考试。\n• 艺名寓意“样样都拿 A 的人”；自称是队里的“小爆竹”，成员公认她最容易哭也最搞笑。\n• 喜欢恐怖和悬疑电影，无聊时会重看《釜山行》；最爱看《名侦探柯南》，喜欢怪盗基德。\n• 喜欢粉彩色系、向日葵、西瓜、冰淇淋和面包；最喜欢的季节是冬天。\n• 小时候是 Sistar 和 Girl's Day 的粉丝，榜样是少女时代的 Yoona。\n• 2025 年 3 月至 2026 年 5 月与 ZEROBASEONE Gyuvin、TWS Dohoon 共同担任《Show! Music Core》MC。\n• 个人座右铭是“把想做的事都做了再生活”。",
+      "position": "Rapper，主唱，门面",
+      "emoji": "🌻",
+      "birthName": "Roh Yu-na (노유나)",
+      "zodiac": "射手座",
+      "chineseZodiac": "鼠",
+      "height": "约 171 cm",
+      "weight": null,
+      "bloodType": "A",
+      "favoriteFood": "青花鱼",
+      "favoriteColor": "粉彩色系（Pastel）",
+      "favoriteFruit": "西瓜",
+      "favoriteSnack": "冰淇淋、面包",
+      "animalSymbol": null
     },
     {
       "id": 1559,
@@ -36329,14 +36831,27 @@
       "groupId": 1,
       "companyId": 1,
       "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
-      "description": "Hearts2Hearts成员，首尔特别市钟路区出身",
+      "description": "Hearts2Hearts 舞担兼门面，曾担任儿童模特。首尔钟路区惠化洞出身，2022 年通过 Instagram 私信被 SM 发掘。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": "https://zh.wikipedia.org/wiki/Hearts2Hearts",
-      "mbti": "ESFJ",
-      "funFacts": "首尔钟路区惠化洞出身，家里养猫Aru，当过儿童模特。SM看到她的Instagram照片后通过私信发掘，2022年10月15日入社，是队里的气氛制造者。"
+      "sourceUrl": "https://kprofiles.com/hearts2hearts-members-profile/",
+      "mbti": "ENFP（原ENTP/ESFJ）",
+      "funFacts": "• 首尔钟路区惠化洞出生，是独生女，出生于韩文日（10 月 9 日）。\n• 家里养猫 Aru；曾是儿童模特，通过 Instagram 私信被 SM 发掘。\n• 第一次试镜演唱了《冰雪奇缘》的《Let It Go》；2022 年 10 月 15 日加入 SM，比 A-NA 早一天。\n• 练习生生涯约 3–4 年，已通过初中和高中学历认定考试。\n• 是三秒钟能扎好丸子头的能手，喜欢收集香水，也爱跑步和运动。\n• 喜欢冷笑话，是队里的气氛制造者；队友说和她在一起从不会无聊。\n• 喜欢白色和紫色，喜欢冬天，是夜猫子但很怕冷。\n• 最喜欢的水果是橘子、阳光玫瑰葡萄和桃子；因为橘子吃太多皮肤发黄被成员叫“橘子 IAN”。\n• 非常能吃辣，也是队里食量最大的成员；喜欢的动物是青蛙。\n• 个人座右铭是“爱笑的人运气不会差”。",
+      "position": "舞担，副唱，门面，中心",
+      "emoji": "🫛",
+      "birthName": "Jeong Lee-an (정이안)",
+      "zodiac": "天秤座",
+      "chineseZodiac": "牛",
+      "height": "164–165 cm",
+      "weight": null,
+      "bloodType": "B",
+      "favoriteFood": null,
+      "favoriteColor": "白色、紫色",
+      "favoriteFruit": "橘子、阳光玫瑰葡萄、桃子",
+      "favoriteSnack": "刨冰",
+      "animalSymbol": "青蛙"
     },
     {
       "id": 1560,
@@ -36344,20 +36859,35 @@
       "chineseName": "金奈延",
       "koreanName": "예온",
       "nationality": "Korea",
-      "tags": [],
+      "tags": [
+        "忙内"
+      ],
       "birthday": "2010-04-19",
       "debutDate": "2025-02-24",
       "groupId": 1,
       "companyId": 1,
       "representativeWorks": "The Chase,Focus,Rude,Style,Lemon Tang,Iconic Heart",
-      "description": "Hearts2Hearts成员，庆尚南道梁山市出身",
+      "description": "Hearts2Hearts 忙内兼副唱，庆尚南道梁山市出身。2025 年时是 SM 旗下最年幼的偶像，擅长音乐剧。",
       "memberStatus": "CURRENT",
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": "https://zh.wikipedia.org/wiki/Hearts2Hearts",
-      "mbti": "ISFJ",
-      "funFacts": "庆尚南道梁山市出身，家里养猫Leo，五六岁就开始唱歌。六年级时通过私信被SM发掘，特长是音乐剧；2025年是SM旗下最年幼的偶像。"
+      "sourceUrl": "https://kprofiles.com/hearts2hearts-members-profile/",
+      "mbti": "ISFJ（原ISTJ/INTJ）",
+      "funFacts": "• 庆尚南道梁山市出生，是独生女，家里养猫 Leo。\n• 从 5–6 岁开始唱歌；小学六年级时通过社交平台私信被 SM 发掘，练习约两年。\n• 第一次试镜演唱了 Jessie J 的《Price Tag》；已通过初中和高中学历认定考试。\n• 艺名由“藝（才能）”和“蘊（积累）”组成；擅长音乐剧，爱好听音乐和缝纫。\n• 喜欢黄色、橙子、麦片、紫菜包饭、薯片和拉面，也喜欢软糖。\n• 喜欢《哈利·波特》，最喜欢《魔法石》；三丽鸥角色中喜欢 My Melody。\n• 习惯早起，是队里群聊最活跃的人；队友说她虽然是最小成员，心理年龄却很成熟。\n• 能很快猜出别人的 MBTI；个人标签是 #eyesmile，最满意自己的笑眼、嘴唇和眼睛。\n• 是首位 2010 年代出生的 SM 偶像，2025 年是 SM 旗下最年幼的偶像。\n• 若拥有超能力想选瞬间移动；如果只能和一位成员交换一天，会选 IAN。",
+      "position": "副唱，忙内",
+      "emoji": "😊",
+      "birthName": "Kim Na-yeon (김나연)",
+      "zodiac": "白羊座",
+      "chineseZodiac": "虎",
+      "height": "167 cm",
+      "weight": null,
+      "bloodType": "A",
+      "favoriteFood": "麦片、紫菜包饭、软糖",
+      "favoriteColor": "黄色",
+      "favoriteFruit": "橙子",
+      "favoriteSnack": "薯片、拉面",
+      "animalSymbol": "猫"
     },
     {
       "id": 1561,
@@ -51507,6 +52037,1574 @@
       "verified": true,
       "confidence": "HIGH",
       "source": "https://kprofiles.com/a2o-lite-members-profile/"
+    }
+  ],
+  "timelineEvents": [
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1,
+      "dateText": "2018",
+      "sortKey": 20180000,
+      "title": "被 SM 星探发掘成为练习生",
+      "description": "中学六年级时在便利店被发掘，练习约 6 年 8 个月。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1,
+      "dateText": "2025.02.03",
+      "sortKey": 20250203,
+      "title": "通过出道预告片公开为 Hearts2Hearts 成员",
+      "description": "SM 公开八人完整阵容与出道预告片。",
+      "category": "公开"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1,
+      "dateText": "2025.02.24",
+      "sortKey": 20250224,
+      "title": "随组合发行《The Chase》出道",
+      "description": "担任 Hearts2Hearts 队长，随组合发行首张单曲专辑《The Chase》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1,
+      "dateText": "2025.06.18",
+      "sortKey": 20250618,
+      "title": "随组合发行数字单曲《Style》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1,
+      "dateText": "2025.09.28",
+      "sortKey": 20250928,
+      "title": "担任《人气歌谣》特别 MC",
+      "description": "作为特别 MC 出演 SBS《人气歌谣》。",
+      "category": "MC"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1,
+      "dateText": "2025.10.20",
+      "sortKey": 20251020,
+      "title": "随组合发行首张迷你专辑《Focus》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1,
+      "dateText": "2026.02.20",
+      "sortKey": 20260220,
+      "title": "随组合发行数字单曲《Rude!》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1,
+      "dateText": "2026.06.22",
+      "sortKey": 20260622,
+      "title": "随组合发行第二张迷你专辑《Lemon Tang》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "随组合发行日本出道单曲《Iconic Heart》",
+      "description": "",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 2,
+      "dateText": "2022",
+      "sortKey": 20220000,
+      "title": "通过线上试镜进入 SM 娱乐",
+      "description": "通过 Zoom 试镜进入公司，练习约两年。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 2,
+      "dateText": "2025",
+      "sortKey": 20250000,
+      "title": "出演《Workman 番外篇：单纯劳动》",
+      "description": "与 YE-ON 一起出演 YouTube 节目。",
+      "category": "综艺"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 2,
+      "dateText": "2025.02.03",
+      "sortKey": 20250203,
+      "title": "通过出道预告片公开为 Hearts2Hearts 成员",
+      "description": "SM 公开八人完整阵容与出道预告片。",
+      "category": "公开"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 2,
+      "dateText": "2025.02.24",
+      "sortKey": 20250224,
+      "title": "随组合发行《The Chase》出道",
+      "description": "成为首位在 SM 娱乐出道的印尼籍偶像。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 2,
+      "dateText": "2025.06.18",
+      "sortKey": 20250618,
+      "title": "随组合发行数字单曲《Style》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 2,
+      "dateText": "2025.10.20",
+      "sortKey": 20251020,
+      "title": "随组合发行首张迷你专辑《Focus》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 2,
+      "dateText": "2026.02.20",
+      "sortKey": 20260220,
+      "title": "随组合发行数字单曲《Rude!》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 2,
+      "dateText": "2026.06.22",
+      "sortKey": 20260622,
+      "title": "随组合发行第二张迷你专辑《Lemon Tang》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 2,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "随组合发行日本出道单曲《Iconic Heart》",
+      "description": "",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 3,
+      "dateText": "2017",
+      "sortKey": 20170000,
+      "title": "被 SM 星探发掘成为练习生",
+      "description": "被发掘过三次，练习约 7–8 年，是队内训练最久的成员。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 3,
+      "dateText": "2025.02.03",
+      "sortKey": 20250203,
+      "title": "通过出道预告片公开为 Hearts2Hearts 成员",
+      "description": "SM 公开八人完整阵容与出道预告片。",
+      "category": "公开"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 3,
+      "dateText": "2025.02.24",
+      "sortKey": 20250224,
+      "title": "随组合发行《The Chase》出道",
+      "description": "以主唱兼舞担身份出道，是队内训练时间最长的成员。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 3,
+      "dateText": "2025.06.18",
+      "sortKey": 20250618,
+      "title": "随组合发行数字单曲《Style》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 3,
+      "dateText": "2025.10.20",
+      "sortKey": 20251020,
+      "title": "随组合发行首张迷你专辑《Focus》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 3,
+      "dateText": "2026",
+      "sortKey": 20260000,
+      "title": "演唱《Teenieping》系列 OST",
+      "description": "与 NCT Jaehee 合作演唱《Open Your Eyes》。",
+      "category": "OST"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 3,
+      "dateText": "2026.02.20",
+      "sortKey": 20260220,
+      "title": "随组合发行数字单曲《Rude!》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 3,
+      "dateText": "2026.06.22",
+      "sortKey": 20260622,
+      "title": "随组合发行第二张迷你专辑《Lemon Tang》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 3,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "随组合发行日本出道单曲《Iconic Heart》",
+      "description": "",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 4,
+      "dateText": "2023",
+      "sortKey": 20230000,
+      "title": "通过试镜被 SM 发掘成为练习生",
+      "description": "在釜山 Music Doctor Academy 试镜中被 32 家经纪公司看中，练习约 1 年 6 个月。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 4,
+      "dateText": "2025.02.03",
+      "sortKey": 20250203,
+      "title": "通过出道预告片公开为 Hearts2Hearts 成员",
+      "description": "SM 公开八人完整阵容与出道预告片。",
+      "category": "公开"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 4,
+      "dateText": "2025.02.24",
+      "sortKey": 20250224,
+      "title": "随组合发行《The Chase》出道",
+      "description": "随组合出道，并担任出道预告片英文旁白。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 4,
+      "dateText": "2025.06.18",
+      "sortKey": 20250618,
+      "title": "随组合发行数字单曲《Style》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 4,
+      "dateText": "2025.10.20",
+      "sortKey": 20251020,
+      "title": "随组合发行首张迷你专辑《Focus》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 4,
+      "dateText": "2026.02.20",
+      "sortKey": 20260220,
+      "title": "随组合发行数字单曲《Rude!》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 4,
+      "dateText": "2026.06.22",
+      "sortKey": 20260622,
+      "title": "随组合发行第二张迷你专辑《Lemon Tang》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 4,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "随组合发行日本出道单曲《Iconic Heart》",
+      "description": "",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 13,
+      "dateText": "2010",
+      "sortKey": 20100000,
+      "title": "通过 JYP 公开试镜成为练习生",
+      "description": "童年曾被 JYP 星探发掘但被母亲拒绝，2010 年瞒着家人参加公开试镜并通过。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 13,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "参加《SIXTEEN》并获得第 2 名",
+      "description": "以第 2 名成绩成为 TWICE 成员。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 13,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "以 TWICE 成员身份出道",
+      "description": "是首位被公开的 TWICE 成员，随组合发行《The Story Begins》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 13,
+      "dateText": "2022.06.24",
+      "sortKey": 20220624,
+      "title": "发行《IM NAYEON》Solo 出道",
+      "description": "首张个人迷你专辑《IM NAYEON》发行，主打曲《POP!》。",
+      "category": "SOLO"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 13,
+      "dateText": "2024.06.14",
+      "sortKey": 20240614,
+      "title": "发行第二张个人迷你专辑《NA》",
+      "description": "主打曲《ABCD》。",
+      "category": "SOLO"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 13,
+      "dateText": "2025.05.30",
+      "sortKey": 20250530,
+      "title": "发行日文翻唱单曲《Kimagure Romantic》",
+      "description": "翻唱いきものがかり的《Kimagure Romantic》。",
+      "category": "单曲"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 13,
+      "dateText": "2026.11.20",
+      "sortKey": 20261120,
+      "title": "发行个人单曲专辑《Na-sty》",
+      "description": "首张个人单曲专辑《Na-sty》发行，主打曲《Baby Angel》。",
+      "category": "SOLO"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2010.03.01",
+      "sortKey": 20100301,
+      "title": "通过 JYP 第 6 期公开选秀成为练习生",
+      "description": "同一天被 JYP 与 SM 录取，最终选择 JYP。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "参加《SIXTEEN》并获得第 3 名",
+      "description": "以第 3 名成绩成为 TWICE 成员。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "以 TWICE 成员身份出道",
+      "description": "随组合发行《The Story Begins》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2016.06.22",
+      "sortKey": 20160622,
+      "title": "担任《人气歌谣》MC",
+      "description": "与姐姐孔升妍、演员金敏瑞共同担任 SBS《人气歌谣》MC，至 2017 年 1 月 22 日下车。",
+      "category": "MC"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2018",
+      "sortKey": 20180000,
+      "title": "与姐姐孔升妍合作演唱 OST",
+      "description": "为电视剧《My Dream Class》演唱《Like a Star》。",
+      "category": "OST"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2020.10.17",
+      "sortKey": 20201017,
+      "title": "因心理焦虑暂停活动",
+      "description": "JYP 宣布 Jeongyeon 因心理焦虑暂停活动。",
+      "category": "休养"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2021.08.19",
+      "sortKey": 20210819,
+      "title": "因恐慌与心理焦虑再次暂停活动",
+      "description": "JYP 宣布其因恐慌与心理焦虑再次进入休养期。",
+      "category": "休养"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2022.02",
+      "sortKey": 20220200,
+      "title": "正式恢复团体活动",
+      "description": "在 TWICE 第四次世界巡演北美场正式回归。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2023.11.01",
+      "sortKey": 20231101,
+      "title": "发行翻唱曲《O Christmas Tree》",
+      "description": "作为 Apple Music Carols Covered 企划的一部分发行。",
+      "category": "单曲"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2025.06.20",
+      "sortKey": 20250620,
+      "title": "合作演唱《Takedown》",
+      "description": "与 Jihyo、Chaeyoung 为动画电影演唱 OST《Takedown》。",
+      "category": "OST"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 14,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "签约 VARO Entertainment",
+      "description": "离开 JYP 娱乐，与 VARO Entertainment 签订专属合约，仍以 TWICE 成员身份活动。",
+      "category": "合约"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 15,
+      "dateText": "2012.04.13",
+      "sortKey": 20120413,
+      "title": "通过 JYP 试镜成为练习生",
+      "description": "与姐姐的舞蹈视频被 JYP 看到后受邀试镜，姐姐落选。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 15,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "参加《SIXTEEN》",
+      "description": "第 6 集遭淘汰，总决赛被 J.Y. Park 追加选入 TWICE。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 15,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "以 TWICE 成员身份出道",
+      "description": "担任主舞，随组合发行《The Story Begins》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 15,
+      "dateText": "2016.06.24",
+      "sortKey": 20160624,
+      "title": "出演《Hit the Stage》",
+      "description": "作为参赛者出演 Mnet 舞蹈竞技节目。",
+      "category": "综艺"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 15,
+      "dateText": "2023.07.26",
+      "sortKey": 20230726,
+      "title": "随 MISAMO 出道",
+      "description": "与 Sana、Mina 组成日本小分队 MISAMO，发行《Masterpiece》。",
+      "category": "小分队"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 16,
+      "dateText": "2012.04.13",
+      "sortKey": 20120413,
+      "title": "通过 JYP 试镜成为练习生",
+      "description": "与 Momo 同日通过试镜，曾在 2009 年于 EXPG 训练。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 16,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "参加《SIXTEEN》并获得第 6 名",
+      "description": "以第 6 名成绩成为 TWICE 成员。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 16,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "以 TWICE 成员身份出道",
+      "description": "随组合发行《The Story Begins》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 16,
+      "dateText": "2021.02.21",
+      "sortKey": 20210221,
+      "title": "发行翻唱单曲《毕业（Sotsugyou）》",
+      "description": "成为 TWICE 首位发行个人单曲的成员。",
+      "category": "单曲"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 16,
+      "dateText": "2023.07.26",
+      "sortKey": 20230726,
+      "title": "作为 MISAMO 队长出道",
+      "description": "与 Momo、Mina 发行首张迷你专辑《Masterpiece》。",
+      "category": "小分队"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 17,
+      "dateText": "2005",
+      "sortKey": 20050000,
+      "title": "成为 JYP 练习生",
+      "description": "童年获 Junior Naver 儿童角色比赛第 2 名后加入 JYP，此前曾在 SM 练习约一年。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 17,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "参加《SIXTEEN》并获得第 8 名",
+      "description": "以第 8 名成绩成为 TWICE 成员。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 17,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "当选队长并以 TWICE 成员身份出道",
+      "description": "经成员匿名投票当选队长，随组合发行《The Story Begins》。",
+      "category": "队长"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 17,
+      "dateText": "2022.03.06",
+      "sortKey": 20220306,
+      "title": "演唱《二十五，二十一》OST",
+      "description": "发行 OST《Stardust Love Song》，同年还演唱《I Fly》《A Strange Day》。",
+      "category": "OST"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 17,
+      "dateText": "2023.08.18",
+      "sortKey": 20230818,
+      "title": "发行《ZONE》Solo 出道",
+      "description": "首张个人迷你专辑《ZONE》发行，主打曲《Killin' Me Good》。",
+      "category": "SOLO"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 17,
+      "dateText": "2025.06.20",
+      "sortKey": 20250620,
+      "title": "合作演唱《Takedown》",
+      "description": "与 Jeongyeon、Chaeyoung 为动画电影演唱 OST《Takedown》，同月发行日剧 OST《New Days》。",
+      "category": "OST"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 17,
+      "dateText": "2026.10.21",
+      "sortKey": 20261021,
+      "title": "成立个人公司 EMITHAUS",
+      "description": "离开 JYP 娱乐并成立自己的公司，重申仍是 TWICE 成员。",
+      "category": "合约"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 18,
+      "dateText": "2014.01.02",
+      "sortKey": 20140102,
+      "title": "通过 JYP 日本公开试镜加入公司",
+      "description": "成为 TWICE 中训练时间最短的成员，此前学习芭蕾 11 年。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 18,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "参加《SIXTEEN》并获得第 4 名",
+      "description": "以第 4 名成绩成为 TWICE 成员。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 18,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "以 TWICE 成员身份出道",
+      "description": "随组合发行《The Story Begins》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 18,
+      "dateText": "2019.07.11",
+      "sortKey": 20190711,
+      "title": "因舞台焦虑暂停活动",
+      "description": "JYP 宣布 Mina 因突发焦虑与不安暂停活动，2020 年逐步恢复。",
+      "category": "休养"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 18,
+      "dateText": "2023.07.26",
+      "sortKey": 20230726,
+      "title": "随 MISAMO 出道",
+      "description": "与 Sana、Momo 发行首张迷你专辑《Masterpiece》。",
+      "category": "小分队"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 18,
+      "dateText": "2026.02.24",
+      "sortKey": 20260224,
+      "title": "因健康原因短暂休息",
+      "description": "JYP 娱乐宣布 Mina 因健康问题短暂休息。",
+      "category": "休养"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 19,
+      "dateText": "2012.07.07",
+      "sortKey": 20120707,
+      "title": "通过 JYP 试镜成为练习生",
+      "description": "同时通过 SM、JYP、YG 试镜，最终选择 JYP。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 19,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "参加《SIXTEEN》并获得第 5 名",
+      "description": "以第 5 名成绩成为 TWICE 成员。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 19,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "以 TWICE 成员身份出道",
+      "description": "随组合发行《The Story Begins》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 19,
+      "dateText": "2016.04.06",
+      "sortKey": 20160406,
+      "title": "成为《Weekly Idol》固定嘉宾主持",
+      "description": "与 SinB、Jackson、Joohoney 共同加盟节目。",
+      "category": "综艺"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 19,
+      "dateText": "2026.02.11",
+      "sortKey": 20260211,
+      "title": "因脚踝受伤缺席北美巡演",
+      "description": "JYP 宣布 Dahyun 无法参加 2 月 13 日至 3 月 7 日的北美巡演场次。",
+      "category": "休养"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 20,
+      "dateText": "2012.06.06",
+      "sortKey": 20120606,
+      "title": "通过 JYP 试镜成为练习生",
+      "description": "当时年仅 13 岁，练习近三年后参加《SIXTEEN》。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 20,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "参加《SIXTEEN》并获得第 7 名",
+      "description": "以第 7 名成绩成为 TWICE 成员。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 20,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "以 TWICE 成员身份出道",
+      "description": "担任主 Rapper，随组合发行《The Story Begins》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 20,
+      "dateText": "2025.09.12",
+      "sortKey": 20250912,
+      "title": "发行《Lil Fantasy Vol.1》Solo 出道",
+      "description": "首张个人正规专辑《Lil Fantasy Vol.1》发行。",
+      "category": "SOLO"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 20,
+      "dateText": "2026.08.13",
+      "sortKey": 20260813,
+      "title": "成立个人厂牌 LIL FANTASY",
+      "description": "宣布不与 JYP 续约，成立独立厂牌，仍以 TWICE 成员身份活动。",
+      "category": "合约"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 21,
+      "dateText": "2012.11.15",
+      "sortKey": 20121115,
+      "title": "被 JYP 发掘并赴韩成为练习生",
+      "description": "在台南 MUSE 演艺工作坊被星探发掘，同年 11 月 15 日赴韩。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 21,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "参加《SIXTEEN》",
+      "description": "临时替代 Lena 参赛，总决赛落选后经观众投票追加进入 TWICE。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 21,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "以 TWICE 成员身份出道",
+      "description": "担任门面与忙内，随组合发行《The Story Begins》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 21,
+      "dateText": "2024.09.06",
+      "sortKey": 20240906,
+      "title": "发行《abouTZU》Solo 出道",
+      "description": "首张个人迷你专辑《abouTZU》发行，主打曲《Run Away》。",
+      "category": "SOLO"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 21,
+      "dateText": "2025.09.09",
+      "sortKey": 20250909,
+      "title": "宣布合作数字单曲《Blink》",
+      "description": "与美国艺人合作数字单曲《Blink》。",
+      "category": "单曲"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 21,
+      "dateText": "2026.07.14",
+      "sortKey": 20260714,
+      "title": "报道称未与 JYP 续约",
+      "description": "报道称其未续约但将继续参加 TWICE 团体活动。",
+      "category": "合约"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1557,
+      "dateText": "2020",
+      "sortKey": 20200000,
+      "title": "通过舞蹈视频被 SM 私信发掘",
+      "description": "因舞蹈视频通过社交平台私信被发掘，练习约 4–5 年。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1557,
+      "dateText": "2025.02.03",
+      "sortKey": 20250203,
+      "title": "通过出道预告片公开为 Hearts2Hearts 成员",
+      "description": "SM 公开八人完整阵容与出道预告片。",
+      "category": "公开"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1557,
+      "dateText": "2025.02.24",
+      "sortKey": 20250224,
+      "title": "随组合发行《The Chase》出道",
+      "description": "以主舞兼 Rapper 身份随组合出道。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1557,
+      "dateText": "2025.06.18",
+      "sortKey": 20250618,
+      "title": "随组合发行数字单曲《Style》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1557,
+      "dateText": "2025.10.20",
+      "sortKey": 20251020,
+      "title": "随组合发行首张迷你专辑《Focus》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1557,
+      "dateText": "2026.02.20",
+      "sortKey": 20260220,
+      "title": "随组合发行数字单曲《Rude!》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1557,
+      "dateText": "2026.06.22",
+      "sortKey": 20260622,
+      "title": "随组合发行第二张迷你专辑《Lemon Tang》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1557,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "随组合发行日本出道单曲《Iconic Heart》",
+      "description": "",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1558,
+      "dateText": "2022.10.16",
+      "sortKey": 20221016,
+      "title": "加入 SM 娱乐成为练习生",
+      "description": "通过试镜加入 SM，比 IAN 晚一天。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1558,
+      "dateText": "2025.02.03",
+      "sortKey": 20250203,
+      "title": "通过出道预告片公开为 Hearts2Hearts 成员",
+      "description": "SM 公开八人完整阵容与出道预告片。",
+      "category": "公开"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1558,
+      "dateText": "2025.02.24",
+      "sortKey": 20250224,
+      "title": "随组合发行《The Chase》出道",
+      "description": "以 Rapper 兼主唱身份随组合出道。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1558,
+      "dateText": "2025.03",
+      "sortKey": 20250300,
+      "title": "担任《Show! Music Core》MC",
+      "description": "与 ZEROBASEONE Gyuvin、TWS Dohoon 共同担任 MBC《Show! Music Core》MC，至 2026 年 5 月。",
+      "category": "MC"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1558,
+      "dateText": "2025.06.18",
+      "sortKey": 20250618,
+      "title": "随组合发行数字单曲《Style》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1558,
+      "dateText": "2025.10.20",
+      "sortKey": 20251020,
+      "title": "随组合发行首张迷你专辑《Focus》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1558,
+      "dateText": "2026.02.20",
+      "sortKey": 20260220,
+      "title": "随组合发行数字单曲《Rude!》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1558,
+      "dateText": "2026.06.22",
+      "sortKey": 20260622,
+      "title": "随组合发行第二张迷你专辑《Lemon Tang》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1558,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "随组合发行日本出道单曲《Iconic Heart》",
+      "description": "",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1559,
+      "dateText": "2022.10.15",
+      "sortKey": 20221015,
+      "title": "通过 Instagram 私信被 SM 发掘",
+      "description": "作为儿童模特被 SM 通过私信发掘，加入公司成为练习生。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1559,
+      "dateText": "2025.02.03",
+      "sortKey": 20250203,
+      "title": "通过出道预告片公开为 Hearts2Hearts 成员",
+      "description": "SM 公开八人完整阵容与出道预告片。",
+      "category": "公开"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1559,
+      "dateText": "2025.02.24",
+      "sortKey": 20250224,
+      "title": "随组合发行《The Chase》出道",
+      "description": "以舞担兼门面身份随组合出道。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1559,
+      "dateText": "2025.06.18",
+      "sortKey": 20250618,
+      "title": "随组合发行数字单曲《Style》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1559,
+      "dateText": "2025.10.20",
+      "sortKey": 20251020,
+      "title": "随组合发行首张迷你专辑《Focus》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1559,
+      "dateText": "2026.02.20",
+      "sortKey": 20260220,
+      "title": "随组合发行数字单曲《Rude!》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1559,
+      "dateText": "2026.06.22",
+      "sortKey": 20260622,
+      "title": "随组合发行第二张迷你专辑《Lemon Tang》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1559,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "随组合发行日本出道单曲《Iconic Heart》",
+      "description": "",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1560,
+      "dateText": "2022",
+      "sortKey": 20220000,
+      "title": "被 SM 私信发掘成为练习生",
+      "description": "小学六年级时通过私信被发掘，练习约两年。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1560,
+      "dateText": "2025.02.03",
+      "sortKey": 20250203,
+      "title": "通过出道预告片公开为 Hearts2Hearts 成员",
+      "description": "SM 公开八人完整阵容与出道预告片。",
+      "category": "公开"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1560,
+      "dateText": "2025.02.24",
+      "sortKey": 20250224,
+      "title": "随组合发行《The Chase》出道",
+      "description": "以忙内兼副唱身份随组合出道，是 SM 旗下首位 2010 年代出生的偶像。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1560,
+      "dateText": "2025.06.18",
+      "sortKey": 20250618,
+      "title": "随组合发行数字单曲《Style》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1560,
+      "dateText": "2025.10.20",
+      "sortKey": 20251020,
+      "title": "随组合发行首张迷你专辑《Focus》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1560,
+      "dateText": "2026.02.20",
+      "sortKey": 20260220,
+      "title": "随组合发行数字单曲《Rude!》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1560,
+      "dateText": "2026.06.22",
+      "sortKey": 20260622,
+      "title": "随组合发行第二张迷你专辑《Lemon Tang》",
+      "description": "",
+      "category": "回归"
+    },
+    {
+      "ownerType": "ARTIST",
+      "ownerId": 1560,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "随组合发行日本出道单曲《Iconic Heart》",
+      "description": "",
+      "category": "出道"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2022.09.04",
+      "sortKey": 20220904,
+      "title": "SM 新女团计划首次曝光",
+      "description": "有报道披露 SM 娱乐 2022 年第四季度之后的企划，其中出现一支未命名的新女团。",
+      "category": "传闻"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2023.03.15",
+      "sortKey": 20230315,
+      "title": "SM 举办女练习生 Showcase",
+      "description": "SM Training Unit 公开新女团候补练习生阵容，并举办约一个半小时的 Showcase。",
+      "category": "练习生"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2025.01.12",
+      "sortKey": 20250112,
+      "title": "SMTOWN Live 30 周年演唱会公开团名",
+      "description": "在演唱会 VCR 中公开八人组名 Hearts2Hearts，并同步开设官方社交账号。",
+      "category": "公布"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2025.02.03",
+      "sortKey": 20250203,
+      "title": "公开八人完整阵容与出道预告片",
+      "description": "通过出道预告片公开八位成员，并宣布将发行首张单曲专辑《The Chase》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2025.02.24",
+      "sortKey": 20250224,
+      "title": "发行《The Chase》正式出道",
+      "description": "首张单曲专辑《The Chase》发行，首周销量 408,880 张，创下女团出道专辑首周销量纪录。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2025.03.11",
+      "sortKey": 20250311,
+      "title": "拿下首个音乐节目一位",
+      "description": "凭《The Chase》在《The Show》获得出道后首个音乐节目一位。",
+      "category": "一位"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2025.06.18",
+      "sortKey": 20250618,
+      "title": "发行数字单曲《Style》",
+      "description": "组合首支数字单曲《Style》正式发行。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2025.09.24",
+      "sortKey": 20250924,
+      "title": "发行先行单曲《Pretty Please》",
+      "description": "首张迷你专辑的先行单曲《Pretty Please》公开。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2025.10.20",
+      "sortKey": 20251020,
+      "title": "发行首张迷你专辑《Focus》",
+      "description": "首张迷你专辑《Focus》发行，年末在 Circle Chart 销量突破 25 万张。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2025.11.28",
+      "sortKey": 20251128,
+      "title": "年末颁奖礼收获新人奖",
+      "description": "2025 年末在 MAMA、Melon Music Awards 等颁奖礼获得新人奖项。",
+      "category": "获奖"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2026.02.20",
+      "sortKey": 20260220,
+      "title": "发行数字单曲《Rude!》",
+      "description": "《Rude!》发行后成为组合当时最大热曲，在 MelOn Top 100 最高达到第 3 位。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2026.02.21",
+      "sortKey": 20260221,
+      "title": "举办首次粉丝见面会 Hearts 2 House",
+      "description": "2 月 21–22 日在首尔奥林匹克厅举办首次粉丝见面会，随后在北美与印尼举行 Showcase 巡演。",
+      "category": "演出"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2026.03.18",
+      "sortKey": 20260318,
+      "title": "发行《Rude! (Japanese Ver.)》",
+      "description": "热门曲《Rude!》的日文版正式发行。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2026.06.22",
+      "sortKey": 20260622,
+      "title": "发行第二张迷你专辑《Lemon Tang》",
+      "description": "第二张迷你专辑《Lemon Tang》发行。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "发行日本出道单曲《Iconic Heart》",
+      "description": "首张日本单曲《Iconic Heart》发行，组合在日本正式出道。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2026.09.09",
+      "sortKey": 20260909,
+      "title": "与起亚合作发行《Moonride》",
+      "description": "与韩国汽车品牌起亚合作推出的单曲《Moonride》发行。",
+      "category": "单曲"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2026.10.05",
+      "sortKey": 20261005,
+      "title": "发行《Iconic Heart (Korean Ver.)》",
+      "description": "日本出道曲《Iconic Heart》的韩文版发行。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 1,
+      "dateText": "2026.11.04",
+      "sortKey": 20261104,
+      "title": "预告 2027 年回归",
+      "description": "SM 娱乐宣布组合将于 2027 年第一季度发行新迷你专辑。",
+      "category": "预告"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2015.05.05",
+      "sortKey": 20150505,
+      "title": "《SIXTEEN》开播",
+      "description": "JYP 新女团通过生存节目《SIXTEEN》选拔成员，节目于 5 月 5 日首播。",
+      "category": "选秀"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2015.07.07",
+      "sortKey": 20150707,
+      "title": "九人阵容确定",
+      "description": "总决赛选出七名成员，随后追加 Tzuyu 与 Momo，组成九人 TWICE。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2015.10.20",
+      "sortKey": 20151020,
+      "title": "发行《The Story Begins》正式出道",
+      "description": "首张迷你专辑《The Story Begins》发行，主打曲《Like OOH-AHH》。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2016.04.25",
+      "sortKey": 20160425,
+      "title": "发行第二张迷你专辑《Page Two》",
+      "description": "主打曲《Cheer Up》成为组合的突破性热门曲。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2016.05.05",
+      "sortKey": 20160505,
+      "title": "首个音乐节目一位",
+      "description": "凭《Cheer Up》在《M! Countdown》获得首个音乐节目一位。",
+      "category": "一位"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2016.10.24",
+      "sortKey": 20161024,
+      "title": "发行《TWICEcoaster: LANE 1》",
+      "description": "主打曲《TT》发行后达成韩国各大音源榜 All-Kill。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2017.02.17",
+      "sortKey": 20170217,
+      "title": "首次单独演唱会 TWICELAND",
+      "description": "首次单独巡演 TWICELAND The Opening 在首尔开跑。",
+      "category": "巡演"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2017.06.28",
+      "sortKey": 20170628,
+      "title": "发行《#TWICE》在日本出道",
+      "description": "日本首张精选专辑《#TWICE》发行，收录前三首主打曲的日文版。",
+      "category": "出道"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2017.10.30",
+      "sortKey": 20171030,
+      "title": "发行首张正规专辑《Twicetagram》",
+      "description": "主打曲《Likey》，随后于 12 月发行改版专辑《Merry & Happy》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2018.04.09",
+      "sortKey": 20180409,
+      "title": "发行第五张迷你专辑《What is Love?》",
+      "description": "同名主打曲《What is Love?》发行。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2018.11.05",
+      "sortKey": 20181105,
+      "title": "发行第六张迷你专辑《Yes or Yes》",
+      "description": "主打曲《Yes or Yes》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2019.03.06",
+      "sortKey": 20190306,
+      "title": "举行首次日本巨蛋巡演",
+      "description": "TWICE Dome Tour 2019 “#Dreamday” 在大阪、东京、名古屋举行，成为首个举行日本巨蛋巡演的韩国女团。",
+      "category": "巡演"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2019.04.22",
+      "sortKey": 20190422,
+      "title": "发行第七张迷你专辑《Fancy You》",
+      "description": "主打曲《Fancy》，组合成为当时销量最高的韩国女团。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2019.09.23",
+      "sortKey": 20190923,
+      "title": "发行第八张迷你专辑《Feel Special》",
+      "description": "主打曲《Feel Special》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2020.06.01",
+      "sortKey": 20200601,
+      "title": "发行第九张迷你专辑《More & More》",
+      "description": "主打曲《More & More》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2020.10.26",
+      "sortKey": 20201026,
+      "title": "发行第二张正规专辑《Eyes Wide Open》",
+      "description": "主打曲《I Can't Stop Me》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2021.06.11",
+      "sortKey": 20210611,
+      "title": "发行第十张迷你专辑《Taste of Love》",
+      "description": "主打曲《Alcohol-Free》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2021.10.01",
+      "sortKey": 20211001,
+      "title": "发行首支英文数字单曲《The Feels》",
+      "description": "组合首支全英文数字单曲《The Feels》发行。",
+      "category": "单曲"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2021.11.12",
+      "sortKey": 20211112,
+      "title": "发行第三张正规专辑《Formula of Love: O+T=<3》",
+      "description": "主打曲《SCIENTIST》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2022.07.12",
+      "sortKey": 20220712,
+      "title": "九名成员全员续约 JYP",
+      "description": "JYP 娱乐宣布 TWICE 九名成员全部完成续约。",
+      "category": "续约"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2022.08.26",
+      "sortKey": 20220826,
+      "title": "发行第十一张迷你专辑《Between 1&2》",
+      "description": "主打曲《Talk that Talk》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2023.03.10",
+      "sortKey": 20230310,
+      "title": "发行第十二张迷你专辑《Ready To Be》",
+      "description": "主打曲《SET ME FREE》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2023.07.26",
+      "sortKey": 20230726,
+      "title": "MISAMO 发行《Masterpiece》",
+      "description": "由 Sana、Mina、Momo 组成的日本小分队 MISAMO 正式出道。",
+      "category": "小分队"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2024.02.23",
+      "sortKey": 20240223,
+      "title": "发行第十三张迷你专辑《With You-th》",
+      "description": "主打曲《ONE SPARK》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2024.12.06",
+      "sortKey": 20241206,
+      "title": "发行第十四张迷你专辑《Strategy》",
+      "description": "主打曲《Strategy》与美国歌手 Megan Thee Stallion 合作。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2025.07.11",
+      "sortKey": 20250711,
+      "title": "发行第四张正规专辑《This Is For》",
+      "description": "主打曲《THIS IS FOR》。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2025.10.10",
+      "sortKey": 20251010,
+      "title": "发行特别专辑《Ten: The Story Goes On》",
+      "description": "纪念出道十周年的第四张特别专辑发行。",
+      "category": "回归"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2026.07.14",
+      "sortKey": 20260714,
+      "title": "报道称 Tzuyu 未与 JYP 续约",
+      "description": "报道称 Tzuyu 未续约但会继续参加 TWICE 团体活动，JYP 表示仍在与成员讨论续约。",
+      "category": "合约"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2026.08.10",
+      "sortKey": 20260810,
+      "title": "Jeongyeon 签约 VARO Entertainment",
+      "description": "Jeongyeon 宣布离开 JYP，与 VARO Entertainment 签订专属合约，并强调仍是 TWICE 成员。",
+      "category": "合约"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2026.08.13",
+      "sortKey": 20260813,
+      "title": "Chaeyoung 成立个人厂牌 LIL FANTASY",
+      "description": "Chaeyoung 宣布不与 JYP 续约，成立独立厂牌 LIL FANTASY，仍继续 TWICE 活动。",
+      "category": "合约"
+    },
+    {
+      "ownerType": "GROUP",
+      "ownerId": 4,
+      "dateText": "2026.10.21",
+      "sortKey": 20261021,
+      "title": "Jihyo 成立个人公司 EMITHAUS",
+      "description": "Jihyo 宣布离开 JYP 并成立个人公司 EMITHAUS，重申仍是 TWICE 成员。",
+      "category": "合约"
     }
   ]
 }

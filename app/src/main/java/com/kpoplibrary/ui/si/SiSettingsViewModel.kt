@@ -3,7 +3,7 @@ package com.kpoplibrary.ui.si
 import android.app.Application
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import androidx.compose.ui.graphics.ImageBitmap
+import com.google.zxing.common.BitMatrix
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.kpoplibrary.si.SiConfigurationException
@@ -63,7 +63,7 @@ sealed interface SiSettingsUiState {
 sealed interface SiPairingUiState {
     data object Idle : SiPairingUiState
     data object Starting : SiPairingUiState
-    data class Ready(val qrCode: ImageBitmap?, val expiresAt: Long) : SiPairingUiState
+    data class Ready(val qrCode: BitMatrix, val expiresAt: Long) : SiPairingUiState
     data object Receiving : SiPairingUiState
     data object Success : SiPairingUiState
     data object NoNetwork : SiPairingUiState
@@ -214,8 +214,16 @@ class SiSettingsViewModel(app: Application) : AndroidViewModel(app) {
                         _pairingState.value = SiPairingUiState.Timeout
                     },
                 )
+                val matrix = QrCodeGenerator.encode(info.url)
+                if (matrix == null) {
+                    pairingServer.stop()
+                    server = null
+                    pairingActive = false
+                    _pairingState.value = SiPairingUiState.Error
+                    return@launch
+                }
                 _pairingState.value = SiPairingUiState.Ready(
-                    qrCode = QrCodeGenerator.generate(info.url),
+                    qrCode = matrix,
                     expiresAt = info.expiresAt,
                 )
             } catch (_: Exception) {
