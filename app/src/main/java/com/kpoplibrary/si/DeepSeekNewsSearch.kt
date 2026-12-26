@@ -76,6 +76,17 @@ internal fun newsUrl(raw: String?): String? {
         if (query.isEmpty()) "" else "?$query"
 }
 
+/** Keep the query-specific snippet even when the long summary starts with boilerplate. */
+internal fun sourceExcerpt(vararg fields: String?): String = buildString {
+    for (field in fields) {
+        val text = field?.trim()?.takeIf { it.isNotEmpty() } ?: continue
+        if (contains(text)) continue
+        if (isNotEmpty()) append('\n')
+        append(text.take(300 - length))
+        if (length == 300) break
+    }
+}
+
 internal object SiNewsSourceWindow {
     fun news(sources: List<SiNewsSource>, now: Instant, zone: ZoneId): List<SiNewsSource> =
         valid(sources, SiNewsWindow(now, zone), SiNewsFeed.NEWS)
@@ -127,7 +138,7 @@ internal class DeepSeekNewsSearch(private val transport: SiTransport = OkHttpSiT
                     val sources = buildList {
                         for (index in 0 until minOf(10, results.length())) {
                             val item = results.optJSONObject(index)
-                            val time = SiNewsTime.parse(item?.optStringOrNull("date"), zone)
+                            val time = SiNewsTime.publication(item?.optStringOrNull("date"), zone)
                             if (time != null) dated++
                             val url = newsUrl(item?.optStringOrNull("url"))
                             val title = item?.optStringOrNull("title")?.trim()?.takeIf(String::isNotEmpty)?.take(240)
@@ -141,7 +152,7 @@ internal class DeepSeekNewsSearch(private val transport: SiTransport = OkHttpSiT
                             }
                             add(SiNewsSource(
                                 url, title, time.instant,
-                                (item.optStringOrNull("summary") ?: item.optStringOrNull("snippet")).orEmpty().take(300),
+                                sourceExcerpt(item.optStringOrNull("snippet"), item.optStringOrNull("summary")),
                                 time.dateOnly, item.optStringOrNull("site_name")?.take(80),
                                 item.optDouble("rerank_score", 0.0), item.optInt("authority", -1),
                             ))

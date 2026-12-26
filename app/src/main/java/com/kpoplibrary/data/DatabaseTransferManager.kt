@@ -11,6 +11,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.InputStreamReader
+import java.time.LocalDate
 
 data class DatabaseSnapshot(
     val databaseInfo: DatabaseInfo,
@@ -20,7 +21,8 @@ data class DatabaseSnapshot(
     val artistAliases: List<ArtistAlias> = emptyList(),
     val tags: List<Tag>,
     val artistTags: List<ArtistTag>,
-    val timelineEvents: List<TimelineEvent> = emptyList()
+    val timelineEvents: List<TimelineEvent> = emptyList(),
+    val albums: List<AlbumEntry> = emptyList(),
 )
 
 data class DatabaseImportCounts(
@@ -30,7 +32,9 @@ data class DatabaseImportCounts(
     val artistAliases: Int,
     val tags: Int,
     val artistTags: Int,
-    val timelineEvents: Int = 0
+    val timelineEvents: Int = 0,
+    val albums: Int = 0,
+    val tracks: Int = 0,
 )
 
 class DatabaseImportException(message: String, cause: Throwable? = null) :
@@ -50,6 +54,7 @@ object DatabaseSnapshotValidator {
         requireUniquePositiveIds("Artist", snapshot.artists.map(Artist::id))
         requireUniquePositiveIds("Tag", snapshot.tags.map(Tag::id))
         requireUniquePositiveIds("ArtistTag", snapshot.artistTags.map(ArtistTag::id))
+        requireUniquePositiveIds("Album", snapshot.albums.map { it.album.id })
 
         snapshot.companies.forEach {
             if (it.name.isBlank()) invalid("Company ${it.id} 的 name 不能为空")
@@ -73,6 +78,22 @@ object DatabaseSnapshotValidator {
         val groupsById = snapshot.groups.associateBy(Group::id)
         val artistIds = snapshot.artists.mapTo(hashSetOf(), Artist::id)
         val tagIds = snapshot.tags.mapTo(hashSetOf(), Tag::id)
+
+        snapshot.albums.forEach { (album, groupIds, credits) ->
+            val label = "Album ${album.id}"
+            if (album.title.isBlank()) invalid("$label 的 title 不能为空")
+            if (runCatching { LocalDate.parse(album.releaseDate) }.isFailure) {
+                invalid("$label 的 releaseDate 必须是有效的 YYYY-MM-DD 日期")
+            }
+            if (album.tracks.isEmpty() || album.tracks.any(String::isBlank)) {
+                invalid("$label 必须有曲目且歌曲名不能为空")
+            }
+            if (groupIds.isEmpty() && credits.isEmpty()) invalid("$label 缺少所属团体或艺人")
+            requireUniquePositiveIds("$label.groupIds", groupIds)
+            requireUniquePositiveIds("$label.artistIds", credits)
+            groupIds.forEach { if (it !in groupsById) invalid("$label 引用了不存在的 Group $it") }
+            credits.forEach { if (it !in artistIds) invalid("$label 引用了不存在的 Artist $it") }
+        }
 
         snapshot.groups.forEach { group ->
             if (group.companyId !in companyIds) {
@@ -185,7 +206,7 @@ object DatabaseJsonCodec {
                     generationIntl = item.optionalString("generationIntl", path)
                         .takeIf { it.isNotBlank() }
                         ?: DatabaseSeedLoader.deriveIntlGeneration(debutDate),
-                    representativeWorks = item.optionalString("representativeWorks", path),
+                    representativeWorks = readWorks(item, path),
                     description = item.optionalString("description", path),
                     careerStatus = item.optionalString("careerStatus", path).ifBlank { "ACTIVE" },
                     statusDate = item.optionalNullableString("statusDate", path),
@@ -208,7 +229,7 @@ object DatabaseJsonCodec {
                     debutDate = item.optionalString("debutDate", path),
                     groupId = item.optionalLong("groupId", path),
                     companyId = item.requiredLong("companyId", path),
-                    representativeWorks = item.optionalString("representativeWorks", path),
+                    representativeWorks = readWorks(item, path),
                     description = item.optionalString("description", path),
                     chineseName = item.optionalNullableString("chineseName", path),
                     nationality = item.optionalNullableString("nationality", path),
@@ -314,7 +335,8 @@ object DatabaseJsonCodec {
                 artistAliases = artistAliases,
                 tags = tags,
                 artistTags = topLevelRelations,
-                timelineEvents = timelineEvents
+                timelineEvents = timelineEvents,
+                albums = readAlbums(root),
             )
             DatabaseSnapshotValidator.validate(snapshot)
             return snapshot
@@ -327,6 +349,7 @@ object DatabaseJsonCodec {
 
     fun encode(snapshot: DatabaseSnapshot): String {
         DatabaseSnapshotValidator.validate(snapshot)
+        val groupsById = snapshot.groups.associateBy(Group::id)
         return JSONObject().apply {
             put("databaseVersion", snapshot.databaseInfo.databaseVersion)
             put("lastUpdateDate", snapshot.databaseInfo.lastUpdateDate)
@@ -350,7 +373,7 @@ object DatabaseJsonCodec {
                         put("debutDate", group.debutDate)
                         put("generation", group.generation)
                         put("generationIntl", group.generationIntl)
-                        put("representativeWorks", group.representativeWorks)
+                        putWorks(group.representativeWorks)
                         put("description", group.description)
                         put("careerStatus", group.careerStatus)
                         putNullable("statusDate", group.statusDate)
@@ -381,7 +404,7 @@ object DatabaseJsonCodec {
                         put("debutDate", artist.debutDate)
                         putNullable("groupId", artist.groupId)
                         put("companyId", artist.companyId)
-                        put("representativeWorks", artist.representativeWorks)
+                        putWorks(artist.representativeWorks, groupsById[artist.groupWorksId])
                         put("description", artist.description)
                         put("memberStatus", artist.memberStatus)
                         put("lifeStatus", artist.lifeStatus)
@@ -400,6 +423,19 @@ object DatabaseJsonCodec {
                         putNullable("bloodType", artist.bloodType)
                         putNullable("favoriteFruit", artist.favoriteFruit)
                         putNullable("favoriteSnack", artist.favoriteSnack)
+                    })
+                }
+            })
+            put("albums", JSONArray().apply {
+                snapshot.albums.forEach { (album, groups, artists) ->
+                    put(JSONObject().apply {
+                        put("id", album.id)
+                        put("title", album.title)
+                        put("releaseDate", album.releaseDate)
+                        put("type", album.type.name)
+                        put("tracks", JSONArray(album.tracks))
+                        if (groups.isNotEmpty()) put("groupIds", JSONArray(groups))
+                        if (artists.isNotEmpty()) put("artistIds", JSONArray(artists))
                     })
                 }
             })
@@ -449,7 +485,55 @@ object DatabaseJsonCodec {
                     })
                 }
             })
-        }.toString(2)
+        }.toString()
+    }
+
+    internal fun readAlbums(root: JSONObject): List<AlbumEntry> {
+        if (!root.has("albums")) return emptyList()
+        return root.requiredArray("albums", "根对象").mapObjects("Album") { item, path ->
+            val rawType = item.requiredString("type", path)
+            val tracks = item.requiredArray("tracks", path)
+            AlbumEntry(
+                album = Album(
+                    id = item.requiredLong("id", path),
+                    title = singleLineTitle(item.requiredString("title", path)),
+                    releaseDate = item.requiredString("releaseDate", path),
+                    type = AlbumType.entries.find { it.name == rawType }
+                        ?: invalid("$path.type 无效：$rawType"),
+                    tracks = List(tracks.length()) { index ->
+                        val title = tracks.get(index) as? String ?: invalid("$path.tracks[$index] 必须是字符串")
+                        singleLineTitle(title)
+                    },
+                ),
+                groupIds = item.optionalIds("groupIds", path),
+                artistIds = item.optionalIds("artistIds", path),
+            )
+        }
+    }
+
+    private fun JSONObject.optionalIds(key: String, path: String): List<Long> {
+        if (!has(key)) return emptyList()
+        val values = requiredArray(key, path)
+        return List(values.length()) { i ->
+            when (val id = values.get(i)) {
+                is Long -> id
+                is Int -> id.toLong()
+                else -> invalid("$path.$key[$i] 必须是整数")
+            }
+        }
+    }
+
+    internal fun readWorks(item: JSONObject, path: String): List<String> =
+        if (item.has("works")) {
+            item.optionalStringArray("works", path, ::singleLineTitle)
+        } else {
+            parseLegacyWorks(item.optionalString("representativeWorks", path))
+        }
+
+    private fun JSONObject.putWorks(titles: List<String>, group: Group? = null) {
+        put("works", JSONArray(titles))
+        // 兼容只读 representativeWorks 的旧版客户端，当前版本始终以数组为准。
+        put("representativeWorks", (group?.representativeWorks ?: titles).joinToString(","))
     }
 
     private fun JSONObject.requiredArray(key: String, path: String): JSONArray {
@@ -519,7 +603,11 @@ object DatabaseJsonCodec {
         return if (isNull(key)) null else requiredLong(key, path)
     }
 
-    private fun JSONObject.optionalStringArray(key: String, path: String): List<String> {
+    private fun JSONObject.optionalStringArray(
+        key: String,
+        path: String,
+        normalize: (String) -> String = { it.trim() }
+    ): List<String> {
         if (!has(key)) return emptyList()
         val array = optJSONArray(key) ?: invalid("$path.$key 必须是字符串数组")
         val result = ArrayList<String>(array.length())
@@ -529,7 +617,7 @@ object DatabaseJsonCodec {
             if (value !is String) {
                 invalid("$path.$key[$index] 必须是字符串")
             }
-            val trimmed = value.trim()
+            val trimmed = normalize(value)
             if (trimmed.isNotBlank() && seen.add(trimmed)) {
                 result += trimmed
             }
@@ -568,6 +656,12 @@ internal sealed interface DatabaseImportResult {
     data class Changed(val preview: DatabaseImportPreview) : DatabaseImportResult
 }
 
+internal suspend fun LibraryDao.albumEntries(): List<AlbumEntry> {
+    val groups = allAlbumGroups().groupBy(AlbumGroup::albumId, AlbumGroup::groupId)
+    val artists = allAlbumArtists().groupBy(AlbumArtist::albumId, AlbumArtist::artistId)
+    return allAlbums().map { AlbumEntry(it, groups[it.id].orEmpty(), artists[it.id].orEmpty()) }
+}
+
 class DatabaseTransferManager(
     context: Context,
     private val database: LibraryDatabase
@@ -603,7 +697,7 @@ class DatabaseTransferManager(
     private suspend fun readSnapshot(): DatabaseSnapshot? {
         val info = dao.databaseInfoValue() ?: return null
         return DatabaseSnapshot(info, dao.allCompanies(), dao.allGroups(), dao.allArtists(),
-            dao.allArtistAliases(), dao.allTags(), dao.allArtistTags(), dao.allTimelineEvents())
+            dao.allArtistAliases(), dao.allTags(), dao.allArtistTags(), dao.allTimelineEvents(), dao.albumEntries())
     }
 
     private suspend fun createPreview(snapshot: DatabaseSnapshot, custom: Boolean): DatabaseImportPreview {
@@ -629,6 +723,7 @@ class DatabaseTransferManager(
             decision.newId?.let { decision.favorite.copy(targetId = it) }
         }
         dao.deleteAllFavorites()
+        dao.deleteAllAlbums()
         dao.deleteAllArtistTags()
         dao.deleteAllArtistAliases()
         dao.deleteAllTimelineEvents()
@@ -640,6 +735,13 @@ class DatabaseTransferManager(
         dao.insertCompanies(snapshot.companies)
         dao.insertGroups(snapshot.groups)
         dao.insertArtists(snapshot.artists)
+        dao.insertAlbums(snapshot.albums.map(AlbumEntry::album))
+        dao.insertAlbumGroups(snapshot.albums.flatMap { entry ->
+            entry.groupIds.map { AlbumGroup(it, entry.album.id) }
+        })
+        dao.insertAlbumArtists(snapshot.albums.flatMap { entry ->
+            entry.artistIds.map { AlbumArtist(it, entry.album.id) }
+        })
         dao.insertArtistAliases(snapshot.artistAliases.map { it.copy(id = 0) })
         dao.insertTimelineEvents(snapshot.timelineEvents.map { it.copy(id = 0) })
         dao.insertTags(snapshot.tags)
@@ -673,8 +775,10 @@ class DatabaseTransferManager(
                 dao.databaseInfoValue()
             }
             if (current != null && dao.librarySource()?.custom == true) return@withLock null
+            if (current != null && current.databaseVersion >= DatabaseSeedLoader.version(appContext.assets)) {
+                return@withLock null
+            }
             val snapshot = DatabaseSeedLoader.loadSnapshot(appContext.assets)
-            if (current != null && current.databaseVersion >= snapshot.databaseInfo.databaseVersion) return@withLock null
             database.withTransaction {
                 val preview = createPreview(snapshot, custom = false)
                 if (preview.decisions.any { it.action != FavoriteTransferAction.KEEP }) {
@@ -708,5 +812,7 @@ fun DatabaseSnapshot.counts() = DatabaseImportCounts(
     artistAliases = artistAliases.size,
     tags = tags.size,
     artistTags = artistTags.size,
-    timelineEvents = timelineEvents.size
+    timelineEvents = timelineEvents.size,
+    albums = albums.size,
+    tracks = albums.sumOf { it.album.tracks.size },
 )

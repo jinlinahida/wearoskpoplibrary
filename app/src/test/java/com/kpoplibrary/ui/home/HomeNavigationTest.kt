@@ -1,6 +1,5 @@
 package com.kpoplibrary.ui.home
 
-import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -9,7 +8,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -24,6 +22,7 @@ import com.kpoplibrary.data.LibraryStartupState
 import com.kpoplibrary.ui.AppPreferences
 import com.kpoplibrary.ui.LibraryApp
 import com.kpoplibrary.ui.LibraryViewModel
+import com.kpoplibrary.ui.createLibraryComposeRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -37,7 +36,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = LibraryRoomTestApplication::class, sdk = [34], qualifiers = "w192dp-h192dp-round-mdpi")
 class HomeNavigationTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val compose = createLibraryComposeRule()
 
     private fun launch(animations: Boolean = false): LibraryViewModel {
         AppPreferences(compose.activity).apply {
@@ -45,7 +44,9 @@ class HomeNavigationTest {
             persistHapticEnabled(false)
             persistHomeNames(false)
         }
-        val vm = ViewModelProvider(compose.activity)[LibraryViewModel::class.java]
+        // Robolectric 为每个用例新建 Application，避免默认工厂沿用上一轮的偏好设置。
+        val factory = ViewModelProvider.AndroidViewModelFactory(compose.activity.application)
+        val vm = ViewModelProvider(compose.activity, factory)[LibraryViewModel::class.java]
         compose.setContent { LibraryApp(vm, LibraryStartupState.Ready()) {} }
         compose.waitForIdle()
         return vm
@@ -163,8 +164,12 @@ class HomeNavigationTest {
             compose.onNodeWithText(label).assertIsDisplayed().performClick()
         }
         open("设置")
+        open("首页管理")
         open("首页问候")
         assertFalse(AppPreferences(compose.activity).homeGreeting)
+        back()
+        compose.onNodeWithText("首页管理").assertIsDisplayed()
+        compose.onNodeWithText("首页问候已关闭").assertIsDisplayed()
         back()
         hero().assertDoesNotExist()
         compose.onNodeWithText("K-POP Library").assertIsDisplayed()

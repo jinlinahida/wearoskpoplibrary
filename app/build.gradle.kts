@@ -41,6 +41,8 @@ android {
         buildConfig = true
     }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    // Keep the thumbnail archive seekable on the watch.
+    androidResources { noCompress += "zip" }
 
     lint {
         checkReleaseBuilds = false
@@ -97,6 +99,7 @@ dependencies {
     implementation("androidx.wear.compose:compose-foundation:1.6.2")
     implementation("androidx.wear.compose:compose-navigation:1.4.1")
     implementation("androidx.graphics:graphics-shapes:1.0.1")
+    implementation("sh.calvin.reorderable:reorderable:3.1.0")
     implementation("com.google.android.horologist:horologist-compose-layout:0.6.22")
     implementation("androidx.navigation:navigation-compose:2.8.5")
 

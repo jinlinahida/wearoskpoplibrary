@@ -4,8 +4,21 @@ import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiUsage
 import com.kpoplibrary.si.newsUrl
 import com.kpoplibrary.si.optStringOrNull
+import com.kpoplibrary.si.sourceExcerpt
 import org.json.JSONArray
 import org.json.JSONObject
+
+internal fun JSONObject.searchCitation(url: String, previous: SiCitation? = null): SiCitation =
+    SiCitation(
+        url = url,
+        title = optStringOrNull("title") ?: previous?.title,
+        publishedAt = optStringOrNull("published_at") ?: optStringOrNull("publishedAt")
+            ?: optStringOrNull("published_date") ?: optStringOrNull("publishTime")
+            ?: optStringOrNull("date") ?: optStringOrNull("page_age") ?: previous?.publishedAt,
+        snippet = sourceExcerpt(optStringOrNull("cited_text"), optStringOrNull("snippet"),
+            optStringOrNull("summary"), previous?.snippet).ifBlank { null },
+        site = optStringOrNull("site_name")?.take(80) ?: previous?.site,
+    )
 
 /** Returned pages provide dates, only the provider's citation stream decides which URLs were cited. */
 internal class SiSearchMetadata {
@@ -16,15 +29,7 @@ internal class SiSearchMetadata {
     fun addPage(page: JSONObject?) {
         if (page == null) return
         val url = newsUrl(page.optStringOrNull("url") ?: page.optStringOrNull("uri")) ?: return
-        val previous = pages[url]
-        pages[url] = SiCitation(
-            url = url,
-            title = page.optStringOrNull("title") ?: previous?.title,
-            publishedAt = page.optStringOrNull("published_at") ?: page.optStringOrNull("page_age")
-                ?: page.optStringOrNull("publishedAt") ?: previous?.publishedAt,
-            snippet = page.optStringOrNull("snippet")?.take(300) ?: previous?.snippet,
-            site = page.optStringOrNull("site_name") ?: previous?.site,
-        )
+        pages[url] = page.searchCitation(url, pages[url])
     }
 
     fun attach(citation: SiCitation): SiCitation {
@@ -32,7 +37,7 @@ internal class SiSearchMetadata {
         return citation.copy(
             title = source.title ?: citation.title,
             publishedAt = source.publishedAt ?: citation.publishedAt,
-            snippet = source.snippet ?: citation.snippet,
+            snippet = sourceExcerpt(citation.snippet, source.snippet).ifBlank { null },
             site = source.site ?: citation.site,
         )
     }

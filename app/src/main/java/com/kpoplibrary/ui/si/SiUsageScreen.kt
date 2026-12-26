@@ -18,10 +18,11 @@ import com.kpoplibrary.si.SiProviderPresets
 import com.kpoplibrary.si.SiUsageSummary
 import com.kpoplibrary.ui.KPopCard
 import com.kpoplibrary.ui.KPopCardButton
+import com.kpoplibrary.ui.SettingsBackButton
 import com.kpoplibrary.ui.WearList
 
 @Composable
-fun SiUsageScreen(vm: SiSettingsViewModel) {
+fun SiUsageScreen(vm: SiSettingsViewModel, back: () -> Unit) {
     val state by vm.usageState.collectAsStateWithLifecycle()
 
     WearList {
@@ -89,6 +90,7 @@ fun SiUsageScreen(vm: SiSettingsViewModel) {
                 }
             }
         }
+        item(key = "si-usage-back") { SettingsBackButton("返回 SI 设置", back) }
     }
 }
 

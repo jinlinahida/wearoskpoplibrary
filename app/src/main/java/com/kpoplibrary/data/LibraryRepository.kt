@@ -2,10 +2,14 @@ package com.kpoplibrary.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.Period
+import java.util.Locale
 import kotlin.random.Random
 
 class LibraryRepository(private val dao: LibraryDao) {
@@ -22,6 +26,25 @@ class LibraryRepository(private val dao: LibraryDao) {
     fun tag(id: Long): Flow<Tag?> = dao.tag(id)
 
     fun group(id: Long): Flow<Group?> = dao.group(id)
+
+    fun album(id: Long): Flow<Album?> = dao.album(id)
+
+    fun groupDiscography(id: Long): Flow<Discography> =
+        combine(dao.group(id), dao.groupAlbums(id)) { group, albums ->
+            discography(null, group, emptyList(), albums)
+        }.flowOn(Dispatchers.Default)
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    fun artistDiscography(id: Long): Flow<Discography> = dao.artist(id).flatMapLatest { artist ->
+        val groupId = artist?.groupId
+        combine(
+            dao.artistAlbums(id),
+            groupId?.let(dao::group) ?: flowOf(null),
+            groupId?.let(dao::groupAlbums) ?: flowOf(emptyList()),
+        ) { albums, group, groupAlbums ->
+            discography(artist, group, albums, groupAlbums)
+        }
+    }.flowOn(Dispatchers.Default)
 
     fun company(id: Long): Flow<Company?> = dao.company(id)
 
@@ -132,7 +155,7 @@ class LibraryRepository(private val dao: LibraryDao) {
     }
 
     fun eventDaysInMonth(month: Int, kind: String? = null): Flow<Set<Int>> {
-        val monthStr = String.format("%02d", month)
+        val monthStr = String.format(Locale.ROOT, "%02d", month)
         return dao.eventDaysInMonth(monthStr, kind).map { it.toSet() }.flowOn(Dispatchers.Default)
     }
 }
@@ -193,7 +216,7 @@ data class DebutUiModel(
 )
 
 fun getMonthDaysForDate(date: LocalDate = LocalDate.now()): List<String> {
-    val mmDd = String.format("%02d-%02d", date.monthValue, date.dayOfMonth)
+    val mmDd = String.format(Locale.ROOT, "%02d-%02d", date.monthValue, date.dayOfMonth)
     return if (!date.isLeapYear && date.monthValue == 2 && date.dayOfMonth == 28) {
         listOf("02-28", "02-29")
     } else {

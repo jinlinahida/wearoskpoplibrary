@@ -1,6 +1,5 @@
 package com.kpoplibrary.ui.home
 
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +16,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
@@ -35,6 +33,7 @@ import com.kpoplibrary.data.LibraryRoomTestApplication
 import com.kpoplibrary.ui.KPopTheme
 import com.kpoplibrary.ui.LocalRoundMode
 import com.kpoplibrary.ui.ThemeColor
+import com.kpoplibrary.ui.createLibraryComposeRule
 import com.kpoplibrary.ui.home.animation.LinePlayer
 import com.kpoplibrary.ui.home.animation.LineProgram
 import com.kpoplibrary.ui.home.greeting.GreetingContext
@@ -57,7 +56,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(application = LibraryRoomTestApplication::class, sdk = [34], qualifiers = "zh-rCN-w240dp-h240dp-notround-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GreetingLayoutTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val compose = createLibraryComposeRule()
 
     @Test
     fun measuredChineseNamesAndEmojiFitAsWholeLinesOnRoundAndSquareWatches() {

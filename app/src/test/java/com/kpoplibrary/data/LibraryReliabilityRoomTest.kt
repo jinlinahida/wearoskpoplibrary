@@ -47,6 +47,8 @@ class LibraryReliabilityRoomTest {
         val artists = bundled.artists.filter { it.id == 1L || it.id == 2L }
         return bundled.copy(
             artists = artists,
+            albums = emptyList(),
+            timelineEvents = emptyList(),
             artistAliases = emptyList(),
             tags = emptyList(),
             artistTags = emptyList()
@@ -253,6 +255,9 @@ class LibraryReliabilityRoomTest {
     @Test
     fun versionEightMigratesToProfileFieldsAndTimeline() = checkMigration(8)
 
+    @Test
+    fun versionNineMigratesToAlbums() = checkMigration(9)
+
     private fun checkMigration(version: Int) = runBlocking {
         val schema = sequenceOf("schemas", "app/schemas").map {
             java.io.File(it, "com.kpoplibrary.data.LibraryDatabase/$version.json")
@@ -291,7 +296,7 @@ class LibraryReliabilityRoomTest {
             if (version == 7) {
                 migrated.libraryDao().insertGroups(listOf(
                     Group(1, "Group", "그룹", GroupType.GIRL, 1, "2026-01-01", "6",
-                        representativeWorks = "Song", description = "Desc",
+                        representativeWorks = listOf("Song"), description = "Desc",
                         fandomName1 = "S2U", fandomName2 = "哈啾")
                 ))
                 assertEquals("S2U/哈啾", migrated.libraryDao().allGroups().single().fandomDisplayName)

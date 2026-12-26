@@ -12,6 +12,24 @@ import java.time.ZoneId
 @RunWith(RobolectricTestRunner::class)
 class DeepSeekNewsSearchTest {
     @Test
+    fun providerTimestampsAndDateOnlyMetadataRespectTheDeviceZone() {
+        val zone = ZoneId.of("Asia/Shanghai")
+        val instant = Instant.parse("2026-12-13T03:50:00Z")
+        for (field in listOf(
+            "  2026-12-13T11:50:00+08:00  ", "Sun, 13 Dec 2026 03:50:00 GMT",
+            instant.epochSecond.toString(), instant.toEpochMilli().toString(),
+        )) assertEquals(SiNewsTime(instant), SiNewsTime.publication(field, zone))
+        for (field in listOf("2026-12-13", "Dec 13, 2026", "December 13, 2026")) {
+            assertEquals(SiNewsTime(Instant.parse("2026-12-12T16:00:00Z"), dateOnly = true),
+                SiNewsTime.publication(field, zone))
+        }
+        for (bad in listOf("yesterday", "2 hours ago", "Feb 29, 2026", "2026-12-13 20:30:45", "", null)) {
+            assertEquals(null, SiNewsTime.publication(bad, zone))
+        }
+        assertEquals(null, SiNewsTime.parse(instant.epochSecond.toString(), zone))
+    }
+
+    @Test
     fun respectsLocalCalendarAndFortyEightHourBoundaries() {
         val now = Instant.parse("2026-12-13T06:00:00Z")
         fun source(date: String) = SiNewsSource("https://example.com/$date", "title", Instant.parse(date), "")

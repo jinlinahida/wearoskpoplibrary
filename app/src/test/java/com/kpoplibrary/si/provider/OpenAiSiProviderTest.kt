@@ -4,6 +4,7 @@ import com.kpoplibrary.si.FakeSiTransport
 import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiErrorCode
 import com.kpoplibrary.si.SiEvent
+import com.kpoplibrary.si.SiFeature
 import com.kpoplibrary.si.SiFinishReason
 import com.kpoplibrary.si.SiNativeState
 import com.kpoplibrary.si.SiProfile
@@ -60,6 +61,24 @@ class OpenAiSiProviderTest {
         assertTrue(http.body.contains("\"web_search\""))
         assertTrue(http.body.contains("\"max_output_tokens\":500"))
         assertFalse(http.body.contains("secret-key"))
+    }
+
+    @Test
+    fun newsRequestsIncludeSearchSourcesAndOnlyUseCitedPages() = runBlocking {
+        transport.enqueue(body = """
+            data: {"type":"response.output_text.delta","delta":"Hello"}
+
+            data: {"type":"response.output_text.annotation.added","annotation":{"type":"url_citation","url":"https://example.com/a","title":"A"}}
+
+            data: {"type":"response.completed","response":{"output":[{"type":"web_search_call","status":"completed","action":{"sources":[{"url":"https://example.com/a","title":"Original","published_date":"2026-12-13","snippet":"Direct source text"},{"url":"https://example.com/unrelated","date":"2026-12-10"}]}}]}}
+
+        """.trimIndent())
+        val result = provider.stream(request().copy(feature = SiFeature.NEWS))
+            .toList().filterIsInstance<SiEvent.Completed>().single()
+        val body = JSONObject(transport.requests.single().body)
+        assertEquals("web_search_call.action.sources", body.getJSONArray("include").getString(0))
+        assertEquals(SiCitation("https://example.com/a", "Original", "2026-12-13", "Direct source text"),
+            result.citations.single())
     }
 
     @Test

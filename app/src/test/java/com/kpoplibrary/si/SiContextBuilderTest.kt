@@ -18,7 +18,7 @@ class SiContextBuilderTest {
         debutDate = "2008-09-18",
         groupId = 2L,
         companyId = 3L,
-        representativeWorks = "Palette",
+        representativeWorks = listOf("Palette"),
         description = "创作歌手简介",
         chineseName = "李知恩",
         nationality = "韩国",
@@ -44,7 +44,7 @@ class SiContextBuilderTest {
         companyId = 3L,
         debutDate = "2010-01-01",
         generation = "3",
-        representativeWorks = "团体代表作",
+        representativeWorks = listOf("团体代表作"),
         description = "团体简介",
         careerStatus = "DISBANDED",
     )

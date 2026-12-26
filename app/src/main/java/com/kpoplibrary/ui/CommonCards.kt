@@ -8,17 +8,19 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -30,11 +32,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonColors
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.MaterialTheme
 
 /**
  * 手表端平滑走马灯修饰符：**只用于列表行里的一行式名称**，详情正文不要用它。
@@ -218,5 +224,29 @@ fun KPopCard(
         contentAlignment = contentAlignment,
     ) {
         content()
+    }
+}
+
+/** 日期和设置摘要需要同时读完两行，短标签随可用宽度调整字号，无需等待滚动。 */
+@Composable
+internal fun CompactCardLabels(
+    title: String,
+    subtitle: String,
+    heading: TextStyle,
+    modifier: Modifier = Modifier,
+    align: TextAlign = TextAlign.Start,
+) {
+    val caption = MaterialTheme.typography.bodySmall
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        BasicText(
+            text = title, modifier = Modifier.fillMaxWidth(),
+            style = heading.copy(color = Color.White, textAlign = align),
+            maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, heading.fontSize, .5.sp),
+        )
+        BasicText(
+            text = subtitle, modifier = Modifier.fillMaxWidth(),
+            style = caption.copy(color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align),
+            maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, caption.fontSize, .5.sp),
+        )
     }
 }

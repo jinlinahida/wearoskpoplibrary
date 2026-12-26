@@ -1,6 +1,5 @@
 package com.kpoplibrary.ui.si
 
-import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -10,7 +9,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,6 +28,7 @@ import com.kpoplibrary.si.sseTextBody
 import com.kpoplibrary.ui.KPopTheme
 import com.kpoplibrary.ui.ThemeColor
 import com.kpoplibrary.ui.WearTextField
+import com.kpoplibrary.ui.createLibraryComposeRule
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -43,7 +42,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class SiScreensTest {
     @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
+    val compose = createLibraryComposeRule()
 
     @Test
     fun `guide card shows title body and opens settings`() {

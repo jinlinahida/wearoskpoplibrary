@@ -73,6 +73,29 @@ internal class SiNewsParser(
 
     private fun reject(reason: SiNewsRejection): Nothing = throw RejectedNews(reason)
 
+    /** A publisher's own dated release headline can stand alone when the model returned no items. */
+    fun officialReleaseHeadlines(): List<SiNewsItem> = candidates.mapNotNull { (id, source) ->
+        val title = source.title.trim()
+        if (!id.startsWith("N") || source.type != SiNewsSourceType.OFFICIAL ||
+            !window.contains(source.publishedAt, SiNewsFeed.NEWS) || title.length !in 6..80 ||
+            title.contains("://") || dates(title).isNotEmpty() ||
+            listOf(retrospective, planned, unreliable, forbidden, privateSubject, seriousAccusation, denial,
+                pendingResponse, uncertainHeadline).any { it.containsMatchIn(source.text) }
+        ) return@mapNotNull null
+        val group = audience.headlineGroup(title) ?: return@mapNotNull null
+        val action = title.drop(group.length).trim()
+        if (!releaseToday.containsMatchIn(action)) return@mapNotNull null
+        val reference = source.reference(id)
+        val day = source.publishedAt.atZone(window.zone).toLocalDate()
+        val progress = SiNewsTime(day.atStartOfDay(window.zone).toInstant(), dateOnly = true)
+        val subjects = listOf(group)
+        if (checkRelease(source, subjects, title, progress) != null) return@mapNotNull null
+        SiNewsItem(
+            subjects, "发行", action, "回归速报", setOf(SiNewsFeed.NEWS), SiNewsStatus.CONFIRMED,
+            title, SiNewsParagraph("官方发布 · 标题原文", listOf(reference)), progress,
+        )
+    }
+
     // Only complete top-level records inside the items array may survive a truncated response.
     private fun completeRecords(text: String): List<JSONObject> {
         val prefix = Regex("""^\{\s*"items"\s*:\s*\[""").find(text) ?: return emptyList()
@@ -285,11 +308,14 @@ internal class SiNewsParser(
         val actions = clauses.filter { release.containsMatchIn(it) || announcement.containsMatchIn(it) }
         if (actions.isEmpty()) return SiNewsRejection.SOURCE
         val currentAnnouncement = actions.any { clause ->
-            announcement.containsMatchIn(clause) && !retrospective.containsMatchIn(clause) &&
-                (announcedToday.containsMatchIn(clause) && eventDate == published ||
-                    (!planned.containsMatchIn(clause) && dates(clause).any {
+            if (retrospective.containsMatchIn(clause)) return@any false
+            // In “12月13日宣布将于1月12日发行”, only the second date is a schedule.
+            val announcementPart = planned.find(clause)?.let { clause.take(it.range.first) } ?: clause
+            announcement.containsMatchIn(announcementPart) &&
+                (announcedToday.containsMatchIn(announcementPart) && eventDate == published ||
+                    dates(announcementPart).any {
                         it.day != null && it.interval(eventDate.year, published.year)?.start == eventDate
-                    }))
+                    })
         }
         if (currentAnnouncement) return null
         if (clauses.any { retrospective.containsMatchIn(it) }) return SiNewsRejection.EXPIRED
@@ -324,12 +350,23 @@ internal class SiNewsParser(
 
     private companion object {
         val whitespace = Regex("\\s+")
+        val uncertainHeadline = Regex(
+            "网传|传闻|未确认|取消|推迟|延期|计划|将发布|即将|否認|疑似|猜测|传言|[?？]|不再|并未|" +
+                "rumou?r|speculat|cancel|postpone|delay|alleged|expected|\\bwill\\b|추측|루머|취소|연기",
+            RegexOption.IGNORE_CASE,
+        )
+        private const val releaseWork = "(?:新歌|新曲|新单曲|单曲|新专辑|专辑|迷你专辑)"
+        // The action and relative date must occur together in the title. Publication alone never suffices.
+        val releaseToday = Regex(
+            """^(?:(?:今天|今日)(?:正式|惊喜)?(?:发行|发布|推出|公开)(?:了)?$releaseWork\s*《[^》]+》|오늘\s*(?:신곡|새 앨범|싱글).{1,40}발매|today (?:releases?|drops?) (?:a )?(?:new )?(?:single|album|EP)\b.+)""",
+            RegexOption.IGNORE_CASE,
+        )
         val forbidden = Regex("匿名爆料|匿名截图|私联|住址|私生饭|跟踪行程|开盒|隐私泄露|全网热议|未成年.{0,12}(恋情|交往|私生活)")
         val privateSubject = Regex("恋爱|恋情|绯闻|交往|约会|私生活|婚变|出轨")
         val publicActivity = Regex("回归|发行|合作|预告|活动|舞台|演出|海报|节目|曲目|巡演|签售|代言|出道|造型|物料|专辑|单曲|新歌|阵容")
         val seriousAccusation = Regex("犯罪|偷税|霸凌|性侵|吸毒|诈骗|贿赂|暴力|骚扰|虐待")
         val unreliable = Regex("匿名爆料|搬运截图|匿名投稿|网传截图|anonymous tip|匿名举报|익명 제보", RegexOption.IGNORE_CASE)
-        val release = Regex("回归|发布|预告|发行|新歌|曲目|컴백|공개|발매|티저|release|comeback|teaser|tracklist|drops?", RegexOption.IGNORE_CASE)
+        val release = Regex("回归|发布|预告|发行|新歌|曲目|(?:推出|公开)了?$releaseWork|컴백|공개|발매|티저|release|comeback|teaser|tracklist|drops?", RegexOption.IGNORE_CASE)
         val unconfirmed = Regex("未获确认|未证实|未经证实|未确认|尚未官宣")
         val correction = Regex("照常|如期|全员出席|无变动|未变|属误会|排版错误")
         val denial = Regex("否认|辟谣|澄清不实|不属实|并非|更正|撤回|不实|误传|denie[sd]|denial|refut|false|correction|부인|사실무근|정정|사실이 아", RegexOption.IGNORE_CASE)

@@ -1,16 +1,14 @@
 package com.kpoplibrary.ui.si
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -19,14 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,6 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
@@ -42,15 +34,19 @@ import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiNewsDigest
 import com.kpoplibrary.si.SiNewsFeed
 import com.kpoplibrary.si.SiNewsFeedResult
+import com.kpoplibrary.si.SiNewsFeedState
 import com.kpoplibrary.si.SiNewsItem
 import com.kpoplibrary.si.SiNewsParagraph
 import com.kpoplibrary.si.SiNewsStage
 import com.kpoplibrary.si.SiNewsStatus
 import com.kpoplibrary.si.SiNewsTime
 import com.kpoplibrary.ui.DaysMatterClock
+import com.kpoplibrary.ui.GlassTabs
+import com.kpoplibrary.ui.GlassTabsHeader
 import com.kpoplibrary.ui.KPopCard
 import com.kpoplibrary.ui.KPopCardButton
 import com.kpoplibrary.ui.WearList
+import com.kpoplibrary.ui.rememberHeaderListState
 import java.net.URI
 import java.time.LocalDate
 import java.time.ZoneId
@@ -105,9 +101,13 @@ internal fun SiNewsList(
     val digest = state.digestOrNull()
     val zone = digest?.zone ?: ZoneId.systemDefault()
     val stories = digest?.sorted(tab).orEmpty()
+    val hasTabs = state == SiNewsUiState.Empty || state is SiNewsUiState.Ready ||
+        state is SiNewsUiState.Error || state is SiNewsUiState.Refreshing
     positions.SaveableStateProvider(tab?.name ?: "ALL") {
-        WearList {
-            item(key = "header") { ListHeader { Text(stringResource(R.string.si_news_title)) } }
+        // 刷新按钮在列表底部。给进度和结果独立的位置，避免更新后停在底部错过第一条。
+        val listState = key(hasTabs, state is SiNewsUiState.Refreshing) { rememberHeaderListState() }
+        WearList(state = listState) {
+            if (!hasTabs) item(key = "header") { ListHeader { Text(stringResource(R.string.si_news_title)) } }
             when (state) {
                 SiNewsUiState.Loading -> item { Text(stringResource(R.string.si_loading)) }
                 SiNewsUiState.NoProfile -> item {
@@ -129,7 +129,6 @@ internal fun SiNewsList(
                     )
                 }
                 else -> {
-                    item(key = "tabs") { FeedTabs(tab) { tab = it } }
                     item(key = "scope") {
                         val scope = stringResource(when (filter) {
                             "GIRL" -> R.string.si_news_girls
@@ -142,8 +141,9 @@ internal fun SiNewsList(
                             tab == null -> stringResource(R.string.si_news_last_refresh, scope, hours.format(updated.atZone(zone)))
                             else -> stringResource(R.string.si_news_updated, scope, hours.format(updated.atZone(zone)))
                         }
-                        Caption(label)
+                        GlassTabsHeader(stringResource(R.string.si_news_title), label)
                     }
+                    item(key = "tabs") { FeedTabs(tab) { tab = it } }
                     if (state is SiNewsUiState.Refreshing) {
                         item(key = "progress") {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -164,39 +164,18 @@ internal fun SiNewsList(
                         if (state is SiNewsUiState.Error) item(key = "error") {
                             Caption(state.error.message, MaterialTheme.colorScheme.error)
                         }
-                        item(key = "cost") {
-                            Caption(stringResource(if (official) R.string.si_news_official_hint else R.string.si_news_refresh_hint))
-                        }
-                        item(key = "refresh") {
-                            KPopCardButton(modifier = Modifier.fillMaxWidth(), onClick = refresh) {
-                                Text(stringResource(if (state is SiNewsUiState.Error) R.string.si_retry else R.string.si_news_refresh))
-                            }
-                        }
-                        digest?.groups?.forEach { (feed, group) ->
-                            if (tab == null || tab == feed) {
-                                val hasStories = stories.any { feed in it.feeds }
-                                if (group.failure != null) item(key = "failure-$feed") {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        val label = if (group.result == SiNewsFeedResult.UNVERIFIED)
-                                            R.string.si_news_unverified else R.string.si_news_failed
-                                        Caption(stringResource(label, feed.label(), group.failure), MaterialTheme.colorScheme.error)
-                                        if (hasStories) group.updatedAt?.let {
-                                            Caption(stringResource(R.string.si_news_previous, hours.format(it.atZone(zone))))
-                                        }
-                                    }
-                                } else if (!hasStories) item(key = "empty-$feed") {
-                                    Caption(stringResource(if (feed == SiNewsFeed.NEWS) R.string.si_news_no_news
-                                        else R.string.si_news_no_discussion))
-                                } else if (group.result == SiNewsFeedResult.NO_NEW_ITEMS) item(key = "retained-$feed") {
-                                    group.updatedAt?.let {
-                                        Caption(stringResource(R.string.si_news_retained, feed.label(), hours.format(it.atZone(zone))))
-                                    }
-                                }
-                            }
-                        }
+                        // 沿用提示紧邻对应的第一张卡。空分组的提示排在其他分组的内容之后。
+                        val pending = digest?.groups.orEmpty().filterKeys { tab == null || it == tab }.toMutableMap()
                         stories.forEach { story ->
+                            for (feed in story.feeds) {
+                                pending.remove(feed)?.let { feedNotice(feed, it, true, zone) }
+                            }
                             item(key = story.eventId) {
-                                KPopCard(Modifier.fillMaxWidth(), onClick = { openDetail(story.routeKey()) }) {
+                                KPopCard(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onClick = { openDetail(story.routeKey()) },
+                                    innerPaddingValues = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         StatusLine(story, zone)
                                         Text(story.title, style = MaterialTheme.typography.labelMedium,
@@ -205,10 +184,41 @@ internal fun SiNewsList(
                                 }
                             }
                         }
+                        pending.forEach { (feed, group) -> feedNotice(feed, group, false, zone) }
+                        item(key = "cost") {
+                            Caption(stringResource(if (official) R.string.si_news_official_hint else R.string.si_news_refresh_hint))
+                        }
+                        item(key = "refresh") {
+                            KPopCardButton(modifier = Modifier.fillMaxWidth(), onClick = refresh) {
+                                Text(stringResource(if (state is SiNewsUiState.Error) R.string.si_retry else R.string.si_news_refresh))
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+private fun ScalingLazyListScope.feedNotice(
+    feed: SiNewsFeed,
+    group: SiNewsFeedState,
+    hasStories: Boolean,
+    zone: ZoneId,
+) {
+    if (group.failure != null) item(key = "failure-$feed") {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            val label = if (group.result == SiNewsFeedResult.UNVERIFIED)
+                R.string.si_news_unverified else R.string.si_news_failed
+            Caption(stringResource(label, feed.label(), group.failure), MaterialTheme.colorScheme.error)
+            if (hasStories) group.updatedAt?.let {
+                Caption(stringResource(R.string.si_news_previous, hours.format(it.atZone(zone))))
+            }
+        }
+    } else if (!hasStories) item(key = "empty-$feed") {
+        Caption(stringResource(if (feed == SiNewsFeed.NEWS) R.string.si_news_no_news else R.string.si_news_no_discussion))
+    } else if (group.result == SiNewsFeedResult.NO_NEW_ITEMS && group.updatedAt != null) item(key = "retained-$feed") {
+        Caption(stringResource(R.string.si_news_retained, feed.label(), hours.format(group.updatedAt.atZone(zone))))
     }
 }
 
@@ -219,53 +229,14 @@ private fun SiNewsFeed?.label(): String = stringResource(when (this) {
     SiNewsFeed.DISCUSSION -> R.string.si_news_gossip
 })
 
-@Composable
-internal fun FeedTabs(current: SiNewsFeed?, select: (SiNewsFeed?) -> Unit) {
-    val feeds = listOf(null, SiNewsFeed.NEWS, SiNewsFeed.DISCUSSION)
-    val labels = feeds.map { it.label() }
-    val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
-    val measurer = rememberTextMeasurer()
-    val width = with(LocalDensity.current) {
-        // Allow two full-width CJK characters even when the system is still resolving fallback fonts.
-        maxOf((style.fontSize * 2f).toDp(), labels.maxOf { measurer.measure(it, style).size.width }.toDp())
-    }
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if ((width + 14.dp) * 3 + 8.dp <= maxWidth) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                feeds.forEach { feed ->
-                    FeedChoice(feed.label(), feed == current, Modifier.weight(1f)) { select(feed) }
-                }
-            }
-        } else if (!expanded) {
-            FeedChoice("${current.label()} ▾", true, Modifier.fillMaxWidth()) { expanded = true }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                feeds.forEach { feed ->
-                    FeedChoice(feed.label(), feed == current, Modifier.fillMaxWidth()) {
-                        expanded = false
-                        select(feed)
-                    }
-                }
-            }
-        }
-    }
-}
+private val newsTabs = listOf(null, SiNewsFeed.NEWS, SiNewsFeed.DISCUSSION)
 
 @Composable
-private fun FeedChoice(label: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    KPopCard(
-        modifier.heightIn(min = 40.dp).semantics { selected = active; role = Role.Tab },
-        onClick = onClick,
-        backgroundColor = if (active) colors.primary else colors.surfaceContainer,
-        contentAlignment = Alignment.Center,
-        innerPaddingValues = PaddingValues(horizontal = 4.dp, vertical = 7.dp),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1,
-            color = if (active) colors.onPrimary else colors.onSurface,
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
-    }
+internal fun FeedTabs(
+    current: SiNewsFeed?,
+    select: (SiNewsFeed?) -> Unit,
+) {
+    GlassTabs(newsTabs.map { it.label() }, newsTabs.indexOf(current)) { select(newsTabs[it]) }
 }
 
 @Composable

@@ -68,7 +68,7 @@ class SiNewsViewModel internal constructor(
     private val groupType: StateFlow<String?> = MutableStateFlow(null),
     private val now: () -> Instant = Instant::now,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
-    private val audienceFor: suspend (String) -> SiNewsAudience = {
+    private val audienceFor: suspend (String?) -> SiNewsAudience = {
         SiNewsAudience.load(LibraryDatabase.get(app).libraryDao(), it)
     },
 ) : AndroidViewModel(app) {
@@ -136,7 +136,7 @@ class SiNewsViewModel internal constructor(
                     _state.value = SiNewsUiState.SearchUnsupported
                     return@launch
                 }
-                val localAudience = if (scope == null) SiNewsAudience(null) else audienceFor(scope)
+                val localAudience = audienceFor(scope)
                 val loaded = try {
                     cacheStore.loadToday(window())?.takeIf { it.matches(active, scope) }
                 } catch (cancelled: CancellationException) {

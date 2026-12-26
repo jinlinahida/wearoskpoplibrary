@@ -3,7 +3,6 @@ package com.kpoplibrary.ui.home
 import android.content.Context
 import android.os.PowerManager
 import android.view.Display
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -11,7 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.wear.compose.foundation.LocalReduceMotion
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
@@ -23,6 +21,7 @@ import com.kpoplibrary.ui.KPopTheme
 import com.kpoplibrary.ui.LocalAnimationsEnabled
 import com.kpoplibrary.ui.ThemeColor
 import com.kpoplibrary.ui.WearList
+import com.kpoplibrary.ui.createLibraryComposeRule
 import com.kpoplibrary.ui.home.animation.LinePlayer
 import com.kpoplibrary.ui.home.animation.LineProgram
 import com.kpoplibrary.ui.home.greeting.GreetingContext
@@ -40,7 +39,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = LibraryRoomTestApplication::class, sdk = [34], qualifiers = "w192dp-h192dp-round-mdpi")
 class HomeMotionTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val compose = createLibraryComposeRule()
 
     @Test
     fun onlyVisibleInteractiveHomeTicksAndResumesWithoutResetting() {

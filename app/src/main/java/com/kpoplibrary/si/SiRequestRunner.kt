@@ -166,6 +166,7 @@ class SiRequestRunner(
                     maxOutputTokens = spec.maxOutputTokens,
                     timeoutMs = spec.timeoutMs,
                     history = spec.history,
+                    feature = spec.feature,
                 )
             ).collect { event ->
                 if (event is SiEvent.Completed) {

@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.util.Locale
 
 class DaysMatterTest {
 
@@ -51,6 +52,18 @@ class DaysMatterTest {
     }
 
     @Test
+    fun calendarQueriesAlwaysUseTheAsciiDigitsStoredInTheDatabase() {
+        val category = Locale.Category.FORMAT
+        val previous = Locale.getDefault(category)
+        try {
+            Locale.setDefault(category, Locale.forLanguageTag("ar-EG-u-nu-arab"))
+            assertEquals(listOf("08-31"), getMonthDaysForDate(LocalDate.of(2026, 8, 31)))
+        } finally {
+            Locale.setDefault(category, previous)
+        }
+    }
+
+    @Test
     fun daysMatterUiStateProperties() {
         val emptyState = DaysMatterUiState(isLoaded = true)
         assertTrue(emptyState.isEmpty)
@@ -68,7 +81,7 @@ class DaysMatterTest {
         )
 
         val stateWithFav = DaysMatterUiState(
-            dateText = "10月2日 · 星期五",
+            date = LocalDate.of(2026, 10, 2),
             birthdays = listOf(birthdayItem),
             isLoaded = true,
             isToday = false

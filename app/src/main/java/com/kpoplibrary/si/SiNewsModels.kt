@@ -7,6 +7,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.ResolverStyle
+import java.util.Locale
 import java.util.UUID
 
 enum class SiNewsFeed { NEWS, DISCUSSION }
@@ -23,6 +26,27 @@ data class SiNewsTime(val instant: Instant, val dateOnly: Boolean = false) {
         if (dateOnly) instant.atZone(zone).toLocalDate().toString() else instant.toString()
 
     companion object {
+        private val shortDates = listOf("MMM d, uuuu", "MMMM d, uuuu").map {
+            DateTimeFormatter.ofPattern(it, Locale.ENGLISH).withResolverStyle(ResolverStyle.STRICT)
+        }
+
+        /** Only provider metadata can use these formats. Never infer publication from a model's text. */
+        internal fun publication(value: String?, zone: ZoneId): SiNewsTime? {
+            val raw = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+            parse(raw, zone)?.let { return it }
+            if (raw.length in setOf(10, 13) && raw.all { it in '0'..'9' }) {
+                val number = raw.toLong()
+                return SiNewsTime(if (raw.length == 10) Instant.ofEpochSecond(number) else Instant.ofEpochMilli(number))
+            }
+            for (format in shortDates) {
+                val day = runCatching { LocalDate.parse(raw, format) }.getOrNull() ?: continue
+                return SiNewsTime(day.atStartOfDay(zone).toInstant(), dateOnly = true)
+            }
+            return runCatching {
+                SiNewsTime(OffsetDateTime.parse(raw, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant())
+            }.getOrNull()
+        }
+
         fun parse(value: String?, zone: ZoneId): SiNewsTime? {
             if (value.isNullOrBlank()) return null
             return runCatching {

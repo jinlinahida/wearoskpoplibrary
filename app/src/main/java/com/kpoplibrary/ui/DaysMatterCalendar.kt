@@ -10,8 +10,13 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
+
+private val localLabel = DateTimeFormatter.ofPattern("M月d日 · EEEE", Locale.SIMPLIFIED_CHINESE)
+private val otherYearLabel = DateTimeFormatter.ofPattern("yyyy年M月d日", Locale.SIMPLIFIED_CHINESE)
 
 internal data class DaysMatterCalendar(
     val today: LocalDate,
@@ -19,6 +24,9 @@ internal data class DaysMatterCalendar(
     val month: YearMonth = YearMonth.from(today),
     val followsToday: Boolean = true
 ) {
+    val dateLabel: String
+        get() = selected.format(if (selected.year == today.year) localLabel else otherYearLabel)
+
     fun updateToday(date: LocalDate): DaysMatterCalendar = when {
         date == today -> this
         followsToday -> DaysMatterCalendar(date)

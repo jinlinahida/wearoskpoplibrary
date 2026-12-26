@@ -49,14 +49,41 @@ interface LibraryDao {
     @Query("SELECT a.id, a.name FROM artists a INNER JOIN artist_tags at ON at.artistId = a.id WHERE at.tagId = :tagId AND (:kind IS NULL OR a.groupId IN (SELECT id FROM groups WHERE type = :kind)) ORDER BY a.name")
     fun artistsByTag(tagId: Long, kind: String? = null): Flow<List<ArtistLinkItem>>
     @Query("SELECT * FROM groups WHERE id = :id") fun group(id: Long): Flow<Group?>
+    @Query("SELECT * FROM albums WHERE id = :id") fun album(id: Long): Flow<Album?>
+    @Query(
+        """
+        SELECT a.* FROM albums a JOIN album_groups g ON g.albumId = a.id
+        WHERE g.groupId = :groupId
+        ORDER BY a.type = 'SINGLE', a.title LIKE '%remix%', a.releaseDate DESC, a.id DESC
+        """
+    )
+    fun groupAlbums(groupId: Long): Flow<List<Album>>
+    @Query(
+        """
+        SELECT a.* FROM albums a JOIN album_artists ar ON ar.albumId = a.id
+        WHERE ar.artistId = :artistId
+        ORDER BY a.type = 'SINGLE', a.title LIKE '%remix%', a.releaseDate DESC, a.id DESC
+        """
+    )
+    fun artistAlbums(artistId: Long): Flow<List<Album>>
     @Query("SELECT * FROM companies WHERE id = :id") fun company(id: Long): Flow<Company?>
     @Query("SELECT id, name FROM artists WHERE groupId = :groupId ORDER BY name") fun members(groupId: Long): Flow<List<ArtistLinkItem>>
     @Query("SELECT id, name FROM groups WHERE companyId = :companyId AND (:kind IS NULL OR type = :kind) ORDER BY name") fun companyGroups(companyId: Long, kind: String? = null): Flow<List<GroupLinkItem>>
     @Query("SELECT * FROM database_info WHERE id = 1") fun databaseInfo(): Flow<DatabaseInfo?>
     @Query("SELECT * FROM database_info WHERE id = 1") suspend fun databaseInfoValue(): DatabaseInfo?
+    @Query("SELECT id, name, koreanName, type FROM groups")
+    suspend fun groupNames(): List<GroupNames>
+    @Query("SELECT id, name, koreanName, chineseName, groupId FROM artists")
+    suspend fun artistNames(): List<ArtistNames>
+    @Query("SELECT artistId, name FROM artist_aliases WHERE verified = 1")
+    suspend fun verifiedAliasNames(): List<ArtistAliasName>
+
     @Query("SELECT * FROM companies ORDER BY id") suspend fun allCompanies(): List<Company>
     @Query("SELECT * FROM groups ORDER BY id") suspend fun allGroups(): List<Group>
     @Query("SELECT * FROM artists ORDER BY id") suspend fun allArtists(): List<Artist>
+    @Query("SELECT * FROM albums ORDER BY id") suspend fun allAlbums(): List<Album>
+    @Query("SELECT * FROM album_groups ORDER BY groupId, albumId") suspend fun allAlbumGroups(): List<AlbumGroup>
+    @Query("SELECT * FROM album_artists ORDER BY artistId, albumId") suspend fun allAlbumArtists(): List<AlbumArtist>
     @Query("SELECT * FROM tags ORDER BY id") suspend fun allTags(): List<Tag>
     @Query("SELECT * FROM artist_tags ORDER BY id") suspend fun allArtistTags(): List<ArtistTag>
     @Query("SELECT * FROM artist_aliases ORDER BY artistId, id") suspend fun allArtistAliases(): List<ArtistAlias>
@@ -127,6 +154,9 @@ interface LibraryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertCompanies(items: List<Company>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertGroups(items: List<Group>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertArtists(items: List<Artist>)
+    @Insert suspend fun insertAlbums(items: List<Album>)
+    @Insert suspend fun insertAlbumGroups(items: List<AlbumGroup>)
+    @Insert suspend fun insertAlbumArtists(items: List<AlbumArtist>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertTags(items: List<Tag>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertArtistTags(items: List<ArtistTag>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertArtistAliases(items: List<ArtistAlias>)
@@ -143,6 +173,7 @@ interface LibraryDao {
     @Query("DELETE FROM favorites WHERE targetId = :targetId AND targetType = :targetType AND isBias = :confirmedBias")
     suspend fun removeFavorite(targetId: Long, targetType: String, confirmedBias: Boolean)
     @Query("DELETE FROM artist_tags") suspend fun deleteAllArtistTags()
+    @Query("DELETE FROM albums") suspend fun deleteAllAlbums()
     @Query("DELETE FROM artist_aliases") suspend fun deleteAllArtistAliases()
     @Query("DELETE FROM timeline_events") suspend fun deleteAllTimelineEvents()
     @Query("DELETE FROM artists") suspend fun deleteAllArtists()

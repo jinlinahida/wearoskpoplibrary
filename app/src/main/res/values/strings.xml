@@ -1,7 +1,13 @@
 <resources>
+    <string name="home_search">搜索</string>
+    <string name="home_search_caption">团体、艺人或公司</string>
+    <string name="home_days">纪念日</string>
+    <string name="home_days_caption">艺人生日与出道日</string>
+    <string name="home_favorites">收藏夹</string>
+    <string name="home_favorites_caption">本命与收藏</string>
     <string name="app_name">K-POP Library</string>
     <string name="si_settings_title">SI 设置</string>
-    <string name="si_settings_subtitle">服务商、API Key 与配对</string>
+    <string name="si_settings_subtitle">服务商、配对与用量</string>
     <string name="si_settings_empty_title">尚未配置 SI</string>
     <string name="si_settings_empty_body">添加服务商配置后即可使用 SI 功能。</string>
     <string name="si_add_config">添加配置</string>

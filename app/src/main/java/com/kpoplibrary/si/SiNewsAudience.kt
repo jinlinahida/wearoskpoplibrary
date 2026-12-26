@@ -33,7 +33,7 @@ internal class SiNewsAudience(
             val entry = candidates.singleOrNull()
                 ?: candidates.singleOrNull { it.groupId != null && it.groupId in groups }
                 ?: return null
-            if (entry.groupId == null || entry.type != groupType) return null
+            if (groupType != null && (entry.groupId == null || entry.type != groupType)) return null
             entry
         }
     }
@@ -52,7 +52,10 @@ internal class SiNewsAudience(
 
     fun supported(subjects: List<String>, sourceText: String): Boolean {
         val normalized = normalizeNewsName(sourceText)
-        val aliases = if (groupType == null) null else resolve(subjects) ?: return false
+        // Even in the all-groups feed, a source and its Chinese summary can use
+        // different names. If identity is ambiguous, require the literal subject.
+        val aliases = resolve(subjects)
+        if (groupType != null && aliases == null) return false
         return subjects.withIndex().all { (index, name) ->
             val options = aliases?.get(index)?.variants ?: setOf(name)
             options.any {
@@ -70,17 +73,31 @@ internal class SiNewsAudience(
         }
     }
 
+    /** For an original release headline, only accept an unambiguous, explicitly named group. */
+    fun headlineGroup(headline: String): String? {
+        val normalized = normalizeNewsName(headline)
+        val groups = byName.asSequence().mapNotNull { (name, entries) ->
+            val entry = entries.singleOrNull() ?: return@mapNotNull null
+            if (!entry.isGroup || name.length < 2 || name !in normalized) return@mapNotNull null
+            entry.takeIf { supported(listOf(name), headline) }
+        }.distinct().take(2).toList()
+        val group = groups.singleOrNull() ?: return null
+        val name = group.variants.firstOrNull { it.isNotBlank() && headline.startsWith(it, ignoreCase = true) }
+            ?: return null
+        return name.takeIf { accepts(listOf(it), headline) }
+    }
+
     private fun Char.isAsciiName() = this in 'a'..'z' || this in '0'..'9'
 
     companion object {
-        suspend fun load(dao: LibraryDao, groupType: String): SiNewsAudience = withContext(Dispatchers.IO) {
-            val groups = dao.allGroups().associateBy { it.id }
-            val aliases = dao.allArtistAliases().groupBy { it.artistId }
+        suspend fun load(dao: LibraryDao, groupType: String?): SiNewsAudience = withContext(Dispatchers.IO) {
+            val groups = dao.groupNames().associateBy { it.id }
+            val aliases = dao.verifiedAliasNames().groupBy { it.artistId }
             val entries = buildList {
                 groups.values.forEach {
                     add(Entry(it.id, it.type.name, true, setOf(it.name, it.koreanName)))
                 }
-                dao.allArtists().forEach { artist ->
+                dao.artistNames().forEach { artist ->
                     val names = buildSet {
                         add(artist.name)
                         add(artist.koreanName)

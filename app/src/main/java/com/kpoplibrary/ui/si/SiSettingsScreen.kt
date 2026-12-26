@@ -1,19 +1,14 @@
 package com.kpoplibrary.ui.si
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -25,6 +20,7 @@ import com.kpoplibrary.R
 import com.kpoplibrary.si.SiProviderPresets
 import com.kpoplibrary.ui.KPopCard
 import com.kpoplibrary.ui.KPopCardButton
+import com.kpoplibrary.ui.SettingsBackButton
 import com.kpoplibrary.ui.WearList
 import java.util.UUID
 
@@ -33,6 +29,8 @@ fun SiSettingsScreen(
     vm: SiSettingsViewModel,
     openPairing: (UUID?) -> Unit,
     openUsage: () -> Unit,
+    backLabel: String,
+    back: () -> Unit,
 ) {
     val state by vm.settingsState.collectAsStateWithLifecycle()
     val testState by vm.testState.collectAsStateWithLifecycle()
@@ -135,6 +133,7 @@ fun SiSettingsScreen(
                 }
             }
         }
+        item(key = "si-settings-back") { SettingsBackButton(backLabel, back) }
     }
 }
 

@@ -4,6 +4,7 @@ import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiError
 import com.kpoplibrary.si.SiErrorCode
 import com.kpoplibrary.si.SiEvent
+import com.kpoplibrary.si.SiFeature
 import com.kpoplibrary.si.SiFinishReason
 import com.kpoplibrary.si.SiHttpRequest
 import com.kpoplibrary.si.SiNativeState
@@ -229,9 +230,10 @@ class OpenAiSiProvider(
         if (request.enableSearch) {
             put("tools", JSONArray().put(JSONObject().put("type", "web_search")))
         }
-        if (request.history.isNotEmpty()) {
-            put("include", JSONArray().put("reasoning.encrypted_content"))
-        }
+        val include = JSONArray()
+        if (request.history.isNotEmpty()) include.put("reasoning.encrypted_content")
+        if (request.enableSearch && request.feature == SiFeature.NEWS) include.put("web_search_call.action.sources")
+        if (include.length() > 0) put("include", include)
     }
 
     private fun buildInput(request: SiRequest): JSONArray = JSONArray().apply {
@@ -294,11 +296,10 @@ class OpenAiSiProvider(
         if (annotation.optString("type") != "url_citation") return null
         val nested = annotation.optJSONObject("url_citation")
         val url = annotation.optStringOrNull("url") ?: nested?.optStringOrNull("url") ?: return null
-        val title = annotation.optStringOrNull("title") ?: nested?.optStringOrNull("title")
-        val citation = SiCitation(
-            url, title, annotation.optStringOrNull("published_at") ?: nested?.optStringOrNull("published_at")
-        )
-        return if (citations.putIfAbsent(url, citation) == null) citation else null
+        val previous = citations[url]
+        val citation = annotation.searchCitation(url, nested?.searchCitation(url, previous) ?: previous)
+        citations[url] = citation
+        return citation.takeIf { previous == null }
     }
 
     private fun parseUsage(usage: JSONObject?): SiUsage? {

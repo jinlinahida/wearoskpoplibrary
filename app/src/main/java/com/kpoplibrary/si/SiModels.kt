@@ -82,6 +82,7 @@ data class SiRequest(
     val maxOutputTokens: Int,
     val timeoutMs: Long,
     val history: List<SiTurn> = emptyList(),
+    val feature: SiFeature = SiFeature.CHAT,
 ) {
     override fun toString(): String = "SiRequest(profile=$profile, search=$enableSearch, history=${history.size})"
 }

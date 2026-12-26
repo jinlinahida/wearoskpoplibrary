@@ -18,6 +18,61 @@ class SiNewsParserTest {
     private val parser get() = SiNewsParser(sources, newsWindow, SiNewsAudience(null))
 
     @Test
+    fun allScopeUsesKnownAliasesToCheckTranslatedNamesWithoutAcceptingAmbiguousMembers() {
+        val group = SiNewsAudience.Entry(1, "GIRL", true, setOf("星屿团", "Star Isles", "별섬"))
+        val a = SiNewsAudience.Entry(1, "GIRL", false, setOf("小星", "수아"), 3)
+        val b = SiNewsAudience.Entry(2, "GIRL", false, setOf("小星", "예나"), 8)
+        val all = SiNewsAudience(null, listOf(group, a, b))
+        assertTrue(all.supported(listOf("星屿团"), "별섬 오늘 공개"))
+        assertTrue(all.supported(listOf("Star Isles"), "星屿团公布巡演"))
+        assertFalse(all.supported(listOf("小星"), "수아 오늘 공개"))
+        assertTrue(all.supported(listOf("小星", "星屿团"), "별섬 수아 오늘 공개"))
+        assertFalse(all.supported(listOf("IVE"), "LIVE show"))
+        assertTrue(all.supported(listOf("新团"), "新团公开舞台"))
+    }
+
+    @Test
+    fun datedAnnouncementAndLaterScheduledReleaseInOneSentenceKeepSeparateDates() {
+        val headline = "星屿团12月13日宣布将于明年1月12日发行新歌"
+        val source = tourSource.copy(title = headline, summary = "")
+        val record = tourJson().put("category", "回归速报").put("title", "星屿团官宣回归")
+            .put("latest", newsParagraph("星屿团将于明年1月12日发行新歌。", "N1", headline))
+        val parsed = SiNewsParser(mapOf("N1" to source), newsWindow, SiNewsAudience(null)).parse(newsResponse(record))
+        assertEquals("2026-12-13", parsed.items.single().progress.encoded(newsWindow.zone))
+        assertEquals("2027-01-12", parsed.items.single().activity?.encoded(newsWindow.zone))
+    }
+
+    @Test
+    fun headlineOnlyRequiresARecentFirstPartyStatementWithAnExplicitReleaseAndKnownGroup() {
+        val audience = SiNewsAudience("GIRL", listOf(
+            SiNewsAudience.Entry(1L, "GIRL", true, setOf("星屿团", "Star Isles")),
+            SiNewsAudience.Entry(2L, "BOY", true, setOf("北海团")),
+        ))
+        val good = tourSource.copy(title = "星屿团今日正式发行新专辑《星河》", summary = "")
+        fun stories(source: SiNewsSource, id: String = "N1") =
+            SiNewsParser(mapOf(id to source), newsWindow, audience).officialReleaseHeadlines()
+        assertEquals(good.title, stories(good).single().title)
+        for (title in listOf("星屿团今日推出新专辑《星河》", "星屿团今天公开了新曲《星河》")) {
+            assertEquals(title, stories(good.copy(title = title)).single().title)
+        }
+        assertTrue(stories(good, "D1").isEmpty())
+        for (bad in listOf(
+            good.copy(url = "https://www.reddit.com/r/music/sample"),
+            good.copy(url = "https://www.jype.com.example.org/release"),
+            good.copy(url = "https://www.soompi.com/article/1"),
+            good.copy(publishedAt = newsWindow.now.plusSeconds(1)),
+            good.copy(publishedAt = newsWindow.newsStart.minusSeconds(1)),
+            good.copy(title = "北海团今日正式发行新专辑《星河》"),
+            good.copy(title = "新团今日正式发行新专辑《星河》"),
+            good.copy(title = "星屿团正式发行新专辑《星河》"),
+            good.copy(title = "星屿团今日正式发行新专辑《星河》？"),
+            good.copy(title = "星屿团今日正式发行新专辑《星河》", summary = "官方辟谣"),
+            good.copy(title = "星屿团今日正式发行新专辑《星河》", summary = "回顾往年活动"),
+            good.copy(title = "星屿团计划明年发行新专辑《星河》"),
+        )) assertTrue(bad.title, stories(bad).isEmpty())
+    }
+
+    @Test
     fun concreteTimeZoneAndScopeAreSentWithoutPrivateLibraryOrRawLinks() {
         val queries = SiPromptBuilder.newsQueries(newsWindow, "GIRL")
         assertTrue(queries.getValue(SiNewsFeed.NEWS).contains("after:2026-12-06 before:2026-12-14"))

@@ -103,13 +103,16 @@ fun WearTextField(
                 ),
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White)
             ) { inner ->
-                if (value.isBlank()) {
-                    Text(
-                        text = placeholder,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.45f)
-                    )
-                } else {
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.45f),
+                            maxLines = 1,
+                        )
+                    }
+                    // 空值时也要布局编辑器，长按选择菜单需要光标坐标。
                     inner()
                 }
             }

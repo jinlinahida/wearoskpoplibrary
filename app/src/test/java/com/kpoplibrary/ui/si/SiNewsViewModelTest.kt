@@ -128,6 +128,87 @@ class SiNewsViewModelTest {
     }
 
     @Test
+    fun officialSummaryKeepsDatedSnippetEvenWhenSearchAlsoReturnsBoilerplate() = runBlocking {
+        settings.saveTestProfile()
+        val payload = JSONObject(searchResponse(tourSource))
+        payload.getJSONArray("results").getJSONObject(0)
+            .put("snippet", tourSource.summary)
+            .put("summary", "公司动态 · ".repeat(80))
+        val transport = NewsTransport(
+            news = payload.toString(), discussion = searchResponse(),
+            answer = sseTextBody(newsResponse(tourJson())),
+        )
+        val vm = create(transport)
+        val digest = (refresh(vm) as SiNewsUiState.Ready).digest
+        assertEquals(1, digest.items.size)
+        assertEquals(tourSource.url, digest.items.single().sources.single().url)
+        assertEquals(digest, cache.loadToday(newsWindow))
+        assertEquals(3, transport.requests.size)
+        val payloadSent = JSONObject(transport.requests.last().body)
+        val prompt = payloadSent.getJSONArray("messages").getJSONObject(1).getString("content")
+        assertTrue(prompt.contains(tourSource.summary))
+        assertTrue(prompt.contains("2026-12-13T11:50"))
+        assertFalse(prompt.contains(tourSource.url))
+        assertEquals("disabled", payloadSent.getJSONObject("thinking").getString("type"))
+        assertEquals("json_object", payloadSent.getJSONObject("response_format").getString("type"))
+        assertFalse(payloadSent.has("tools"))
+    }
+
+    @Test
+    fun verifiedMediaIsNotCrowdedOutByPagesThatCannotSupportNews() = runBlocking {
+        settings.saveTestProfile()
+        val sources = (1..5).map { tourSource.copy(url = "https://example.org/$it", title = "资料页$it") }
+        val article = tourSource.copy(url = "https://www.soompi.com/article/55")
+        val transport = NewsTransport(
+            news = searchResponse(*(sources + article).toTypedArray()), discussion = searchResponse(),
+            answer = sseTextBody(newsResponse(tourJson().put("status", "媒体报道"))),
+        )
+        val result = refresh(create(transport)) as SiNewsUiState.Ready
+        assertEquals(article.url, result.digest.items.single().sources.single().url)
+        assertEquals(3, transport.requests.size)
+    }
+
+    @Test
+    fun emptySummaryCanShowAnExplicitOfficialReleaseButNeverGuessFromOnlyAPublicationDate() = runBlocking {
+        settings.saveTestProfile()
+        val headline = "星屿团今天正式发布新单曲《星河》"
+        val official = tourSource.copy(title = headline, summary = "")
+        val transport = NewsTransport(
+            news = searchResponse(official), discussion = searchResponse(), answer = sseTextBody(newsResponse()),
+        )
+        val vm = create(transport)
+        val digest = (refresh(vm) as SiNewsUiState.Ready).digest
+        val item = digest.items.single()
+        assertEquals(headline, item.title)
+        assertEquals(SiNewsStatus.CONFIRMED, item.status)
+        assertEquals(official.url, item.sources.single().url)
+        assertEquals(digest, cache.loadToday(newsWindow))
+        assertEquals(3, transport.requests.size)
+        now = now.plusSeconds(60)
+        transport.news = searchResponse(official.copy(title = "星屿团将于明年1月发布新单曲"))
+        val next = (refresh(vm) as SiNewsUiState.Ready).digest
+        assertEquals(listOf(item), next.items)
+        assertEquals(newsWindow.now, next.groups.getValue(SiNewsFeed.NEWS).updatedAt)
+        assertEquals(SiNewsFeedResult.NO_NEW_ITEMS, next.groups.getValue(SiNewsFeed.NEWS).result)
+        assertEquals(6, transport.requests.size)
+    }
+
+    @Test
+    fun missingNativePublicationDataCannotBeSuppliedByTheModel() = runBlocking {
+        settings.saveTestProfile(baseUrl = "https://example.com/v1")
+        val annotation = urlCitation(tourSource.url, tourSource.title)
+        val data = tourJson().put("latest", newsParagraph("明年一月开唱。", tourSource.url, tourSource.title))
+        val transport = NewsTransport(answer = sseTextBody(newsResponse(data), annotations = JSONArray().put(annotation)))
+        val vm = create(transport)
+        assertEquals(NEWS_MISSING_DATE, (refresh(vm) as SiNewsUiState.Error).error.message)
+        annotation.getJSONObject("url_citation").put("published_at", "2026-12-13T03:50:00Z")
+        transport.answer = sseTextBody(newsResponse(data), annotations = JSONArray().put(annotation))
+        val ready = refresh(vm) as SiNewsUiState.Ready
+        assertEquals(tourSource.url, ready.digest.items.single().sources.single().url)
+        assertTrue(transport.requests.all { it.url == "https://example.com/v1/chat/completions" })
+    }
+
+    @Test
     fun noRequestsOnOpenOrReadingCachedDigestAndExpiryHidesIt() = runBlocking {
         settings.saveTestProfile()
         val profile = settings.activeProfile()!!

@@ -14,13 +14,34 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
+
+/** 资料字段和作品预览在详情、随机发现中按同一顺序渲染。 */
+internal sealed interface DetailEntry
+
+internal fun ScalingLazyListScope.detailEntries(entries: List<DetailEntry>, open: (String) -> Unit) {
+    entries.forEach { entry ->
+        when (entry) {
+            is DetailField -> if (entry.value.isNotBlank()) {
+                item(key = "field-${entry.label}") { DetailFieldCard(entry) }
+            }
+            is AlbumSection -> if (entry.catalog?.isEmpty == false) {
+                item(key = entry.route) {
+                    AlbumPreview(entry.catalog, onDirectory = { open(entry.route) }, state = entry.pager) {
+                        open("album/$it")
+                    }
+                }
+            }
+        }
+    }
+}
 
 /**
  * 详情页的一条字段。
  *
- * 短字段（生日、国籍、MBTI 等）按「标签 + 值」同行排布；长文本（简介、趣闻、代表作）
+ * 短字段（生日、国籍、MBTI 等）按「标签 + 值」同行排布；长文本（简介、趣闻）
  * 声明 [block] = true，独占一张卡片整宽折行。两种布局都**不截断内容**：
  * 值放不下时只会多占一行高度，靠表冠上下滚即可读完。
  */
@@ -29,7 +50,7 @@ data class DetailField(
     val label: String,
     val value: String,
     val block: Boolean = false,
-)
+) : DetailEntry
 
 /** 详情页标签胶囊：点击跳转 tag/{id} */
 @Immutable

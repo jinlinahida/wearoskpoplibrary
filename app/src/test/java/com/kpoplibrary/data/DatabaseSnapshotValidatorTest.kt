@@ -37,11 +37,43 @@ class DatabaseSnapshotValidatorTest {
         assertTrue(snapshot.artistAliases.isNotEmpty())
         assertTrue(snapshot.artistAliases.all { it.id == 0L })
 
+        val groups = snapshot.groups.associateBy(Group::id)
+        assertTrue(snapshot.artists.all { artist ->
+            artist.representativeWorks.isNotEmpty() ||
+                !groups[artist.groupWorksId]?.representativeWorks.isNullOrEmpty()
+        })
+        assertTrue("Hey, Come On!" in groups.getValue(203).representativeWorks)
+        assertTrue("So, Dangerous" in groups.getValue(221).representativeWorks)
+
+        val groupAlbums = snapshot.albums.flatMap { entry -> entry.groupIds.map { it to entry.album } }
+            .groupBy({ it.first }, { it.second })
+        val personalAlbums = snapshot.albums.flatMap { entry -> entry.artistIds.map { it to entry.album } }
+            .groupBy({ it.first }, { it.second })
+        assertEquals(groups.keys, groupAlbums.keys)
+        snapshot.artists.forEach { artist ->
+            val catalog = discography(
+                artist,
+                groups[artist.groupId],
+                personalAlbums[artist.id].orEmpty(),
+                groupAlbums[artist.groupId].orEmpty(),
+            )
+            assertTrue("No releases on profile ${artist.id}", catalog.releases.isNotEmpty())
+            assertEquals(catalog.releases.size, catalog.releases.distinctBy { it.album.id }.size)
+        }
+        val heartsAlbums = groupAlbums.getValue(1)
+        assertEquals(
+            listOf("FOCUS", "Apple Pie", "Pretty Please", "Flutter", "Blue Moon"),
+            heartsAlbums.single { it.title == "FOCUS" }.tracks,
+        )
+        assertEquals(6, heartsAlbums.single { it.title == "Lemon Tang" }.tracks.size)
+
         val encoded = DatabaseJsonCodec.encode(snapshot)
+        assertTrue("The bundled export must fit the import limit", encoded.length <= 5_000_000)
         val roundTrip = DatabaseJsonCodec.decode(encoded)
+        assertEquals(snapshot.albums, roundTrip.albums)
         assertEquals(snapshot.companies.size, roundTrip.companies.size)
-        assertEquals(snapshot.groups.size, roundTrip.groups.size)
-        assertEquals(snapshot.artists.size, roundTrip.artists.size)
+        assertEquals(snapshot.groups, roundTrip.groups)
+        assertEquals(snapshot.artists, roundTrip.artists)
         assertEquals(snapshot.artistAliases.size, roundTrip.artistAliases.size)
         assertTrue(snapshot.timelineEvents.isNotEmpty())
         assertEquals(snapshot.timelineEvents.size, roundTrip.timelineEvents.size)
@@ -178,7 +210,7 @@ class DatabaseSnapshotValidatorTest {
                 companyId = 1,
                 debutDate = "2026-01-01",
                 generation = "6",
-                representativeWorks = "Song",
+                representativeWorks = listOf("Song"),
                 description = "Description"
             )
         ),
@@ -191,7 +223,7 @@ class DatabaseSnapshotValidatorTest {
                 debutDate = "2026-01-01",
                 groupId = 1,
                 companyId = 1,
-                representativeWorks = "Song",
+                representativeWorks = listOf("Song"),
                 description = "Description",
                 chineseName = null,
                 nationality = null,

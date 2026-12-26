@@ -1,5 +1,7 @@
 # K-POP Library Wear OS 项目交接文档
 
+> 2026-12-25 更新。含 SI 资讯和专辑目录的版本使用 Room v10 和预置资料 v30，详见[数据库结构](DB_STRUCTURE.md)和[专辑目录维护](docs/album-catalog.md)。设置导航在 `ui/SettingsScreen.kt`，首页排序在 `ui/home/HomeOrderScreen.kt`，独立月历路由为 `days_matter/calendar`，见 [使用说明](README.md)。以下正文保留 2026 年 8 月的项目记录。
+
 > 面向 Qoder、Cursor 及其他首次接触本项目的 AI 编程助手。
 >
 > 文档核对时间：2026-08-06。除特别标注外，内容来自当前仓库源码、构建配置、测试和 Git 状态。无法从仓库确认的意图不会被当作事实描述。

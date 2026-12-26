@@ -1,13 +1,11 @@
 package com.kpoplibrary.ui
 
 import android.app.Application
-import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.cachedIn
 import com.kpoplibrary.data.DatabaseImportCounts
 import com.kpoplibrary.KPopLibraryApp
 import com.kpoplibrary.data.Artist
@@ -32,7 +30,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -56,7 +53,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private val database = LibraryDatabase.get(app)
     private val repo = LibraryRepository(database.libraryDao())
     private val databaseTransfer = DatabaseTransferManager(app, database)
-    private val filterStore = app.getSharedPreferences("display_settings", Context.MODE_PRIVATE)
+    private val filterStore = app.displaySettings()
     internal val homeGreeting = HomeGreetingSession(filterStore, repo::greetingNames)
     private fun readGroupType(): String? = when (filterStore.getString("filter", "全部")) {
         "仅女团" -> "GIRL"
@@ -127,8 +124,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         combine(repo.todayBirthdays(date, type), repo.todayDebuts(date, type)) { birthdays, debuts ->
             DaysMatterUiState(
                 date = date,
-                dateText = "${date.monthValue}月${date.dayOfMonth}日 · " +
-                    listOf("星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日")[date.dayOfWeek.value - 1],
                 birthdays = birthdays,
                 debuts = debuts,
                 isLoaded = true
@@ -184,6 +179,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun artist(id: Long) = repo.artist(id)
+    fun album(id: Long) = repo.album(id)
+    fun artistDiscography(id: Long) = repo.artistDiscography(id)
+    fun groupDiscography(id: Long) = repo.groupDiscography(id)
     fun artistAliases(id: Long) = repo.artistAliases(id)
     fun timelineEvents(ownerType: String, ownerId: Long) = repo.timelineEvents(ownerType, ownerId)
     suspend fun artistImages(artist: Artist): List<String> = withContext(Dispatchers.IO) {
@@ -337,7 +335,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 withContext(Dispatchers.IO) { databaseTransfer.export(uri) }
             }.onSuccess { counts ->
                 _databaseTransferState.value = DatabaseTransferUiState.Success(
-                    "导出成功：${counts.companies} 个公司，${counts.groups} 个团体，${counts.artists} 个艺人"
+                    "导出成功：${counts.companies} 个公司，${counts.groups} 个团体，${counts.artists} 个艺人，" +
+                        "${counts.albums} 张专辑，${counts.tracks} 首曲目"
                 )
             }.onFailure { error ->
                 _databaseTransferState.value = DatabaseTransferUiState.Failure(
@@ -378,7 +377,6 @@ sealed interface DatabaseTransferUiState {
 
 @Immutable
 data class DaysMatterUiState(
-    val dateText: String = "",
     val birthdays: List<BirthdayUiModel> = emptyList(),
     val debuts: List<DebutUiModel> = emptyList(),
     val isLoaded: Boolean = false,

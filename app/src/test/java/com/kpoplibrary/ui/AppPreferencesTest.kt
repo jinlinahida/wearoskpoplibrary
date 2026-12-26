@@ -2,6 +2,8 @@ package com.kpoplibrary.ui
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.kpoplibrary.ui.home.HomeFeature
+import com.kpoplibrary.ui.home.HomeLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -78,5 +80,39 @@ class AppPreferencesTest {
         prefs.persistLastAnniversaryAlertDate(today)
         assertFalse(prefs.shouldShowAnniversaryAlert(today))
         assertTrue(prefs.shouldShowAnniversaryAlert("2026-11-08"))
+    }
+
+    @Test
+    fun screenShapeDefaultsToTheDeviceAndKeepsLegacyOverrides() {
+        assertEquals(ScreenMode.AUTO, prefs.screenMode)
+        assertTrue(prefs.screenMode.isRound(deviceRound = true))
+        assertFalse(prefs.screenMode.isRound(deviceRound = false))
+        val settings = context.displaySettings()
+        settings.edit().putBoolean("round", false).commit()
+        assertEquals(ScreenMode.SQUARE, AppPreferences(context).screenMode)
+        settings.edit().putBoolean("round", true).commit()
+        val legacy = AppPreferences(context)
+        assertEquals(ScreenMode.ROUND, legacy.screenMode)
+        legacy.persistScreenMode(ScreenMode.AUTO)
+        assertFalse(settings.contains("round"))
+        assertEquals(ScreenMode.AUTO, AppPreferences(context).screenMode)
+    }
+
+    @Test
+    fun homeOrderSurvivesDuplicatesAndUnknownIdsWithoutLosingNewFeatures() {
+        val restored = HomeLayout.restore(
+            "removed,home-daysmatter,home-daysmatter,home-search", setOf("home-search", "removed"),
+        )
+        assertEquals(HomeFeature.DATES, restored.order.first())
+        assertEquals(HomeFeature.entries.size, restored.order.size)
+        assertEquals(HomeFeature.entries.toSet(), restored.order.toSet())
+        assertEquals(setOf(HomeFeature.SEARCH), restored.hidden)
+        assertFalse(HomeFeature.SEARCH in restored.visible)
+        val changed = restored.move(HomeFeature.FAVORITES, HomeFeature.DATES).toggle(HomeFeature.DATES)
+        prefs.persistHomeLayout(changed)
+        val saved = AppPreferences(context).homeLayout
+        assertEquals(changed, saved)
+        assertEquals(HomeFeature.FAVORITES, saved.visible.first())
+        assertEquals(setOf(HomeFeature.SEARCH, HomeFeature.DATES), saved.hidden)
     }
 }

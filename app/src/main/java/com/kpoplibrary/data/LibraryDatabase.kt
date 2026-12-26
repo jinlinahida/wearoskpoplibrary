@@ -27,9 +27,12 @@ class Converters {
         ArtistTag::class,
         ArtistAlias::class,
         TimelineEvent::class,
-        LibrarySource::class
+        LibrarySource::class,
+        Album::class,
+        AlbumGroup::class,
+        AlbumArtist::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -45,7 +48,7 @@ abstract class LibraryDatabase : RoomDatabase() {
         internal fun open(context: Context, name: String): LibraryDatabase =
             Room.databaseBuilder(context, LibraryDatabase::class.java, name)
                 .openHelperFactory(PreserveDatabaseOnCorruption)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                 .build()
 
         private val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
@@ -136,6 +139,8 @@ abstract class LibraryDatabase : RoomDatabase() {
 
         private val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
             override fun migrate(db: SupportSQLiteDatabase) {
+                // 早期专辑测试包也使用版本 6，但没有 library_source。此建表操作可重复执行。
+                MIGRATION_5_6.migrate(db)
                 db.execSQL("ALTER TABLE favorites ADD COLUMN isBias INTEGER NOT NULL DEFAULT 0")
             }
         }
@@ -179,6 +184,38 @@ abstract class LibraryDatabase : RoomDatabase() {
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_timeline_events_ownerType_ownerId ON timeline_events(ownerType, ownerId)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_timeline_events_ownerType_ownerId_sortKey ON timeline_events(ownerType, ownerId, sortKey)")
+            }
+        }
+
+        private val MIGRATION_9_10 = object : androidx.room.migration.Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS albums (
+                        id INTEGER NOT NULL PRIMARY KEY,
+                        title TEXT NOT NULL,
+                        releaseDate TEXT NOT NULL,
+                        type TEXT NOT NULL,
+                        tracks TEXT NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                for (owner in listOf("group", "artist")) {
+                    val table = "album_${owner}s"
+                    val column = "${owner}Id"
+                    db.execSQL(
+                        """
+                        CREATE TABLE IF NOT EXISTS $table (
+                            $column INTEGER NOT NULL,
+                            albumId INTEGER NOT NULL,
+                            PRIMARY KEY ($column, albumId),
+                            FOREIGN KEY ($column) REFERENCES ${owner}s(id) ON DELETE CASCADE,
+                            FOREIGN KEY (albumId) REFERENCES albums(id) ON DELETE CASCADE
+                        )
+                        """.trimIndent()
+                    )
+                    db.execSQL("CREATE INDEX IF NOT EXISTS index_${table}_albumId ON $table(albumId)")
+                }
             }
         }
     }

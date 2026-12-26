@@ -15,7 +15,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -44,7 +43,7 @@ internal fun GreetingHero(
         // The list keeps its 10dp horizontal insets on both sides, including on square displays.
         val viewportHeight = maxHeight
         val diameter = minOf(viewportHeight, maxWidth + 20.dp)
-        val round = LocalConfiguration.current.isScreenRound || LocalRoundMode.current
+        val round = LocalRoundMode.current
         val layout = rememberGreetingLayout(visit, maxWidth, maxHeight, diameter, round)
         val scroll by remember(list) {
             derivedStateOf {

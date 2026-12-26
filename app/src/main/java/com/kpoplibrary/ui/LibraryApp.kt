@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -34,9 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -55,6 +57,8 @@ import androidx.navigation.navArgument
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import androidx.wear.compose.navigation.rememberSwipeDismissableNavHostState
+import androidx.wear.compose.foundation.rememberSwipeToDismissBoxState
 import androidx.wear.compose.foundation.lazy.AutoCenteringParams
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumnDefaults
@@ -73,6 +77,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import com.kpoplibrary.BuildConfig
 import com.kpoplibrary.R
+import com.kpoplibrary.data.AlbumCovers
 import com.kpoplibrary.data.Artist
 import com.kpoplibrary.data.Group
 import com.kpoplibrary.data.GroupSearchItem
@@ -84,8 +89,9 @@ import com.kpoplibrary.data.RandomTarget
 import com.kpoplibrary.data.fandomDisplayName
 import com.kpoplibrary.ui.home.GreetingHero
 import com.kpoplibrary.ui.home.HERO_KEY
+import com.kpoplibrary.ui.home.HomeFeature
+import com.kpoplibrary.ui.home.HomeLayout
 import com.kpoplibrary.ui.home.ObserveHomeVisits
-import com.kpoplibrary.ui.home.homeSettings
 import com.kpoplibrary.ui.si.SiAskScreen
 import com.kpoplibrary.ui.si.SiAskViewModel
 import com.kpoplibrary.ui.si.SiNewsDetailScreen
@@ -104,8 +110,18 @@ internal fun LibraryApp(
 ) {
     val latestStartup by rememberUpdatedState(startup)
     val nav = rememberSwipeDismissableNavController()
+    val swipeState = rememberSwipeToDismissBoxState()
     val context = LocalContext.current
     val prefs = remember { AppPreferences(context) }
+    val round = prefs.screenMode.isRound(LocalConfiguration.current.isScreenRound)
+    val view = LocalView.current
+    if (prefs.keepScreenOn) {
+        DisposableEffect(view) {
+            val previous = view.keepScreenOn
+            view.keepScreenOn = true
+            onDispose { view.keepScreenOn = previous }
+        }
+    }
     val density = LocalDensity.current
     val scale = when (prefs.scale) {
         "小" -> .9f
@@ -140,12 +156,18 @@ internal fun LibraryApp(
 
     CompositionLocalProvider(
         LocalDensity provides Density(density.density * scale, density.fontScale * scale),
-        LocalRoundMode provides prefs.roundMode,
+        LocalRoundMode provides round,
+        LocalListScalingEnabled provides prefs.listScaling,
         LocalRotaryEnabled provides prefs.rotaryEnabled,
         LocalHapticEnabled provides prefs.hapticEnabled,
         LocalHapticIntensity provides prefs.hapticIntensity,
         LocalThemeColor provides prefs.themeColor,
         LocalAnimationsEnabled provides prefs.animations,
+        LocalDismissState provides swipeState,
+        LocalAlbumCovers provides remember(context.assets) {
+            val assets = context.assets
+            AlbumCovers { path -> assets.open(path, android.content.res.AssetManager.ACCESS_RANDOM) }
+        },
     ) {
         KPopTheme(prefs.themeColor) {
             AppScaffold {
@@ -157,6 +179,7 @@ internal fun LibraryApp(
                     HierarchicalFocusCoordinator(requiresFocus = { favoriteAlert == null }) {
                         SwipeDismissableNavHost(
                             navController = nav,
+                            state = rememberSwipeDismissableNavHostState(swipeState),
                             startDestination = "home",
                         ) {
                             composable("home") {
@@ -169,6 +192,9 @@ internal fun LibraryApp(
                             composable("search") { SearchScreen(vm, prefs) { nav.navigate(it) } }
                             composable("favorites") { FavoritesScreen(vm) { nav.navigate(it) } }
                             composable("days_matter") { DaysMatterScreen(vm, nav) }
+                            composable("days_matter/calendar") {
+                                DaysCalendarScreen(vm) { nav.popBackStack() }
+                            }
                             composable("artist/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                                 val id = it.arguments!!.getLong("id")
                                 FilteredDetail(remember(id) { vm.artistVisible(id) }, nav) { ArtistScreen(vm, id, nav) }
@@ -190,6 +216,20 @@ internal fun LibraryApp(
                                     it.arguments!!.getLong("ownerId"),
                                     nav
                                 )
+                            }
+                            composable(
+                                "albums/{owner}/{id}",
+                                arguments = listOf(
+                                    navArgument("owner") { type = NavType.StringType },
+                                    navArgument("id") { type = NavType.LongType },
+                                ),
+                            ) {
+                                AlbumDirectory(vm, it.arguments!!.getString("owner")!!, it.arguments!!.getLong("id")) { route ->
+                                    nav.navigate(route)
+                                }
+                            }
+                            composable("album/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+                                AlbumScreen(vm, it.arguments!!.getLong("id"))
                             }
                             composable("company/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                                 CompanyScreen(vm, it.arguments!!.getLong("id"), nav)
@@ -219,17 +259,8 @@ internal fun LibraryApp(
                             ) {
                                 BrowseCategoryScreen(vm, it.arguments!!.getLong("companyId"), it.arguments!!.getString("type")!!, nav)
                             }
-                            composable("settings") {
-                                val filter by vm.contentGroupType.collectAsStateWithLifecycle()
-                                SettingsScreen(
-                                    prefs = prefs,
-                                    groupType = filter,
-                                    onThemeColorChange = prefs::persistThemeColor,
-                                    close = { nav.popBackStack() },
-                                    openAbout = { nav.navigate("about") },
-                                    openDatabaseManagement = { nav.navigate("database_management") },
-                                    openSiSettings = { nav.navigate("si_settings") }
-                                )
+                            librarySettings(prefs, vm.contentGroupType, back = { nav.popBackStack() }) { route ->
+                                nav.navigate(route) { launchSingleTop = true }
                             }
                             composable("si_settings") {
                                 val siVm: SiSettingsViewModel = viewModel()
@@ -243,11 +274,15 @@ internal fun LibraryApp(
                                         }
                                     },
                                     openUsage = { nav.navigate("si_usage") },
+                                    backLabel = remember(it) {
+                                        if (nav.previousBackStackEntry?.destination?.route == "settings") "返回设置" else "返回"
+                                    },
+                                    back = { nav.popBackStack() },
                                 )
                             }
                             composable("si_usage") {
                                 val siVm: SiSettingsViewModel = viewModel()
-                                SiUsageScreen(siVm)
+                                SiUsageScreen(siVm) { nav.popBackStack() }
                             }
                             composable(
                                 "si_pairing?profileId={profileId}",
@@ -306,7 +341,10 @@ internal fun LibraryApp(
                                 else FilteredDetail(remember(artistId) { vm.artistVisible(artistId) }, nav, content)
                             }
                             composable("database_management") {
-                                DatabaseManagementScreen(vm) {
+                                val backLabel = remember(it) {
+                                    if (nav.previousBackStackEntry?.destination?.route == "home") "返回首页" else "返回设置"
+                                }
+                                DatabaseManagementScreen(vm, backLabel) {
                                     vm.cancelDatabaseTransfer()
                                     nav.popBackStack()
                                 }
@@ -390,12 +428,28 @@ private fun HomePagerScreen(
     }
 }
 
+// 设置页与资料库的筛选监听器要共用同一个偏好实例。
+internal fun Context.displaySettings() = applicationContext.getSharedPreferences("display_settings", Context.MODE_PRIVATE)
+
 @Stable
-class AppPreferences(private val context: Context) {
-    private val store = context.getSharedPreferences("display_settings", Context.MODE_PRIVATE)
+class AppPreferences(context: Context) {
+    private val appContext = context.applicationContext
+    private val store = context.displaySettings()
     var scale by mutableStateOf(store.getString("scale", "标准") ?: "标准")
         private set
-    var roundMode by mutableStateOf(store.getBoolean("round", true))
+    internal var screenMode by mutableStateOf(when {
+        !store.contains("round") -> ScreenMode.AUTO
+        store.getBoolean("round", true) -> ScreenMode.ROUND
+        else -> ScreenMode.SQUARE
+    })
+        private set
+    var listScaling by mutableStateOf(store.getBoolean("list_scaling", true))
+        private set
+    var keepScreenOn by mutableStateOf(store.getBoolean("keep_screen_on", false))
+        private set
+    internal var homeLayout by mutableStateOf(HomeLayout.restore(
+        store.getString("home_order", null), store.getStringSet("home_hidden", emptySet()).orEmpty(),
+    ))
         private set
     /** CN = 中国粉圈六代（默认）；INTL = 国际五代。 */
     var generationStandard by mutableStateOf(store.getString("generation_standard", "CN") ?: "CN")
@@ -417,7 +471,7 @@ class AppPreferences(private val context: Context) {
         private set
     var hapticIntensity by mutableStateOf(HapticIntensity.fromName(store.getString("haptic_intensity", HapticIntensity.STANDARD.name)))
         private set
-    var themeColor by mutableStateOf(getStoredThemeColor(context))
+    var themeColor by mutableStateOf(getStoredThemeColor(appContext))
         private set
     var lastAnniversaryAlertDate by mutableStateOf(store.getString("last_anniversary_alert_date", "") ?: "")
         private set
@@ -452,7 +506,20 @@ class AppPreferences(private val context: Context) {
     }
 
     fun persistScale(value: String) { scale = value; store.edit().putString("scale", value).apply() }
-    fun persistRoundMode(value: Boolean) { roundMode = value; store.edit().putBoolean("round", value).apply() }
+    internal fun persistScreenMode(value: ScreenMode) {
+        screenMode = value
+        val edit = store.edit()
+        if (value == ScreenMode.AUTO) edit.remove("round") else edit.putBoolean("round", value == ScreenMode.ROUND)
+        edit.apply()
+    }
+    fun persistListScaling(value: Boolean) { listScaling = value; store.edit().putBoolean("list_scaling", value).apply() }
+    fun persistKeepScreenOn(value: Boolean) { keepScreenOn = value; store.edit().putBoolean("keep_screen_on", value).apply() }
+    internal fun persistHomeLayout(value: HomeLayout) {
+        if (homeLayout == value) return
+        homeLayout = value
+        store.edit().putString("home_order", value.order.joinToString(",") { it.id })
+            .putStringSet("home_hidden", value.hidden.mapTo(mutableSetOf()) { it.id }).apply()
+    }
     fun persistFilter(value: String) { store.edit().putString("filter", value).apply() }
     fun persistGenerationStandard(value: String) {
         generationStandard = value
@@ -468,7 +535,7 @@ class AppPreferences(private val context: Context) {
     fun persistHapticIntensity(value: HapticIntensity) { hapticIntensity = value; store.edit().putString("haptic_intensity", value.name).apply() }
     fun persistThemeColor(value: ThemeColor) {
         themeColor = value
-        saveStoredThemeColor(context, value)
+        saveStoredThemeColor(appContext, value)
     }
     fun persistLastAnniversaryAlertDate(value: String) {
         lastAnniversaryAlertDate = value
@@ -478,9 +545,18 @@ class AppPreferences(private val context: Context) {
 }
 
 internal val LocalRoundMode = staticCompositionLocalOf { true }
+internal val LocalListScalingEnabled = staticCompositionLocalOf { true }
 internal val LocalRotaryEnabled = staticCompositionLocalOf { true }
 internal val LocalThemeColor = staticCompositionLocalOf { ThemeColor.PURPLE }
 internal val LocalAnimationsEnabled = staticCompositionLocalOf { true }
+
+/** 带页头的列表在大字号下给表盘时钟留出空间。 */
+@Composable
+internal fun rememberHeaderListState() = rememberScalingLazyListState(
+    initialCenterItemScrollOffset = with(LocalDensity.current) {
+        if (fontScale > 1.05f) (-9).dp.roundToPx() else 0
+    },
+)
 
 @Composable
 internal fun WearList(
@@ -493,6 +569,7 @@ internal fun WearList(
     val hapticEnabled = LocalHapticEnabled.current
     val themeColor = LocalThemeColor.current
     val animationsEnabled = LocalAnimationsEnabled.current
+    val scaleEdges = scaleItems && !fullHeightHeader && LocalRoundMode.current && LocalListScalingEnabled.current
     val rotaryBehavior = if (rotaryEnabled) {
         RotaryScrollableDefaults.behavior(
             scrollableState = state,
@@ -513,7 +590,7 @@ internal fun WearList(
         ) {
             ScalingLazyColumn(
                 state = state,
-                scalingParams = if (scaleItems && !fullHeightHeader) ScalingLazyColumnDefaults.scalingParams()
+                scalingParams = if (scaleEdges) ScalingLazyColumnDefaults.scalingParams()
                     else ScalingLazyColumnDefaults.scalingParams(edgeScale = 1f, edgeAlpha = 1f),
                 rotaryScrollableBehavior = rotaryBehavior,
                 // The implicit centering spacer adds a 4dp gap when dragging a tall first item
@@ -567,28 +644,20 @@ fun HomeScreen(
             }
         }
         item(key = "home-database-notice") { databaseNotice() }
-        item(key = "home-search") {
-            NavButton("搜索", "团体、艺人或公司", onSearch)
-        }
-        item(key = "home-si-news") {
-            NavButton(
-                stringResource(R.string.si_news_title),
-                stringResource(R.string.si_news_entry_subtitle),
-                onSiNews
-            )
-        }
-        item(key = "home-si-ask") {
-            NavButton(
-                stringResource(R.string.si_ask_title),
-                stringResource(R.string.si_ask_entry_subtitle),
-                onSiAsk
-            )
-        }
-        item(key = "home-daysmatter") {
-            NavButton("纪念日", "艺人生日与出道日", onDaysMatter)
-        }
-        item(key = "home-favorites") {
-            NavButton("收藏夹", "本命与收藏", onFavorites)
+        for (entry in prefs.homeLayout.visible) {
+            item(key = entry.id) {
+                NavButton(
+                    label = stringResource(entry.title),
+                    secondary = stringResource(entry.subtitle),
+                    onClick = when (entry) {
+                        HomeFeature.SEARCH -> onSearch
+                        HomeFeature.NEWS -> onSiNews
+                        HomeFeature.ASK -> onSiAsk
+                        HomeFeature.DATES -> onDaysMatter
+                        HomeFeature.FAVORITES -> onFavorites
+                    },
+                )
+            }
         }
         item(key = "home-info") {
             KPopCard(
@@ -605,7 +674,7 @@ fun HomeScreen(
             // Reserve room below the last button without reducing fillParentMaxHeight above.
             val inset = if (welcome) Modifier.fillParentMaxHeight(.27f) else Modifier
             Column {
-                NavButton("设置", "显示、筛选与主题", onSettings)
+                NavButton("设置", "外观、首页与筛选", onSettings)
                 if (welcome) Spacer(inset)
             }
         }
@@ -844,10 +913,11 @@ fun RandomDiscoveryScreen(vm: LibraryViewModel, nav: NavHostController) {
                     DetailField("所属公司", company?.name.orEmpty()),
                     DetailField("出道日期", current.item.debutDate),
                     DetailField("世代", formatGenerationDual(current.item.generation, current.item.generationIntl)),
-                    DetailField("代表作", current.item.representativeWorks, block = true),
+                    rememberAlbumSection(vm, "group", current.item.id),
                     DetailField("简介", current.item.description, block = true),
                 ),
-                open = { nav.navigate("group/${current.item.id}") },
+                nav = nav,
+                route = "group/${current.item.id}",
                 reroll = vm::discoverRandom
             )
         }
@@ -867,10 +937,11 @@ fun RandomDiscoveryScreen(vm: LibraryViewModel, nav: NavHostController) {
                     DetailField("所属团体", group?.name ?: "Solo"),
                     DetailField("所属公司", company?.name.orEmpty()),
                     DetailField("出道日期", current.item.debutDate),
-                    DetailField("代表作", current.item.representativeWorks, block = true),
+                    rememberAlbumSection(vm, "artist", current.item.id),
                     DetailField("简介", current.item.description, block = true),
                 ),
-                open = { nav.navigate("artist/${current.item.id}") },
+                nav = nav,
+                route = "artist/${current.item.id}",
                 reroll = vm::discoverRandom
             )
         }
@@ -885,7 +956,8 @@ fun RandomDiscoveryScreen(vm: LibraryViewModel, nav: NavHostController) {
                     DetailField("旗下团体", groups.joinToString("、") { it.name }.ifBlank { "暂无" }, block = true),
                     DetailField("简介", current.item.description, block = true),
                 ),
-                open = { nav.navigate("company/${current.item.id}") },
+                nav = nav,
+                route = "company/${current.item.id}",
                 reroll = vm::discoverRandom
             )
         }
@@ -915,22 +987,17 @@ private fun RandomPreview(
     kind: String,
     name: String,
     subtitle: String,
-    fields: List<DetailField>,
-    open: () -> Unit,
+    fields: List<DetailEntry>,
+    nav: NavHostController,
+    route: String,
     reroll: () -> Unit
 ) {
-    val visibleFields = remember(fields) { fields.filter { it.value.isNotBlank() } }
     WearList {
         item(key = "random-title") {
             ListHeader { Text("随机发现 · $kind", style = MaterialTheme.typography.titleMedium) }
         }
-        item(key = "random-card") { BrowseCard(name, subtitle.ifBlank { kind }, open) }
-        items(
-            count = visibleFields.size,
-            key = { index -> "random-field-$index-${visibleFields[index].label}" }
-        ) { index ->
-            DetailFieldCard(field = visibleFields[index])
-        }
+        item(key = "random-card") { BrowseCard(name, subtitle.ifBlank { kind }) { nav.navigate(route) } }
+        detailEntries(fields) { nav.navigate(it) }
         item(key = "random-again") { NavButton("换一个", "重新随机发现", reroll) }
     }
 }
@@ -974,12 +1041,11 @@ fun SearchScreen(vm: LibraryViewModel, prefs: AppPreferences, open: (String) -> 
             ListHeader { Text("搜索资料库", style = MaterialTheme.typography.titleMedium) }
         }
         item(key = "search-field") {
+            val query by vm.query.collectAsStateWithLifecycle()
             SearchField(
-                vm = vm,
-                prefs = prefs,
-                onSearchSubmitted = {
-                    prefs.addSearchHistory(it)
-                }
+                query = query,
+                onQueryChange = { vm.query.value = it },
+                onSearchSubmitted = prefs::addSearchHistory,
             )
         }
         if (results == null) {
@@ -1069,25 +1135,14 @@ fun SearchScreen(vm: LibraryViewModel, prefs: AppPreferences, open: (String) -> 
 }
 
 @Composable
-private fun SearchField(
-    vm: LibraryViewModel,
-    prefs: AppPreferences,
-    onSearchSubmitted: (String) -> Unit = {}
+internal fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSearchSubmitted: (String) -> Unit,
 ) {
-    var query by rememberSaveable { mutableStateOf(vm.query.value) }
-
-    LaunchedEffect(vm.query.value) {
-        if (query != vm.query.value) {
-            query = vm.query.value
-        }
-    }
-
     WearTextField(
         value = query,
-        onValueChange = {
-            query = it
-            vm.query.value = it
-        },
+        onValueChange = onQueryChange,
         placeholder = "输入艺人/团体/公司",
         leadingIcon = {
             SearchIcon(
@@ -1097,7 +1152,6 @@ private fun SearchField(
         },
         onSubmit = {
             if (query.isNotBlank()) {
-                prefs.addSearchHistory(query)
                 onSearchSubmitted(query)
             }
         },
@@ -1108,6 +1162,7 @@ private fun SearchField(
 fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val artistFlow = remember(id) { vm.artist(id) }
     val item by artistFlow.collectAsStateWithLifecycle(null)
+    val albums = rememberAlbumSection(vm, "artist", id)
     val tags by remember(id) { vm.artistTags(id) }.collectAsStateWithLifecycle(emptyList())
     val aliases by remember(id) { vm.artistAliases(id) }.collectAsStateWithLifecycle(emptyList())
     val timeline by remember(id) { vm.timelineEvents("ARTIST", id) }.collectAsStateWithLifecycle(emptyList())
@@ -1120,7 +1175,7 @@ fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
             .map { it.name }
         (listOfNotNull(item?.chineseName) + aliasNames).distinct()
     }
-    val fields = remember(item, chineseNames) {
+    val fields = remember(item, chineseNames, albums) {
         item?.let { artist ->
             listOfNotNull(
                 chineseNames.takeIf { it.isNotEmpty() }?.let { DetailField("中文名", it.joinToString(" / ")) },
@@ -1144,7 +1199,7 @@ fun ArtistScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
                 artist.favoriteSnack?.let { DetailField("喜欢的零食", it) },
                 artist.favoriteColor?.let { DetailField("喜欢的颜色", it) },
                 artist.animalSymbol?.let { DetailField("动物塑", it) },
-                DetailField("代表作品", artist.representativeWorks, block = true),
+                albums,
                 artist.funFacts?.let { DetailField("趣闻", it, block = true) },
                 DetailField("简介", artist.description, block = true),
             )
@@ -1295,7 +1350,8 @@ fun GroupScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
     val item by groupFlow.collectAsStateWithLifecycle(null)
     val members by membersFlow.collectAsStateWithLifecycle(emptyList())
     val timeline by remember(id) { vm.timelineEvents("GROUP", id) }.collectAsStateWithLifecycle(emptyList())
-    val fields = remember(item) {
+    val albums = rememberAlbumSection(vm, "group", id)
+    val fields = remember(item, albums) {
         item?.let { group ->
             listOfNotNull(
                 DetailField("韩文名", group.koreanName),
@@ -1303,7 +1359,7 @@ fun GroupScreen(vm: LibraryViewModel, id: Long, nav: NavHostController) {
                 DetailField("世代", formatGenerationDual(group.generation, group.generationIntl)),
                 group.fandomDisplayName.takeIf { it.isNotBlank() }?.let { DetailField("粉丝名", it) },
                 formatGroupStatus(group)?.let { DetailField("状态", it, block = true) },
-                DetailField("代表作品", group.representativeWorks, block = true),
+                albums,
                 DetailField("简介", group.description, block = true),
             )
         }.orEmpty()
@@ -1369,7 +1425,7 @@ private fun DetailList(
     vm: LibraryViewModel,
     target: FavoriteTarget,
     title: String,
-    fields: List<DetailField>,
+    fields: List<DetailEntry>,
     links: List<DetailLink>,
     nav: NavHostController,
     images: List<String> = emptyList(),
@@ -1382,7 +1438,12 @@ private fun DetailList(
     val animationsEnabled = LocalAnimationsEnabled.current
     val favoriteFlow = remember(vm, target) { vm.favoriteState(target.id, target.type) }
     val favoriteState by favoriteFlow.collectAsStateWithLifecycle(null)
-    val visibleFields = remember(fields) { fields.filter { it.value.isNotBlank() } }
+    // 返回详情时，先等资料和专辑到齐。让占位页使用单独的列表状态，
+    // 以免尚未加载的短列表把已保存的滚动位置重置到顶部。
+    if (loading || fields.any { it is AlbumSection && it.catalog == null }) {
+        WearList { item { WearLoadingIndicator("正在加载…", animationsEnabled = animationsEnabled) } }
+        return
+    }
     WearList {
         if (images.isNotEmpty()) {
             item(key = "detail-hero-image") {
@@ -1431,17 +1492,7 @@ private fun DetailList(
                 }
             }
         }
-        if (loading && visibleFields.isEmpty()) {
-            item(key = "detail-loading") {
-                WearLoadingIndicator("正在加载…", animationsEnabled = animationsEnabled)
-            }
-        }
-        items(
-            count = visibleFields.size,
-            key = { index -> "detail-field-$index-${visibleFields[index].label}" }
-        ) { index ->
-            DetailFieldCard(field = visibleFields[index])
-        }
+        detailEntries(fields) { nav.navigate(it) }
         if (timelineRoute != null && timelineCount > 0) {
             item(key = "detail-timeline") {
                 BrowseCard("时间线", "$timelineCount 条记录") { nav.navigate(timelineRoute) }
@@ -1521,166 +1572,116 @@ private fun eventTitle(name: String, isFavorite: Boolean, isBias: Boolean) = whe
 
 @Composable
 fun DaysMatterScreen(vm: LibraryViewModel, nav: NavHostController) {
-    val state by vm.daysMatterState.collectAsStateWithLifecycle()
+    val events by vm.daysMatterState.collectAsStateWithLifecycle()
     val calendar by vm.daysMatterCalendar.collectAsStateWithLifecycle()
-    val selectedDate = calendar.selected
-    val viewingMonth = calendar.month
-    val monthEvents by vm.monthEventDays.collectAsStateWithLifecycle()
-    val eventDays = monthEvents?.takeIf { it.first == viewingMonth }?.second.orEmpty()
+    val state = events.takeIf { it.date == calendar.selected }
+        ?: DaysMatterUiState(isToday = calendar.selected == calendar.today)
+    WearList(state = rememberHeaderListState()) {
+        item(key = "days-matter-header") {
+            ListHeader {
+                Text(
+                    text = "纪念日",
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
 
-    var showCalendar by remember { mutableStateOf(false) }
+        item(key = "days-matter-date-card") {
+            DaysDateCard(calendar) {
+                vm.setCalendarViewingMonth(java.time.YearMonth.from(calendar.selected))
+                nav.navigate("days_matter/calendar") { launchSingleTop = true }
+            }
+        }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        HierarchicalFocusCoordinator(requiresFocus = { !showCalendar }) {
-            WearList {
-                item(key = "days-matter-header") {
+        if (!calendar.followsToday) {
+            item(key = "days-matter-reset-today") {
+                KPopCardButton(
+                    modifier = Modifier.fillMaxWidth(.66f).height(40.dp),
+                    onClick = vm::resetDaysMatterDateToToday,
+                    contentPadding = PaddingValues(horizontal = 6.dp),
+                ) {
+                    Text("回到今天", style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                }
+            }
+        }
+
+        val birthdayTitle = if (state.isToday) "今日寿星" else "当日寿星"
+        if (state.birthdays.isNotEmpty()) {
+            item(key = "birthdays-header") {
                 ListHeader {
                     Text(
-                        text = "纪念日",
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center
+                        text = "$birthdayTitle (${state.birthdays.size})",
+                        style = MaterialTheme.typography.titleSmall
                     )
                 }
             }
+            items(
+                count = state.birthdays.size,
+                key = { "birthday-${state.birthdays[it].id}" }
+            ) { index ->
+                val item = state.birthdays[index]
+                val groupStr = item.groupName?.let { "$it · " } ?: ""
+                val leapStr = if (item.isLeapDaySpecial) " (闰年2.29)" else ""
+                val subtitle = "${groupStr}${item.age}岁 (${item.birthday.take(4)}年)$leapStr"
+                val title = eventTitle(item.name, item.isFavorite, item.isBias)
+                val secondaryText = if (item.koreanName.isNotBlank()) "${item.koreanName} · $subtitle" else subtitle
 
-            item(key = "days-matter-date-card") {
-                KPopCardButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = { showCalendar = true }
+                NavButton(
+                    label = title,
+                    secondary = secondaryText
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = state.dateText.ifBlank { "选择日期" },
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Color.White,
-                                maxLines = 1,
-                                modifier = Modifier.wearMarquee()
-                            )
-                            Text(
-                                text = if (state.isToday) "今日 (点击展开月历)" else "点击展开月历",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Text(
-                            text = "📅",
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    }
+                    nav.navigate("artist/${item.id}")
                 }
-            }
-
-            if (!calendar.followsToday) {
-                item(key = "days-matter-reset-today") {
-                    NavButton("回到今天", secondary = "查看今日纪念日") {
-                        vm.resetDaysMatterDateToToday()
-                    }
-                }
-            }
-
-            val birthdayTitle = if (state.isToday) "今日寿星" else "当日寿星"
-            if (state.birthdays.isNotEmpty()) {
-                item(key = "birthdays-header") {
-                    ListHeader {
-                        Text(
-                            text = "$birthdayTitle (${state.birthdays.size})",
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    }
-                }
-                items(
-                    count = state.birthdays.size,
-                    key = { "birthday-${state.birthdays[it].id}" }
-                ) { index ->
-                    val item = state.birthdays[index]
-                    val groupStr = item.groupName?.let { "$it · " } ?: ""
-                    val leapStr = if (item.isLeapDaySpecial) " (闰年2.29)" else ""
-                    val subtitle = "${groupStr}${item.age}岁 (${item.birthday.take(4)}年)$leapStr"
-                    val title = eventTitle(item.name, item.isFavorite, item.isBias)
-                    val secondaryText = if (item.koreanName.isNotBlank()) "${item.koreanName} · $subtitle" else subtitle
-
-                    NavButton(
-                        label = title,
-                        secondary = secondaryText
-                    ) {
-                        nav.navigate("artist/${item.id}")
-                    }
-                }
-            }
-
-            val debutTitle = if (state.isToday) "今日出道" else "当日出道"
-            if (state.debuts.isNotEmpty()) {
-                item(key = "debuts-header") {
-                    ListHeader {
-                        Text(
-                            text = "$debutTitle (${state.debuts.size})",
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    }
-                }
-                items(
-                    count = state.debuts.size,
-                    key = { "debut-${state.debuts[it].id}" }
-                ) { index ->
-                    val item = state.debuts[index]
-                    val leapStr = if (item.isLeapDaySpecial) " (闰年2.29)" else ""
-                    val subtitle = "出道 ${item.anniversaryYears} 周年 (${item.debutDate.take(4)}年)$leapStr"
-                    val title = eventTitle(item.name, item.isFavorite, item.isBias)
-                    val secondaryText = if (item.koreanName.isNotBlank()) "${item.koreanName} · $subtitle" else subtitle
-
-                    NavButton(
-                        label = title,
-                        secondary = secondaryText
-                    ) {
-                        nav.navigate("group/${item.id}")
-                    }
-                }
-            }
-
-            if (state.isLoaded && state.isEmpty) {
-                item(key = "days-matter-empty") {
-                    KPopCard(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = if (state.isToday) "今日暂无爱豆生日或出道纪念日" else "该日暂无爱豆生日或出道纪念日",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-            }
-
-            item(key = "days-matter-back") {
-                NavButton("返回", onClick = { nav.popBackStack() })
             }
         }
-    }
 
-    if (showCalendar) {
-            HierarchicalFocusCoordinator(requiresFocus = { true }) {
-                WearMiniCalendar(
-                    viewingMonth = viewingMonth,
-                    selectedDate = selectedDate,
-                    eventDays = eventDays,
-                    onSelectDate = { pickedDate ->
-                        vm.selectDaysMatterDate(pickedDate)
-                        showCalendar = false
-                    },
-                    onPreviousMonth = { vm.previousCalendarMonth() },
-                    onNextMonth = { vm.nextCalendarMonth() },
-                    onResetToday = {
-                        vm.resetDaysMatterDateToToday()
-                        showCalendar = false
-                    },
-                    onDismiss = { showCalendar = false }
-                )
+        val debutTitle = if (state.isToday) "今日出道" else "当日出道"
+        if (state.debuts.isNotEmpty()) {
+            item(key = "debuts-header") {
+                ListHeader {
+                    Text(
+                        text = "$debutTitle (${state.debuts.size})",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                }
             }
+            items(
+                count = state.debuts.size,
+                key = { "debut-${state.debuts[it].id}" }
+            ) { index ->
+                val item = state.debuts[index]
+                val leapStr = if (item.isLeapDaySpecial) " (闰年2.29)" else ""
+                val subtitle = "出道 ${item.anniversaryYears} 周年 (${item.debutDate.take(4)}年)$leapStr"
+                val title = eventTitle(item.name, item.isFavorite, item.isBias)
+                val secondaryText = if (item.koreanName.isNotBlank()) "${item.koreanName} · $subtitle" else subtitle
+
+                NavButton(
+                    label = title,
+                    secondary = secondaryText
+                ) {
+                    nav.navigate("group/${item.id}")
+                }
+            }
+        }
+
+        if (state.isLoaded && state.isEmpty) {
+            item(key = "days-matter-empty") {
+                KPopCard(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = if (state.isToday) "今日暂无爱豆生日或出道纪念日" else "该日暂无爱豆生日或出道纪念日",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+
+        item(key = "days-matter-back") {
+            NavButton("返回", onClick = { nav.popBackStack() })
         }
     }
 }
@@ -1739,137 +1740,6 @@ internal fun FavoriteAnniversaryDialog(
 
 
 @Composable
-fun SettingsScreen(
-    prefs: AppPreferences,
-    groupType: String?,
-    onThemeColorChange: (ThemeColor) -> Unit,
-    close: () -> Unit,
-    openAbout: () -> Unit,
-    openDatabaseManagement: () -> Unit,
-    openSiSettings: () -> Unit
-) {
-    val context = LocalContext.current
-    WearList {
-        item(key = "set-header") {
-            ListHeader { Text("设置", style = MaterialTheme.typography.titleMedium) }
-        }
-        item(key = "set-display-header") {
-            ListHeader { Text("显示设置", style = MaterialTheme.typography.titleSmall) }
-        }
-        item(key = "set-dpi") {
-            NavButton("DPI：${prefs.scale}") {
-                prefs.persistScale(when (prefs.scale) {
-                    "小" -> "标准"
-                    "标准" -> "大"
-                    else -> "小"
-                })
-            }
-        }
-        item(key = "set-round") {
-            NavButton(if (prefs.roundMode) "圆屏模式" else "方屏模式") {
-                prefs.persistRoundMode(!prefs.roundMode)
-            }
-        }
-        item(key = "set-theme") {
-            NavButton("主题颜色：${prefs.themeColor.label}") {
-                val next = ThemeColor.entries[(prefs.themeColor.ordinal + 1) % ThemeColor.entries.size]
-                onThemeColorChange(next)
-            }
-        }
-        homeSettings(prefs)
-        item(key = "set-filter-header") {
-            ListHeader { Text("内容筛选", style = MaterialTheme.typography.titleSmall) }
-        }
-        item(key = "set-filter") {
-            NavButton(when (groupType) { "GIRL" -> "仅女团"; "BOY" -> "仅男团"; else -> "全部" }) {
-                prefs.persistFilter(when (groupType) {
-                    null -> "仅女团"
-                    "GIRL" -> "仅男团"
-                    else -> "全部"
-                })
-            }
-        }
-        item(key = "set-filter-note") {
-            Text("按所属团体筛选，仅看男团或女团时隐藏混团及无团艺人", style = MaterialTheme.typography.bodySmall)
-        }
-        item(key = "set-generation") {
-            NavButton(
-                if (prefs.generationInternational) "世代划分：国际（五代）" else "世代划分：中国粉圈（六代）"
-            ) {
-                prefs.persistGenerationStandard(if (prefs.generationInternational) "CN" else "INTL")
-            }
-        }
-        item(key = "set-interaction-header") {
-            ListHeader { Text("交互设置", style = MaterialTheme.typography.titleSmall) }
-        }
-        item(key = "set-anim") {
-            SwitchButton(
-                checked = prefs.animations,
-                onCheckedChange = { next ->
-                    AppHaptics.toggle(context, next, prefs.hapticIntensity, prefs.hapticEnabled)
-                    prefs.persistAnimations(next)
-                },
-                label = { Text("启用动画") }
-            )
-        }
-        item(key = "set-rotary") {
-            SwitchButton(
-                checked = prefs.rotaryEnabled,
-                onCheckedChange = { next ->
-                    AppHaptics.toggle(context, next, prefs.hapticIntensity, prefs.hapticEnabled)
-                    prefs.persistRotaryEnabled(next)
-                },
-                label = { Text("旋转表冠滚动") }
-            )
-        }
-        item(key = "set-haptic-toggle") {
-            SwitchButton(
-                checked = prefs.hapticEnabled,
-                onCheckedChange = { next ->
-                    if (next) {
-                        AppHaptics.toggle(context, true, prefs.hapticIntensity, enabled = true)
-                    }
-                    prefs.persistHapticEnabled(next)
-                },
-                label = { Text("触觉反馈") }
-            )
-        }
-        if (prefs.hapticEnabled) {
-            item(key = "set-haptic-intensity") {
-                NavButton("触觉强度：${prefs.hapticIntensity.displayName}") {
-                    val next = when (prefs.hapticIntensity) {
-                        HapticIntensity.LIGHT -> HapticIntensity.STANDARD
-                        HapticIntensity.STANDARD -> HapticIntensity.STRONG
-                        HapticIntensity.STRONG -> HapticIntensity.LIGHT
-                    }
-                    prefs.persistHapticIntensity(next)
-                    AppHaptics.preview(context, next)
-                }
-            }
-        }
-        item(key = "set-si-header") {
-            ListHeader { Text("SI", style = MaterialTheme.typography.titleSmall) }
-        }
-        item(key = "set-si-nav") {
-            NavButton(
-                stringResource(R.string.si_settings_title),
-                stringResource(R.string.si_settings_subtitle),
-                openSiSettings
-            )
-        }
-        item(key = "set-db-header") {
-            ListHeader { Text("数据库管理", style = MaterialTheme.typography.titleSmall) }
-        }
-        item(key = "set-db-nav") {
-            NavButton("导入或导出数据库", "使用 kpop_data.json", openDatabaseManagement)
-        }
-        item(key = "set-about") {
-            NavButton("关于 K-POP Library", "查看项目与许可信息", openAbout)
-        }
-    }
-}
-
-@Composable
 internal fun LibraryStartupScreen(error: String?, retry: () -> Unit) {
     KPopTheme(getStoredThemeColor(LocalContext.current)) {
         AppScaffold {
@@ -1885,7 +1755,7 @@ internal fun LibraryStartupScreen(error: String?, retry: () -> Unit) {
 }
 
 @Composable
-fun DatabaseManagementScreen(vm: LibraryViewModel, close: () -> Unit) {
+fun DatabaseManagementScreen(vm: LibraryViewModel, backLabel: String, close: () -> Unit) {
     val state by vm.databaseTransferState.collectAsStateWithLifecycle()
     DisposableEffect(vm) { onDispose { vm.cancelDatabaseTransfer() } }
     var expanded by remember(state) { mutableStateOf(false) }
@@ -1930,6 +1800,7 @@ fun DatabaseManagementScreen(vm: LibraryViewModel, close: () -> Unit) {
                                 "${current.counts.companies} 个公司\n" +
                                 "${current.counts.groups} 个团体\n" +
                                 "${current.counts.artists} 个艺人\n" +
+                                "${current.counts.albums} 张专辑 · ${current.counts.tracks} 首曲目\n" +
                                 "${current.counts.tags} 个标签\n" +
                                 "${current.counts.artistTags} 个标签关系",
                             style = MaterialTheme.typography.bodyMedium,
@@ -2004,7 +1875,7 @@ fun DatabaseManagementScreen(vm: LibraryViewModel, close: () -> Unit) {
                 }
             }
         }
-        item(key = "database-back") { NavButton("返回设置", onClick = close) }
+        item(key = "database-back") { SettingsBackButton(backLabel, close) }
     }
 }
 
@@ -2042,6 +1913,6 @@ fun AboutScreen(close: () -> Unit) {
                 )
             }
         }
-        item(key = "about-back") { NavButton("返回设置", onClick = close) }
+        item(key = "about-back") { SettingsBackButton("返回设置", close) }
     }
 }

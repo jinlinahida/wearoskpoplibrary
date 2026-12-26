@@ -4,6 +4,8 @@ import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiError
 import com.kpoplibrary.si.SiErrorCode
 import com.kpoplibrary.si.SiEvent
+import com.kpoplibrary.si.SiFeature
+import com.kpoplibrary.si.isOfficialDeepSeek
 import com.kpoplibrary.si.SiFinishReason
 import com.kpoplibrary.si.SiHttpRequest
 import com.kpoplibrary.si.SiProviderAdapter
@@ -72,9 +74,13 @@ class DeepSeekSiProvider(
             if (request.enableSearch) {
                 put("tools", JSONArray().put(JSONObject().put("type", "deepseek_web_search")))
             }
-            if (request.maxOutputTokens <= 8) {
+            // The official news pass only formats sources we already searched. Reserve its
+            // bounded output for the JSON itself, without changing chat or proxy requests.
+            val digest = request.feature == SiFeature.NEWS && !request.enableSearch && request.profile.isOfficialDeepSeek()
+            if (request.maxOutputTokens <= 8 || digest) {
                 put("thinking", JSONObject().put("type", "disabled"))
             }
+            if (digest) put("response_format", JSONObject().put("type", "json_object"))
         }
         val call = transport.newCall(
             SiHttpRequest(
@@ -195,7 +201,7 @@ class DeepSeekSiProvider(
                 if (annotation.optString("type") != "url_citation") continue
                 val citation = annotation.optJSONObject("url_citation") ?: continue
                 val url = citation.optString("url")
-                if (url.isNotBlank()) add(SiCitation(url, citation.optString("title").takeIf { it.isNotBlank() }))
+                if (url.isNotBlank()) add(citation.searchCitation(url))
             }
         }
     }

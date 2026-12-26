@@ -21,7 +21,10 @@ import com.kpoplibrary.si.SiRunSpec
 import com.kpoplibrary.si.SiSettingsRepository
 import com.kpoplibrary.si.SiTurn
 import com.kpoplibrary.si.SiUsageStore
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -113,7 +116,15 @@ class SiAskViewModel internal constructor(
         if (question.isBlank() || job?.isActive == true) return
         _providerChanged.value = false
         _state.value = SiAskUiState.Asking
-        job = viewModelScope.launch { ask(question) }
+        // 先保存任务再允许请求开始，回复可见时立即允许追问。
+        val request = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            val result = ask(question)
+            ensureActive()
+            job = null
+            _state.value = result
+        }
+        job = request
+        request.start()
     }
 
     fun retry() = submit()
@@ -179,15 +190,14 @@ class SiAskViewModel internal constructor(
         }
     }
 
-    private suspend fun ask(question: String) {
+    private suspend fun ask(question: String): SiAskUiState {
         var artistContext: String? = null
         if (artistId != null) {
             artistContext = artistContextLoader(artistId)
             if (artistContext == null) {
-                _state.value = SiAskUiState.Failed(
+                return SiAskUiState.Failed(
                     SiError(SiErrorCode.INVALID_REQUEST, "未找到艺人资料")
                 )
-                return
             }
         }
         val prompts = SiPromptBuilder.chat(question, artistContext)
@@ -233,7 +243,8 @@ class SiAskViewModel internal constructor(
                 else -> Unit
             }
         }
-        _state.value = when (outcome) {
+        currentCoroutineContext().ensureActive()
+        return when (outcome) {
             is SiRunOutcome.Completed -> {
                 if (outcome.text.isNotBlank()) {
                     appendTurn(question, outcome)

@@ -73,6 +73,10 @@ internal class SiNewsRefresh(private val runner: SiRequestRunner) {
                 counts.withinWindow = inWindow.size
                 val valid = inWindow.sortedWith(
                     compareByDescending<SiNewsSource> { it.type == SiNewsSourceType.OFFICIAL }
+                        .thenByDescending {
+                            it.type == SiNewsSourceType.MEDIA ||
+                                feed == SiNewsFeed.DISCUSSION && it.type == SiNewsSourceType.POST
+                        }
                         .thenByDescending { it.relevance }.thenByDescending { it.publishedAt }
                 )
                 if (valid.isEmpty()) {
@@ -131,7 +135,14 @@ internal class SiNewsRefresh(private val runner: SiRequestRunner) {
             }
             val evidence = candidates ?: nativeSources(outcome.citations, window)
             val parsed = withContext(Dispatchers.Default) {
-                SiNewsParser(evidence, window, audience, nativeSearch = !official).parse(outcome.text)
+                val parser = SiNewsParser(evidence, window, audience, nativeSearch = !official)
+                val result = parser.parse(outcome.text)
+                // Never substitute rejected records, failed searches, or a truncated response.
+                // Prefer a still-current verified digest to showing the same headline as an update.
+                if (official && result.returned.isEmpty() && !result.incomplete &&
+                    outcome.finishReason == SiFinishReason.STOP && SiNewsFeed.NEWS !in failures &&
+                    previous?.current(window)?.sorted(SiNewsFeed.NEWS).isNullOrEmpty()
+                ) result.copy(items = parser.officialReleaseHeadlines()) else result
             }
             val partial = parsed.incomplete || outcome.finishReason == SiFinishReason.LENGTH
             for (feed in SiNewsFeed.entries) {
@@ -163,12 +174,12 @@ internal class SiNewsRefresh(private val runner: SiRequestRunner) {
         if (cited.isEmpty()) return emptyMap()
         val candidates = cited.mapNotNull { citation ->
             val url = newsUrl(citation.url) ?: return@mapNotNull null
-            val time = SiNewsTime.parse(citation.publishedAt, window.zone) ?: return@mapNotNull null
+            val time = SiNewsTime.publication(citation.publishedAt, window.zone) ?: return@mapNotNull null
             val title = citation.title?.takeIf { it.isNotBlank() && it != citation.url } ?: return@mapNotNull null
             SiNewsSource(url, title.take(240), time.instant, citation.snippet.orEmpty().take(300), time.dateOnly, citation.site)
         }.distinctBy { it.url }
         if (candidates.isEmpty()) {
-            val reason = if (cited.none { SiNewsTime.parse(it.publishedAt, window.zone) != null })
+            val reason = if (cited.none { SiNewsTime.publication(it.publishedAt, window.zone) != null })
                 NEWS_MISSING_DATE else NEWS_MISSING_EVIDENCE
             throw SiError(SiErrorCode.INVALID_RESPONSE, reason)
         }

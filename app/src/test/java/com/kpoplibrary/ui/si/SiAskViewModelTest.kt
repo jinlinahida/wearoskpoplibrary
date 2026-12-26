@@ -1,6 +1,7 @@
 package com.kpoplibrary.ui.si
 
 import android.app.Application
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.kpoplibrary.si.FakeSiTransport
 import com.kpoplibrary.si.SiClient
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -43,6 +45,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class SiAskViewModelTest {
     private lateinit var app: Application
@@ -195,11 +198,11 @@ class SiAskViewModelTest {
 
         assertEquals(SiAskUiState.Cancelled, vm.state.value)
         val records = withTimeout(10_000) {
-            usageStore.records.first { list ->
-                list.any { it.model == model && it.status == SiUsageStatus.CANCELLED }
-            }
+            // 停止按钮会立即更新界面。等取消任务完成用量写入，再读取最终记录。
+            vm.viewModelScope.coroutineContext.job.children.filter { it.isCancelled }.forEach { it.join() }
+            usageStore.records.first()
         }
-        assertTrue(records.any { it.model == model && it.status == SiUsageStatus.CANCELLED })
+        assertEquals(SiUsageStatus.CANCELLED, records.single { it.model == model }.status)
     }
 
     @Test

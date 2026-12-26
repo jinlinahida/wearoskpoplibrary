@@ -1,6 +1,5 @@
 package com.kpoplibrary.ui.si
 
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -15,7 +14,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -33,6 +31,7 @@ import com.kpoplibrary.si.SiNewsStage
 import com.kpoplibrary.si.verifiedDigest
 import com.kpoplibrary.ui.KPopTheme
 import com.kpoplibrary.ui.ThemeColor
+import com.kpoplibrary.ui.createLibraryComposeRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -43,7 +42,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class SiNewsScreenTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val compose = createLibraryComposeRule()
 
     private fun scrollTo(label: String) {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(label))
@@ -137,6 +136,29 @@ class SiNewsScreenTest {
         compose.onNodeWithText("资讯").assertIsDisplayed()
         compose.onNodeWithText("吃瓜").performClick()
         compose.onNodeWithText("吃瓜 ▾").assertIsSelected()
+    }
+
+    @Test
+    @Config(qualifiers = "w192dp-h192dp-round-xhdpi")
+    fun refreshFromBottomShowsTheFirstResultAndKeepsTheSelectedTab() {
+        var state by mutableStateOf<SiNewsUiState>(SiNewsUiState.Empty)
+        var requests = 0
+        compose.setContent {
+            KPopTheme(ThemeColor.PURPLE) {
+                SiNewsList(state, null, true, {
+                    requests++
+                    state = SiNewsUiState.Refreshing(SiNewsStage.SEARCHING)
+                }, {}, {}, {})
+            }
+        }
+        compose.onNodeWithText("资讯").performClick()
+        scrollTo("刷新全部")
+        compose.onNodeWithText("刷新全部").performClick()
+        compose.onNodeWithText("查找近期资讯").assertIsDisplayed()
+        compose.runOnIdle { state = SiNewsUiState.Ready(verifiedDigest(), false) }
+        compose.onNodeWithText("资讯").assertIsSelected()
+        compose.onNodeWithText("星屿团官宣春季巡演").assertIsDisplayed()
+        assertEquals(1, requests)
     }
 
     @Test

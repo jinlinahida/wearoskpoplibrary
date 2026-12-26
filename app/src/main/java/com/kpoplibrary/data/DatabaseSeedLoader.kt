@@ -1,6 +1,7 @@
 package com.kpoplibrary.data
 
 import android.content.res.AssetManager
+import android.util.JsonReader
 import org.json.JSONObject
 
 data class DatabaseSeed(
@@ -12,10 +13,23 @@ data class DatabaseSeed(
     val artistTagNames: Map<Long, List<String>>,
     val legacyTags: List<Tag>,
     val legacyArtistTags: List<ArtistTag>,
-    val timelineEvents: List<TimelineEvent> = emptyList()
+    val timelineEvents: List<TimelineEvent> = emptyList(),
+    val albums: List<AlbumEntry>,
 )
 
 object DatabaseSeedLoader {
+    /** 日常启动仅读取版本号，避免重复解析整个曲库。 */
+    fun version(assets: AssetManager, fileName: String = "kpop_data.json"): Int {
+        JsonReader(assets.open(fileName).bufferedReader()).use { reader ->
+            reader.beginObject()
+            while (reader.hasNext()) {
+                if (reader.nextName() == "databaseVersion") return reader.nextInt()
+                reader.skipValue()
+            }
+            throw DatabaseImportException("预置库缺少 databaseVersion")
+        }
+    }
+
     fun loadSnapshot(assets: AssetManager, fileName: String = "kpop_data.json"): DatabaseSnapshot {
         return assets.open(fileName).use { loadSnapshot(it) }
     }
@@ -53,7 +67,7 @@ object DatabaseSeedLoader {
                     generationIntl = item.optString("generationIntl")
                         .takeIf { it.isNotBlank() }
                         ?: deriveIntlGeneration(item.optString("debutDate")),
-                    representativeWorks = item.optString("representativeWorks"),
+                    representativeWorks = DatabaseJsonCodec.readWorks(item, "Group[$index]"),
                     description = item.optString("description"),
                     careerStatus = item.optString("careerStatus", "ACTIVE"),
                     statusDate = item.nullableString("statusDate"),
@@ -96,7 +110,7 @@ object DatabaseSeedLoader {
                     debutDate = item.optString("debutDate"),
                     groupId = if (item.isNull("groupId")) null else item.getLong("groupId"),
                     companyId = item.getLong("companyId"),
-                    representativeWorks = item.optString("representativeWorks"),
+                    representativeWorks = DatabaseJsonCodec.readWorks(item, "Artist[$index]"),
                     description = item.optString("description"),
                     chineseName = item.nullableString("chineseName"),
                     nationality = item.nullableString("nationality"),
@@ -170,7 +184,8 @@ object DatabaseSeedLoader {
             artistTagNames = artistTagNames,
             legacyTags = legacyTags,
             legacyArtistTags = legacyArtistTags,
-            timelineEvents = timelineEvents
+            timelineEvents = timelineEvents,
+            albums = DatabaseJsonCodec.readAlbums(root),
         )
     }
 

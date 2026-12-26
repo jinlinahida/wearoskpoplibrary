@@ -3,6 +3,7 @@ package com.kpoplibrary.data
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.TypeConverters
 
 enum class GroupType { BOY, GIRL, MIXED }
 
@@ -31,7 +32,8 @@ data class Group(
     val generation: String,
     /** 国际口径（五代）。 */
     val generationIntl: String = "",
-    val representativeWorks: String,
+    @field:TypeConverters(WorkTitleConverters::class)
+    val representativeWorks: List<String>,
     val description: String,
     /** ACTIVE / HIATUS / DISBANDED */
     val careerStatus: String = "ACTIVE",
@@ -59,7 +61,8 @@ data class Artist(
     val debutDate: String,
     val groupId: Long?,
     val companyId: Long,
-    val representativeWorks: String,
+    @field:TypeConverters(WorkTitleConverters::class)
+    val representativeWorks: List<String>,
     val description: String,
     val chineseName: String?,
     val nationality: String?,
@@ -236,6 +239,13 @@ data class ArtistBrowseItem(
     val name: String,
     val groupName: String?
 )
+
+/** 资讯的本地身份校验只需要名字和成员关系。 */
+data class GroupNames(val id: Long, val name: String, val koreanName: String, val type: GroupType)
+data class ArtistNames(
+    val id: Long, val name: String, val koreanName: String, val chineseName: String?, val groupId: Long?,
+)
+data class ArtistAliasName(val artistId: Long, val name: String)
 
 data class ArtistSearchItem(val id: Long, val name: String)
 data class GroupSearchItem(val id: Long, val name: String, val type: GroupType)
