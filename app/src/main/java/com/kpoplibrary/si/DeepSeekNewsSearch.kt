@@ -77,13 +77,17 @@ internal fun newsUrl(raw: String?): String? {
 }
 
 /** Keep the query-specific snippet even when the long summary starts with boilerplate. */
-internal fun sourceExcerpt(vararg fields: String?): String = buildString {
+internal fun sourceExcerpt(vararg fields: String?, limit: Int = 300): String = buildString {
     for (field in fields) {
         val text = field?.trim()?.takeIf { it.isNotEmpty() } ?: continue
         if (contains(text)) continue
         if (isNotEmpty()) append('\n')
-        append(text.take(300 - length))
-        if (length == 300) break
+        val end = minOf(text.length, limit - length)
+        append(text, 0, end)
+        if (length == limit) {
+            if (last().isHighSurrogate()) deleteCharAt(lastIndex)
+            break
+        }
     }
 }
 
@@ -108,6 +112,13 @@ internal data class SiNewsSearchResult(
 )
 
 internal class DeepSeekNewsSearch(private val transport: SiTransport = OkHttpSiTransport()) {
+    private companion object {
+        // 在一次检索内多核对一些带日期的来源，送入模型的仍是每组最多 5 条。
+        const val RESULT_LIMIT = 20
+        // 官方检索的 snippet 通常为 100–200 字，summary 为 600–800 字。
+        const val EXCERPT_LIMIT = 1_024
+    }
+
     suspend fun search(apiKey: String, query: String, zone: ZoneId = ZoneId.systemDefault()): SiNewsSearchResult =
         withContext(Dispatchers.IO) {
             require(query.isNotBlank() && query.length <= 128)
@@ -118,7 +129,7 @@ internal class DeepSeekNewsSearch(private val transport: SiTransport = OkHttpSiT
                         "Authorization" to "Bearer $apiKey",
                         "Content-Type" to "application/json",
                     ),
-                    body = JSONObject().put("query", query).put("count", 10).toString(),
+                    body = JSONObject().put("query", query).put("count", RESULT_LIMIT).toString(),
                     timeoutMs = 20_000,
                 )
             )
@@ -136,7 +147,7 @@ internal class DeepSeekNewsSearch(private val transport: SiTransport = OkHttpSiT
                     var dated = 0
                     var invalid = 0
                     val sources = buildList {
-                        for (index in 0 until minOf(10, results.length())) {
+                        for (index in 0 until minOf(RESULT_LIMIT, results.length())) {
                             val item = results.optJSONObject(index)
                             val time = SiNewsTime.publication(item?.optStringOrNull("date"), zone)
                             if (time != null) dated++
@@ -152,7 +163,8 @@ internal class DeepSeekNewsSearch(private val transport: SiTransport = OkHttpSiT
                             }
                             add(SiNewsSource(
                                 url, title, time.instant,
-                                sourceExcerpt(item.optStringOrNull("snippet"), item.optStringOrNull("summary")),
+                                sourceExcerpt(item.optStringOrNull("snippet"), item.optStringOrNull("summary"),
+                                    limit = EXCERPT_LIMIT),
                                 time.dateOnly, item.optStringOrNull("site_name")?.take(80),
                                 item.optDouble("rerank_score", 0.0), item.optInt("authority", -1),
                             ))

@@ -1,22 +1,23 @@
 package com.kpoplibrary.si
 
+import java.text.Normalizer
 import java.time.LocalDate
 import java.time.Month
 import java.time.YearMonth
 import org.json.JSONArray
-import org.json.JSONObject
 import org.json.JSONException
+import org.json.JSONObject
 
-internal const val NEWS_MISSING_DATE = "当前来源缺少发布日期，暂无法核实近期动态"
-internal const val NEWS_MISSING_EVIDENCE = "缺少可核实的来源或引用，暂无法核实近期动态"
-internal const val NEWS_BAD_FORMAT = "摘要格式不完整，未能核实近期动态"
-
-internal const val NEWS_TIME_UNVERIFIED = "来源无法核实近期进展时间"
+internal const val NEWS_MISSING_DATE = "来源缺少有效的发布日期"
+internal const val NEWS_MISSING_EVIDENCE = "缺少来源或引文与原文不符"
+internal const val NEWS_BAD_FORMAT = "摘要格式不完整"
+internal const val NEWS_TRUNCATED = "摘要达到生成上限，未完整返回"
+internal const val NEWS_TIME_UNVERIFIED = "来源未能证实进展日期"
 
 internal enum class SiNewsRejection(val message: String? = null) {
     FORMAT(NEWS_BAD_FORMAT), TIME(NEWS_TIME_UNVERIFIED), EXPIRED, SCOPE,
-    REFERENCE(NEWS_MISSING_EVIDENCE), SUBJECT(NEWS_MISSING_EVIDENCE),
-    SOURCE(NEWS_MISSING_EVIDENCE), STATUS(NEWS_MISSING_EVIDENCE), SAFETY,
+    REFERENCE(NEWS_MISSING_EVIDENCE), SUBJECT("原文中的艺人或团体不匹配"),
+    SOURCE("来源不足以支持这项结论"), STATUS("消息状态与来源不符"), SAFETY,
 }
 
 private class RejectedNews(val reason: SiNewsRejection) : RuntimeException()
@@ -38,12 +39,14 @@ internal class SiNewsParser(
 ) {
     private val byUrl = candidates.entries.associate { it.value.url to it.key }
 
-    fun parse(raw: String): SiNewsParsed {
+    fun parse(raw: String, truncated: Boolean = false): SiNewsParsed {
         val text = raw.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
         val array = runCatching { JSONObject(text).getJSONArray("items") }.getOrNull()
         val records: List<JSONObject?> = if (array == null) completeRecords(text) else
             List(array.length()) { array.optJSONObject(it) }
-        if (array == null && records.isEmpty()) throw SiError(SiErrorCode.INVALID_RESPONSE, NEWS_BAD_FORMAT)
+        if (array == null && records.isEmpty()) {
+            throw SiError(SiErrorCode.INVALID_RESPONSE, if (truncated) NEWS_TRUNCATED else NEWS_BAD_FORMAT)
+        }
         val returned = mutableMapOf<SiNewsFeed, Int>()
         val rejected = mutableMapOf<SiNewsFeed, MutableMap<SiNewsRejection, Int>>()
         val items = records.mapNotNull { record ->
@@ -68,7 +71,7 @@ internal class SiNewsParser(
             }
             null
         }
-        return SiNewsParsed(items, returned, rejected, array == null)
+        return SiNewsParsed(items, returned, rejected, truncated || array == null)
     }
 
     private fun reject(reason: SiNewsRejection): Nothing = throw RejectedNews(reason)
@@ -228,19 +231,34 @@ internal class SiNewsParser(
 
     private fun paragraph(json: JSONObject): CheckedParagraph {
         val text = json.field("text", 240)
-        val quote = json.field("quote", 140).replace(whitespace, " ")
+        val quote = citationText(json.field("quote", 140))
         if (quote.length < 6) reject(SiNewsRejection.REFERENCE)
-        val ids = json.getJSONArray("refs").strings().map { reference ->
-            if (nativeSearch) (byUrl[newsUrl(reference)] ?: reject(SiNewsRejection.REFERENCE)) else reference
+        val refs = when (val value = json.opt("refs")) {
+            is JSONArray -> value.strings()
+            is String -> listOf(value.trim())
+            else -> reject(SiNewsRejection.REFERENCE)
+        }
+        val ids = refs.map { reference ->
+            if (nativeSearch) byUrl[newsUrl(reference)] ?: reject(SiNewsRejection.REFERENCE)
+            else reference.removeSurrounding("[", "]").uppercase()
         }.distinct()
         val sources = ids.associateWith { candidates[it] ?: reject(SiNewsRejection.REFERENCE) }
-        val evidence = sources.filterValues { it.text.replace(whitespace, " ").contains(quote, ignoreCase = true) }
+        val evidence = sources.filterValues {
+            citationText(it.title).contains(quote, ignoreCase = true) ||
+                citationText(it.summary).contains(quote, ignoreCase = true)
+        }
         if (evidence.isEmpty()) reject(SiNewsRejection.REFERENCE)
         return CheckedParagraph(
             SiNewsParagraph(text, evidence.map { (id, source) -> source.reference(id) }),
             evidence.values.toList(), quote,
         )
     }
+
+    // 仅统一排版差异。引文仍须在同一来源的标题或摘要中连续出现，不能拼接或改写。
+    private fun citationText(value: String) = Normalizer.normalize(value, Normalizer.Form.NFC)
+        .replace(whitespace, " ").trim()
+        .replace('“', '"').replace('”', '"').replace('‘', '\'').replace('’', '\'')
+        .replace('，', ',').replace('：', ':').replace('（', '(').replace('）', ')')
 
     private fun supportsDate(source: SiNewsSource, progress: SiNewsTime): Boolean =
         source.publishedAt.atZone(window.zone).toLocalDate() == progress.instant.atZone(window.zone).toLocalDate() ||
@@ -279,7 +297,7 @@ internal class SiNewsParser(
         val parts = (listOf(source.title) + source.summary.split(clauseBreak))
             .map(String::trim).filter(String::isNotEmpty)
         return parts.filterIndexed { index, part ->
-            audience.supported(subjects, part) || part.contains(quote, ignoreCase = true) ||
+            audience.supported(subjects, part) || citationText(part).contains(quote, ignoreCase = true) ||
                 (index > 0 && scheduleLead.containsMatchIn(part) && audience.supported(subjects, parts[index - 1]))
         }.distinct()
     }
@@ -349,7 +367,7 @@ internal class SiNewsParser(
     }
 
     private companion object {
-        val whitespace = Regex("\\s+")
+        val whitespace = Regex("""[\s\p{Z}]+""")
         val uncertainHeadline = Regex(
             "网传|传闻|未确认|取消|推迟|延期|计划|将发布|即将|否認|疑似|猜测|传言|[?？]|不再|并未|" +
                 "rumou?r|speculat|cancel|postpone|delay|alleged|expected|\\bwill\\b|추측|루머|취소|연기",

@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
@@ -33,11 +35,14 @@ import com.kpoplibrary.ui.KPopTheme
 import com.kpoplibrary.ui.ThemeColor
 import com.kpoplibrary.ui.createLibraryComposeRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -89,6 +94,44 @@ class SiNewsScreenTest {
         scrollTo("吃瓜")
         compose.onNodeWithText("吃瓜").assertIsSelected()
         assertEquals(0, calls)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [33], qualifiers = "zh-rCN-w160dp-h160dp-round-xhdpi")
+    fun longHeadlinesAndCitedParagraphsWrapCompletelyOnSmallScreens() {
+        val initial = verifiedDigest()
+        val item = initial.sorted(SiNewsFeed.NEWS).single()
+        val title = "星屿团官宣春季巡演首站和开票时间，公布特别舞台安排"
+        val body = "本次巡演从一月开始，首演将带来全新编排。主办方同步公布了售票日期和各场次时间。"
+        val story = item.copy(title = title, latest = item.latest.copy(text = body))
+        val digest = initial.copy(items = listOf(story))
+        compose.setContent {
+            var key by remember { mutableStateOf<String?>(null) }
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.2f)) {
+                KPopTheme(ThemeColor.PURPLE) {
+                    if (key == null) SiNewsList(SiNewsUiState.Ready(digest, false), null, true, {}, {}, {}) { key = it }
+                    else SiNewsDetail(digest, key!!) { key = null }
+                }
+            }
+        }
+        fun checkComplete(text: String) {
+            scrollTo(text)
+            val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose.runOnIdle { node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts) }
+            val layout = layouts.single()
+            assertFalse(text, layout.hasVisualOverflow)
+            assertTrue(layout.lineCount > 2)
+            assertEquals(text.length, layout.getLineEnd(layout.lineCount - 1))
+            assertFalse(layout.isLineEllipsized(layout.lineCount - 1))
+        }
+        checkComplete(title)
+        compose.onNodeWithText(title).performClick()
+        compose.waitForIdle()
+        checkComplete(title)
+        checkComplete("${body}[1]")
+        scrollTo("来源")
     }
 
     @Test

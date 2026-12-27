@@ -155,6 +155,99 @@ class SiNewsViewModelTest {
     }
 
     @Test
+    fun longSearchSummaryKeepsTheDatedEvidenceAfterTheSnippetAcrossRefreshes() = runBlocking {
+        settings.saveTestProfile()
+        val payload = JSONObject(searchResponse(tourSource))
+        payload.getJSONArray("results").getJSONObject(0)
+            .put("snippet", "往期活动与购票说明。".repeat(12))
+            .put("summary", "主办单位与联系方式。".repeat(50) + tourSource.summary)
+        val transport = NewsTransport(
+            news = payload.toString(), discussion = searchResponse(),
+            answer = sseTextBody(newsResponse(tourJson())),
+        )
+        val vm = create(transport)
+        repeat(2) {
+            now = now.plusSeconds(60)
+            val digest = (refresh(vm) as SiNewsUiState.Ready).digest
+            assertEquals(SiNewsFeedResult.UPDATED, digest.groups.getValue(SiNewsFeed.NEWS).result)
+            assertEquals(now, digest.groups.getValue(SiNewsFeed.NEWS).updatedAt)
+            assertEquals("明年一月开唱。", digest.items.single().latest.text)
+            assertEquals(digest, cache.loadToday(newsWindow.copy(now = now)))
+            val prompt = JSONObject(transport.requests.last().body).getJSONArray("messages").getJSONObject(1)
+                .getString("content")
+            assertTrue(prompt.contains(tourSource.summary))
+        }
+        assertEquals(6, transport.requests.size)
+    }
+
+    @Test
+    fun verifiedSourceBeyondTenUndatedResultsIsAvailableWithoutAnotherSearch() = runBlocking {
+        settings.saveTestProfile()
+        val payload = JSONObject(searchResponse(*Array(11) { tourSource }))
+        val results = payload.getJSONArray("results")
+        for (i in 0 until 10) results.getJSONObject(i).put("date", JSONObject.NULL)
+        val transport = NewsTransport(
+            news = payload.toString(), discussion = searchResponse(),
+            answer = sseTextBody(newsResponse(tourJson())),
+        )
+        val result = refresh(create(transport)) as SiNewsUiState.Ready
+        assertEquals(SiNewsFeedResult.UPDATED, result.digest.groups.getValue(SiNewsFeed.NEWS).result)
+        assertEquals(tourSource.url, result.digest.items.single().sources.single().url)
+        assertEquals(3, transport.requests.size)
+    }
+
+    @Test
+    fun aDatedStoryFoundByTheOtherQuerySurvivesAnUndatedBatchButNotAnHttpFailure() = runBlocking {
+        settings.saveTestProfile()
+        val record = tourJson()
+        record.getJSONObject("latest").put("refs", JSONArray().put("D1"))
+        val transport = NewsTransport(
+            news = """{"results":[{"title":"巡演","url":"https://example.org/no-date","date":null}]}""",
+            discussion = searchResponse(tourSource),
+            answer = sseTextBody(newsResponse(record)),
+        )
+        val vm = create(transport)
+        val digest = (refresh(vm) as SiNewsUiState.Ready).digest
+        val news = digest.groups.getValue(SiNewsFeed.NEWS)
+        assertEquals(SiNewsFeedResult.UPDATED, news.result)
+        assertNull(news.failure)
+        assertEquals(tourSource.url, digest.items.single().sources.single().url)
+        now = now.plusSeconds(60)
+        transport.newsStatus = 429
+        val retained = (refresh(vm) as SiNewsUiState.Ready).digest
+        assertEquals(SiNewsFeedResult.FAILED, retained.groups.getValue(SiNewsFeed.NEWS).result)
+        assertEquals(news.updatedAt, retained.groups.getValue(SiNewsFeed.NEWS).updatedAt)
+        assertEquals(digest.items, retained.items)
+    }
+
+    @Test
+    fun outputLimitKeepsVerifiedCompleteStoriesAndNeverDisplaysTheCutOffRecord() = runBlocking {
+        settings.saveTestProfile()
+        val old = verifiedDigest(settings.activeProfile()!!)
+        cache.save(old)
+        val transport = NewsTransport(answer = sseTextBody("""{"items":[{"title":"半条""", "length"))
+        val vm = create(transport)
+        val failed = refresh(vm) as SiNewsUiState.Error
+        assertEquals(NEWS_TRUNCATED, failed.error.message)
+        assertEquals(old, failed.retained)
+        assertEquals(old, cache.loadToday(newsWindow))
+        now = now.plusSeconds(60)
+        val partial = """{"items":[${tourJson()},{"title":"半条"""
+        transport.answer = sseTextBody(partial, "length")
+        val digest = (refresh(vm) as SiNewsUiState.Ready).digest
+        assertEquals(now, digest.groups.getValue(SiNewsFeed.NEWS).updatedAt)
+        val discussion = digest.groups.getValue(SiNewsFeed.DISCUSSION)
+        assertEquals(NEWS_TRUNCATED, discussion.failure)
+        assertEquals(newsWindow.now, discussion.updatedAt)
+        assertEquals(old.items, digest.items)
+        assertFalse(SiNewsJsonCodec.encode(digest).contains("半条"))
+        transport.discussion = searchResponse()
+        val noCandidates = (refresh(vm) as SiNewsUiState.Ready).digest
+        assertEquals(SiNewsFeedResult.NO_NEW_ITEMS, noCandidates.groups.getValue(SiNewsFeed.DISCUSSION).result)
+        assertEquals(9, transport.requests.size)
+    }
+
+    @Test
     fun verifiedMediaIsNotCrowdedOutByPagesThatCannotSupportNews() = runBlocking {
         settings.saveTestProfile()
         val sources = (1..5).map { tourSource.copy(url = "https://example.org/$it", title = "资料页$it") }
@@ -250,11 +343,11 @@ class SiNewsViewModelTest {
         assertEquals(3, transport.requests.size)
         val queries = transport.requests.filter { it.url.endsWith("/tools/search") }
         assertEquals(2, queries.size)
-        assertTrue(queries.all { JSONObject(it.body).getInt("count") == 10 && it.timeoutMs == 20_000L })
+        assertTrue(queries.all { JSONObject(it.body).getInt("count") == 20 && it.timeoutMs == 20_000L })
         assertTrue(transport.requests.all { "女团" in it.body && "仅存本机的别名" !in it.body && "test-key" !in it.body })
         val summary = JSONObject(transport.requests.single { it.url.endsWith("/chat/completions") }.body)
         assertFalse(summary.has("tools"))
-        assertEquals(1500, summary.getInt("max_tokens"))
+        assertEquals(3072, summary.getInt("max_tokens"))
         val records = usage.records.first().filter { it.model == model }
         assertEquals(3, records.size)
         assertEquals(2L, records.sumOf { it.usage?.independentSearchRequests ?: 0L })
@@ -281,7 +374,7 @@ class SiNewsViewModelTest {
         assertEquals(10, candidates.length())
         val ids = List(10) { candidates.getJSONObject(it).getString("id") }
         assertEquals(listOf("N1", "N2", "N3", "N4", "N5", "D1", "D2", "D3", "D4", "D5"), ids)
-        assertEquals(300, candidates.getJSONObject(0).getString("summary").length)
+        assertEquals(450, candidates.getJSONObject(0).getString("summary").length)
         assertFalse(prompt.contains("重复转载"))
         transport.news = """{"results":[{"title":"旧闻","url":"https://example.com/a","date":null}]}"""
         transport.discussion = transport.news

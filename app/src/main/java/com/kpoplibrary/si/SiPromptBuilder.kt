@@ -9,6 +9,8 @@ object SiPromptBuilder {
 
     const val TEST_MAX_OUTPUT_TOKENS = 32
     const val NEWS_MAX_OUTPUT_TOKENS = 1_500
+    // 最多六条结构化记录，包含逐字引文、出处、背景与回应。仅用于独立检索后的摘要。
+    internal const val DEEPSEEK_DIGEST_MAX_OUTPUT_TOKENS = 3_072
     const val CHAT_MAX_OUTPUT_TOKENS = 500
     const val REQUEST_TIMEOUT_MS = 60_000L
     const val MAX_QUESTION_LENGTH = 200
@@ -68,6 +70,8 @@ object SiPromptBuilder {
                 appendLine("用服务商原生引用标记实际使用的来源。refs 改为对应引用的完整 URL，仅用于匹配，quote 取其原始标题或摘要。")
             } else {
                 appendLine("只使用以下候选，refs 仅填候选编号，N 为资讯检索、D 为讨论检索。")
+                appendLine("先各写一条有证据的资讯和讨论，再酌情补充。每条写完再开始下一条，篇幅不足就减少条数，保留完整句子并闭合 JSON。")
+                appendLine("quote 从同一来源的 title 或 summary 连续复制，保留原文的语言、数字和标点，不翻译、不拼接、不加省略号。")
                 appendLine("sourceType 表示来源类型。OFFICIAL 为官方，MEDIA 为媒体，POST 为公开帖，OTHER 来源未定。")
                 appendLine("有明确新进展的媒体报道无需等到官宣，用“媒体报道”标记，媒体名由手表补充。不要把媒体转述升级成已确认。")
                 appendLine("published 已转为手表时间。原文明确写今天或今日发布时，按该来源的本地日期填 at。单有报道日期不算新进展。")

@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -178,8 +177,7 @@ internal fun SiNewsList(
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         StatusLine(story, zone)
-                                        Text(story.title, style = MaterialTheme.typography.labelMedium,
-                                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        Text(story.title, style = MaterialTheme.typography.labelMedium)
                                     }
                                 }
                             }
@@ -246,7 +244,7 @@ private fun Caption(text: String, color: Color = MaterialTheme.colorScheme.onSur
 }
 
 @Composable
-private fun StatusLine(story: SiNewsItem, zone: ZoneId, preview: Boolean = true) {
+private fun StatusLine(story: SiNewsItem, zone: ZoneId) {
     val time = story.progress
     val local = time.instant.atZone(zone)
     val today = LocalDate.now(zone)
@@ -258,8 +256,7 @@ private fun StatusLine(story: SiNewsItem, zone: ZoneId, preview: Boolean = true)
     }
     val color = if (story.status in listOf(SiNewsStatus.RUMOR, SiNewsStatus.SPECULATION))
         MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
-    Text("${story.statusText} · $date", style = MaterialTheme.typography.bodySmall,
-        color = color, maxLines = if (preview) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
+    Text("${story.statusText} · $date", style = MaterialTheme.typography.bodySmall, color = color)
 }
 
 private fun SiNewsTime.dayText(zone: ZoneId): String {
@@ -297,7 +294,7 @@ internal fun SiNewsDetail(digest: SiNewsDigest?, key: String, back: () -> Unit) 
         "[${sources.indexOfFirst { it.url == ref.url } + 1}]"
     }
     WearList(scaleItems = false) {
-        item { StatusLine(story, zone, preview = false) }
+        item { StatusLine(story, zone) }
         item { Text(story.title, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center) }
         item { Caption(story.category) }
         item { NewsParagraph(cited(story.latest)) }

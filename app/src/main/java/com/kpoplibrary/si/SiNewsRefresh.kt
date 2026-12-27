@@ -49,6 +49,7 @@ internal class SiNewsRefresh(private val runner: SiRequestRunner) {
         stage: (SiNewsStage) -> Unit,
     ): SiNewsDigest = withTimeoutOrNull(SiPromptBuilder.REQUEST_TIMEOUT_MS) {
         val failures = mutableMapOf<SiNewsFeed, SiError>()
+        val emptySearches = mutableMapOf<SiNewsFeed, String?>()
         val official = profile.isOfficialDeepSeek()
         stage(SiNewsStage.SEARCHING)
         val candidates = if (official) {
@@ -85,7 +86,7 @@ internal class SiNewsRefresh(private val runner: SiRequestRunner) {
                         result.sources.isEmpty() && (result.invalidCount ?: 0) > 0 -> NEWS_MISSING_EVIDENCE
                         else -> null
                     }
-                    if (reason != null) failures[feed] = SiError(SiErrorCode.INVALID_RESPONSE, reason)
+                    emptySearches[feed] = reason
                 }
                 val prefix = if (feed == SiNewsFeed.NEWS) "N" else "D"
                 val unique = valid.distinctBy { it.url }.filterNot { it.url in urls }
@@ -115,7 +116,8 @@ internal class SiNewsRefresh(private val runner: SiRequestRunner) {
                     systemPrompt = prompts.first,
                     userPrompt = prompts.second,
                     enableSearch = !official,
-                    maxOutputTokens = SiPromptBuilder.NEWS_MAX_OUTPUT_TOKENS,
+                    maxOutputTokens = if (official) SiPromptBuilder.DEEPSEEK_DIGEST_MAX_OUTPUT_TOKENS
+                        else SiPromptBuilder.NEWS_MAX_OUTPUT_TOKENS,
                     timeoutMs = SiPromptBuilder.REQUEST_TIMEOUT_MS,
                     expectedProfile = profile,
                 )
@@ -136,7 +138,7 @@ internal class SiNewsRefresh(private val runner: SiRequestRunner) {
             val evidence = candidates ?: nativeSources(outcome.citations, window)
             val parsed = withContext(Dispatchers.Default) {
                 val parser = SiNewsParser(evidence, window, audience, nativeSearch = !official)
-                val result = parser.parse(outcome.text)
+                val result = parser.parse(outcome.text, truncated = outcome.finishReason == SiFinishReason.LENGTH)
                 // Never substitute rejected records, failed searches, or a truncated response.
                 // Prefer a still-current verified digest to showing the same headline as an update.
                 if (official && result.returned.isEmpty() && !result.incomplete &&
@@ -144,22 +146,33 @@ internal class SiNewsRefresh(private val runner: SiRequestRunner) {
                     previous?.current(window)?.sorted(SiNewsFeed.NEWS).isNullOrEmpty()
                 ) result.copy(items = parser.officialReleaseHeadlines()) else result
             }
-            val partial = parsed.incomplete || outcome.finishReason == SiFinishReason.LENGTH
             for (feed in SiNewsFeed.entries) {
                 val counts = diagnostics.feeds.getValue(feed)
                 counts.returned = parsed.returned[feed] ?: 0
                 counts.verified = parsed.items.count { SiPromptBuilder.newsFeed(it.category) == feed }
                 counts.rejected = parsed.rejections[feed].orEmpty()
                 if (feed !in failures && parsed.items.none { feed in it.feeds }) {
-                    if (partial) failures[feed] = SiError(SiErrorCode.INVALID_RESPONSE, NEWS_BAD_FORMAT)
-                    else {
-                        val reasons = parsed.rejections[feed].orEmpty()
-                        val reason = SiNewsRejection.entries.firstOrNull { it in reasons && it.message != null }
-                        if (reason != null) failures[feed] = SiError(SiErrorCode.INVALID_RESPONSE, reason.message!!)
+                    val reasons = parsed.rejections[feed].orEmpty()
+                    val reason = when {
+                        // 有完整条目时按其核验结果解释，无候选的另一组不受截断影响。
+                        reasons.isNotEmpty() -> SiNewsRejection.entries.firstNotNullOfOrNull {
+                            if (it in reasons) it.message else null
+                        }
+                        parsed.incomplete && feed !in emptySearches ->
+                            if (outcome.finishReason == SiFinishReason.LENGTH) NEWS_TRUNCATED else NEWS_BAD_FORMAT
+                        else -> null
                     }
+                    if (reason != null) failures[feed] = SiError(SiErrorCode.INVALID_RESPONSE, reason)
                 }
             }
             parsed.items
+        }
+        // N、D 是检索来源，并非分类。同一条带日期的报道可由另一组检索发现。
+        // 只在确实没有已核实内容时报告缺少证据，保留真正的检索失败。
+        for ((feed, reason) in emptySearches) {
+            if (reason != null && fresh.none { feed in it.feeds } && feed !in failures) {
+                failures[feed] = SiError(SiErrorCode.INVALID_RESPONSE, reason)
+            }
         }
         failures.forEach { (feed, failure) -> diagnostics.feeds.getValue(feed).error = failure.code }
         if (failures.size == SiNewsFeed.entries.size) throw failures.values.first()

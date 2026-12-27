@@ -138,6 +138,22 @@ class SiNewsParserTest {
     }
 
     @Test
+    fun citationMatchingToleratesTypographyButNotEditsOrUnrelatedSourceIds() {
+        val source = tourSource.copy(summary = "星屿团公布“春季巡演”安排，包含\u00a012 场。")
+        val parser = SiNewsParser(mapOf("N1" to source), newsWindow, SiNewsAudience(null))
+        fun parse(quote: String, ref: String = "[n1]"): SiNewsParsed {
+            val latest = newsParagraph("巡演有 12 场。", "N1", quote).put("refs", ref)
+            return parser.parse(newsResponse(tourJson().put("latest", latest)))
+        }
+        val quote = "星屿团公布\"春季巡演\"安排,包含 12 场"
+        assertEquals(source.url, parse(quote).items.single().sources.single().url)
+        assertTrue(parse(quote.replace("12", "21")).items.isEmpty())
+        assertTrue(parse(quote, "N2").items.isEmpty())
+        assertTrue(parse(quote, "N1,D1").items.isEmpty())
+        assertTrue(parse("巡演 星屿团公布").items.isEmpty())
+    }
+
+    @Test
     fun rumorRequiresIdentifiablePublicClueAndDiscussionAndDenialWins() {
         val quote = "星屿团新海报少了一名成员"
         val origin = newsParagraph("新版海报少了一人。", "D2", quote)
