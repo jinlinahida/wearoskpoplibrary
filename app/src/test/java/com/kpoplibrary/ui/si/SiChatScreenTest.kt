@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -141,11 +142,14 @@ class SiChatScreenTest {
         assertTrue("distinct user bubble", Color.red(userColor) > Color.red(replyColor) + 80)
     }
 
-    private fun assertRoundActions(leftAction: String = "对话选项") {
+    private fun assertRoundActions(welcome: Boolean = false) {
         val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val leftAction = if (welcome) "SI 设置" else "对话选项"
         val left = compose.onNodeWithContentDescription(leftAction).fetchSemanticsNode().boundsInRoot
         val middle = compose.onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
-        val right = compose.onNodeWithContentDescription("发送").assertIsNotEnabled().fetchSemanticsNode().boundsInRoot
+        val rightAction = if (welcome) compose.onNodeWithContentDescription("历史记录").assertIsEnabled()
+            else compose.onNodeWithContentDescription("发送").assertIsNotEnabled()
+        val right = rightAction.fetchSemanticsNode().boundsInRoot
         val radius = (middle.center - screen.center).getDistance()
         assertEquals(screen.center.x, middle.center.x, 1f)
         assertEquals(left.center.y, right.center.y, 1f)
@@ -178,11 +182,32 @@ class SiChatScreenTest {
         val transport = FakeSiTransport()
         var opened = false
         openChat(fakeSiClient(transport), openSettings = { opened = true })
-        assertRoundActions("SI 设置")
+        assertRoundActions(welcome = true)
         compose.onNodeWithContentDescription("SI 设置").performClick()
         assertTrue(opened)
         compose.onNode(hasSetTextAction()).performTextReplacement("   ")
         compose.onNodeWithContentDescription("发送").assertIsNotEnabled()
+        assertEquals(0, transport.requestCount)
+    }
+
+    @Test
+    fun welcomeUsesOneRightKeyForHistoryAndSending() {
+        val transport = FakeSiTransport()
+        var opened = 0
+        openChat(fakeSiClient(transport), openHistory = { opened++ })
+        val history = compose.onNodeWithContentDescription("历史记录")
+        val send = compose.onNodeWithContentDescription("发送")
+        val input = compose.onNode(hasSetTextAction())
+        compose.onNodeWithText("历史记录").assertDoesNotExist()
+        val key = history.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        send.assertDoesNotExist()
+        input.performTextReplacement("推荐一首歌")
+        history.assertDoesNotExist()
+        assertEquals(key, send.assertIsEnabled().fetchSemanticsNode().boundsInRoot)
+        input.performTextReplacement("")
+        send.assertDoesNotExist()
+        history.assertIsDisplayed().performClick()
+        assertEquals(1, opened)
         assertEquals(0, transport.requestCount)
     }
 

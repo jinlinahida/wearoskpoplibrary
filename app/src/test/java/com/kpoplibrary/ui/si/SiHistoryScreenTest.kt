@@ -130,7 +130,7 @@ class SiHistoryScreenTest {
             store.save(older.copy(turnId = 2, question = "谁唱的？", answer = "NewJeans。", citations = emptyList()))
         }
         val vm = open()
-        compose.onNodeWithText("历史记录").assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription("历史记录").assertIsDisplayed().performClick()
         awaitText(older.question)
         find(older.question).performClick()
         find(older.answer, substring = true)
@@ -174,7 +174,12 @@ class SiHistoryScreenTest {
             store.save(older.copy(chatId = UUID.randomUUID(), question = "推荐一首歌", artistId = 7, artistName = "IU"))
         }
         open(theme = ThemeColor.BLUE)
-        compose.onNodeWithText("历史记录").assertIsDisplayed().performClick()
+        val history = compose.onNodeWithContentDescription("历史记录").assertIsDisplayed()
+        val button = history.fetchSemanticsNode().boundsInRoot
+        val field = compose.onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
+        assertTrue(field.right < button.left)
+        assertEquals(field.center.y, button.center.y, 1f)
+        history.performClick()
         awaitText("推荐一首歌")
         find("IU")
         find(older.question).performClick()
@@ -235,13 +240,16 @@ class SiHistoryScreenTest {
     @Config(qualifiers = "zh-rCN-w160dp-h160dp-round-xhdpi")
     fun smallRoundWatchOffersHistoryBeforeTheFirstQuestion() {
         open(fontScale = 1.2f, theme = ThemeColor.PINK)
-        val history = compose.onNodeWithText("历史记录").assertIsDisplayed()
+        val history = compose.onNodeWithContentDescription("历史记录").assertIsDisplayed()
         val button = history.fetchSemanticsNode().boundsInRoot
         val keyboard = compose.onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
-        assertTrue(button.bottom < keyboard.top)
+        assertTrue(button.left >= keyboard.right)
+        assertTrue(button.center.y < keyboard.center.y)
+        compose.onNodeWithText("历史记录").assertDoesNotExist()
+        assertTrue(compose.onNodeWithText("问 SI").fetchSemanticsNode().boundsInRoot.bottom < button.top)
         history.performClick()
         awaitText("暂无历史记录")
         find("返回问 SI").performClick()
-        compose.onNodeWithText("历史记录").assertIsDisplayed()
+        compose.onNodeWithContentDescription("历史记录").assertIsDisplayed()
     }
 }

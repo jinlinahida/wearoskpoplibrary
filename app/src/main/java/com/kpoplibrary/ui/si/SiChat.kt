@@ -168,7 +168,6 @@ internal fun SiChatScreen(
                             providerChanged = providerChanged,
                             searchSupported = searchSupported,
                             onDismiss = vm::dismissProviderNotice,
-                            onHistory = openHistory,
                             error = (state as? SiAskUiState.Failed)?.error?.message,
                         )
                     }
@@ -202,6 +201,7 @@ internal fun SiChatScreen(
                 onSend = vm::submit,
                 onStop = vm::stop,
                 onOptions = { if (turns.isEmpty()) openSiSettings() else options = true },
+                onHistory = openHistory,
                 modifier = Modifier.align(Alignment.BottomCenter).then(
                     if (arc != null) Modifier.fillMaxWidth()
                     else Modifier.padding(bottom = 10.dp).then(
@@ -251,22 +251,17 @@ private fun ChatWelcome(
     providerChanged: Boolean,
     searchSupported: Boolean,
     onDismiss: () -> Unit,
-    onHistory: () -> Unit,
     error: String?,
 ) {
-    val buttonHeight = (height * .34f).coerceIn(34.dp, 40.dp)
     val titleStyle = MaterialTheme.typography.titleMedium
-    val markSpace = height - buttonHeight - 8.dp - with(LocalDensity.current) { titleStyle.lineHeight.toDp() }
+    val markSpace = height - 4.dp - with(LocalDensity.current) { titleStyle.lineHeight.toDp() }
     Column(
         modifier = Modifier.fillMaxWidth().heightIn(min = height),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         when {
-            providerChanged -> KPopCard(
-                onClick = onDismiss, borderColor = Color.Transparent,
-                backgroundColor = MaterialTheme.colorScheme.surfaceContainer,
-            ) {
+            providerChanged -> KPopCard(onClick = onDismiss) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.si_ask_provider_changed),
                         textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
@@ -277,7 +272,7 @@ private fun ChatWelcome(
             error != null -> SiNoteText(error, isError = true)
             else -> {
                 if (markSpace >= 30.dp && searchSupported) {
-                    SiChatMark(Modifier.size(markSpace.coerceAtMost(56.dp)))
+                    SiChatMark(Modifier.size(markSpace.coerceAtMost(48.dp)))
                     Text(stringResource(R.string.si_ask_title), style = titleStyle)
                 } else {
                     Row(
@@ -291,10 +286,6 @@ private fun ChatWelcome(
                 if (!searchSupported) SiNoteText(stringResource(R.string.si_chat_offline), isError = false)
             }
         }
-        ChatOption(
-            ChatIcon.History, stringResource(R.string.si_history_title), onHistory,
-            height = buttonHeight,
-        )
     }
 }
 

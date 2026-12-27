@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -55,7 +55,10 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import com.kpoplibrary.R
 import com.kpoplibrary.ui.AppHaptics
+import com.kpoplibrary.ui.CardBackgroundColor
 import com.kpoplibrary.ui.KPopCard
+import com.kpoplibrary.ui.KPopCardButton
+import com.kpoplibrary.ui.KPopCardDefaults
 import com.kpoplibrary.ui.LocalAnimationsEnabled
 import com.kpoplibrary.ui.LocalHapticEnabled
 import com.kpoplibrary.ui.LocalHapticIntensity
@@ -64,8 +67,6 @@ import com.kpoplibrary.ui.wearPressFeedback
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
-
-private val InputSurface = Color(0xFF1C1C1F)
 
 // 圆形表盘按六点钟方向及其两侧各 37° 放置控件。用较大的触控范围计算半径。
 internal class ChatArc(diameter: Dp, screenHeight: Dp, hasDraft: Boolean) {
@@ -105,12 +106,21 @@ internal fun ChatComposer(
     onSend: () -> Unit,
     onStop: () -> Unit,
     onOptions: () -> Unit,
+    onHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
     val hint = stringResource(if (followUp) R.string.si_chat_follow_up else R.string.si_ask_placeholder)
+    // 欢迎页沿用右侧按键位置。输入后切回发送，对话中从「…」查看历史。
+    val action = when {
+        busy -> ChatIcon.Stop
+        !followUp && draft.isEmpty() -> ChatIcon.History
+        arc == null && followUp && draft.isBlank() -> ChatIcon.More
+        else -> ChatIcon.Send
+    }
+    val actionEnabled = action != ChatIcon.Send || draft.isNotBlank()
     fun finishEditing() {
         keyboard?.hide()
         focus.moveFocus(FocusDirection.Exit)
@@ -120,6 +130,7 @@ internal fun ChatComposer(
         when (icon) {
             ChatIcon.Send -> onSend()
             ChatIcon.Stop -> onStop()
+            ChatIcon.History -> onHistory()
             else -> onOptions()
         }
     }
@@ -151,16 +162,14 @@ internal fun ChatComposer(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                     Box(
                         if (editing) Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                            .height(arc.draftHeight - 3.dp).background(InputSurface, CircleShape)
-                            .padding(horizontal = 11.dp)
+                            .height(arc.draftHeight - 3.dp)
+                            .border(KPopCardDefaults.borderStroke, CircleShape)
+                            .background(CardBackgroundColor, CircleShape).padding(horizontal = 11.dp)
                         else Modifier.size(arc.target),
                         contentAlignment = Alignment.CenterStart,
                     ) { editor() }
                     Box(Modifier.size(arc.target), contentAlignment = Alignment.Center) {
-                        Box(
-                            Modifier.size(arc.button).background(colors.primary.copy(alpha = .19f), CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) { ChatGlyph(ChatIcon.Keyboard, colors.primary, Modifier.size(arc.button * .63f)) }
+                        ChatKeyFace(ChatIcon.Keyboard, arc.button, colors.primary)
                     }
                 }
             }
@@ -172,9 +181,9 @@ internal fun ChatComposer(
                 onAction = ::invoke,
             )
             ActionCircle(
-                icon = if (busy) ChatIcon.Stop else ChatIcon.Send,
+                icon = action,
                 diameter = arc.button,
-                enabled = busy || draft.isNotBlank(),
+                enabled = actionEnabled,
                 modifier = side.offset(x = arc.horizontal, y = -arc.lift).size(arc.target),
                 onAction = ::invoke,
             )
@@ -187,9 +196,13 @@ internal fun ChatComposer(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val surface = if (followUp && draft.isEmpty()) colors.primary.copy(alpha = .18f) else InputSurface
-        Field(Modifier.weight(1f).height(control).clip(CircleShape).background(surface)) { editor ->
-            Box(Modifier.fillMaxSize().padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
+        Field(Modifier.weight(1f).height(control)) { editor ->
+            KPopCard(
+                modifier = Modifier.fillMaxSize(),
+                shape = CircleShape,
+                innerPaddingValues = PaddingValues(horizontal = 8.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
                 if (draft.isEmpty()) {
                     Row(
                         Modifier.fillMaxWidth(),
@@ -207,13 +220,21 @@ internal fun ChatComposer(
                 editor()
             }
         }
-        val icon = when {
-            busy -> ChatIcon.Stop
-            draft.isNotBlank() -> ChatIcon.Send
-            followUp -> ChatIcon.More
-            else -> null
-        }
-        if (icon != null) ActionCircle(icon, control, Modifier.size(control), onAction = ::invoke)
+        ActionCircle(action, control, Modifier.size(control), enabled = actionEnabled, onAction = ::invoke)
+    }
+}
+
+// 视觉表面复用全局卡片的半透明底和渐变边框。外层保留较大的触控范围与输入焦点。
+@Composable
+private fun ChatKeyFace(icon: ChatIcon, diameter: Dp, tint: Color, surface: Color = CardBackgroundColor) {
+    KPopCard(
+        modifier = Modifier.size(diameter),
+        shape = CircleShape,
+        backgroundColor = surface,
+        innerPaddingValues = PaddingValues(0.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        ChatGlyph(icon, tint, Modifier.size(diameter * if (icon == ChatIcon.Keyboard) .63f else .55f))
     }
 }
 
@@ -230,13 +251,14 @@ private fun ActionCircle(
         ChatIcon.Send -> R.string.si_chat_send
         ChatIcon.Stop -> R.string.si_stop
         ChatIcon.Settings -> R.string.si_settings_title
+        ChatIcon.History -> R.string.si_history_title
         else -> R.string.si_chat_more
     })
     val status = stringResource(R.string.si_chat_replying)
     val surface = when {
         icon == ChatIcon.Send && enabled -> colors.primary
         icon == ChatIcon.Stop -> colors.onSurface
-        else -> InputSurface
+        else -> CardBackgroundColor
     }
     val tint = when {
         !enabled -> colors.onSurface.copy(alpha = .48f)
@@ -253,9 +275,7 @@ private fun ActionCircle(
         }.then(if (enabled) Modifier.chatClick { onAction(icon) } else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(diameter).background(surface, CircleShape), contentAlignment = Alignment.Center) {
-            ChatGlyph(icon, tint, Modifier.size(diameter * .55f))
-        }
+        ChatKeyFace(icon, diameter, tint, surface)
     }
 }
 
@@ -322,14 +342,15 @@ internal fun ChatOptions(
 }
 
 @Composable
-internal fun ChatOption(icon: ChatIcon, label: String, onClick: () -> Unit, height: Dp) {
-    KPopCard(
-        modifier = Modifier.fillMaxWidth(.72f).height(height), onClick = onClick, shape = CircleShape,
-        borderColor = Color.Transparent, backgroundColor = InputSurface, contentAlignment = Alignment.Center,
-        innerPaddingValues = PaddingValues(horizontal = 10.dp),
+private fun ChatOption(icon: ChatIcon, label: String, onClick: () -> Unit, height: Dp) {
+    KPopCardButton(
+        modifier = Modifier.fillMaxWidth(.72f).height(height),
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 10.dp),
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ChatGlyph(icon, MaterialTheme.colorScheme.primary, Modifier.size(18.dp))
