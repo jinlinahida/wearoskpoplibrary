@@ -18,6 +18,17 @@ class SiKeyStoreCryptoTest {
     }
 
     @Test
+    fun historyUsesItsOwnKeystoreKeyAndPreservesWhitespace() {
+        val text = " 问题\n回答 🎵 "
+        val history = SiKeyStoreCrypto.history.encrypt(text)
+        assertFalse(history.contains(text))
+        assertEquals(text, SiKeyStoreCrypto.history.decrypt(history))
+        assertThrows(SiSecureStorageException::class.java) { SiKeyStoreCrypto.decrypt(history) }
+        val apiKey = SiKeyStoreCrypto.encrypt("secret-key")
+        assertThrows(Exception::class.java) { SiKeyStoreCrypto.history.decrypt(apiKey) }
+    }
+
+    @Test
     fun tamperedCiphertextIsRejected() {
         val encrypted = SiKeyStoreCrypto.encrypt("secret-key")
         val parts = encrypted.removePrefix("enc:v1:").split(':')

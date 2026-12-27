@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -293,33 +294,37 @@ internal fun ChatOptions(
     busy: Boolean,
     onRetry: () -> Unit,
     onNewChat: () -> Unit,
+    onHistory: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier.fillMaxSize().background(Color.Black).padding(top = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (busy) ChatOption(ChatIcon.Stop, stringResource(R.string.si_stop), onRetry)
-        else ChatOption(ChatIcon.Retry,
-            stringResource(if (canRegenerate) R.string.si_chat_regenerate else R.string.si_retry), onRetry)
-        ChatOption(ChatIcon.New, stringResource(R.string.si_ask_new_chat), onNewChat)
-        KPopCard(
-            modifier = Modifier.height(36.dp), onClick = onDismiss, shape = CircleShape,
-            borderColor = Color.Transparent, backgroundColor = Color.Transparent,
-            innerPaddingValues = PaddingValues(horizontal = 15.dp), contentAlignment = Alignment.Center,
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+        val height = if (busy) 42.dp else ((maxHeight - 24.dp) / 4).coerceAtMost(42.dp)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(R.string.si_cancel),
-                style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            if (busy) ChatOption(ChatIcon.Stop, stringResource(R.string.si_stop), onRetry, height)
+            else ChatOption(ChatIcon.Retry,
+                stringResource(if (canRegenerate) R.string.si_chat_regenerate else R.string.si_retry), onRetry, height)
+            ChatOption(ChatIcon.New, stringResource(R.string.si_ask_new_chat), onNewChat, height)
+            if (!busy) ChatOption(ChatIcon.History, stringResource(R.string.si_history_title), onHistory, height)
+            KPopCard(
+                modifier = Modifier.height(height.coerceAtMost(36.dp)), onClick = onDismiss, shape = CircleShape,
+                borderColor = Color.Transparent, backgroundColor = Color.Transparent,
+                innerPaddingValues = PaddingValues(horizontal = 15.dp), contentAlignment = Alignment.Center,
+            ) {
+                Text(stringResource(R.string.si_cancel),
+                    style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            }
         }
     }
 }
 
 @Composable
-private fun ChatOption(icon: ChatIcon, label: String, onClick: () -> Unit) {
+internal fun ChatOption(icon: ChatIcon, label: String, onClick: () -> Unit, height: Dp) {
     KPopCard(
-        modifier = Modifier.fillMaxWidth(.72f).height(42.dp), onClick = onClick, shape = CircleShape,
+        modifier = Modifier.fillMaxWidth(.72f).height(height), onClick = onClick, shape = CircleShape,
         borderColor = Color.Transparent, backgroundColor = InputSurface, contentAlignment = Alignment.Center,
         innerPaddingValues = PaddingValues(horizontal = 10.dp),
     ) {

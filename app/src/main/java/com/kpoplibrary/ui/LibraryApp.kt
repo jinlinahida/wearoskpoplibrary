@@ -94,6 +94,7 @@ import com.kpoplibrary.ui.home.HomeLayout
 import com.kpoplibrary.ui.home.ObserveHomeVisits
 import com.kpoplibrary.ui.si.SiAskScreen
 import com.kpoplibrary.ui.si.SiAskViewModel
+import com.kpoplibrary.ui.si.siHistoryRoutes
 import com.kpoplibrary.ui.si.SiNewsDetailScreen
 import com.kpoplibrary.ui.si.SiNewsScreen
 import com.kpoplibrary.ui.si.SiNewsViewModel
@@ -335,11 +336,19 @@ internal fun LibraryApp(
                                             initializer { SiAskViewModel(app, artistId) }
                                         }
                                     )
-                                    SiAskScreen(siAskVm, openSiSettings = { nav.navigate("si_settings") })
+                                    SiAskScreen(
+                                        siAskVm,
+                                        openSiSettings = { nav.navigate("si_settings") },
+                                        openHistory = {
+                                            val route = artistId?.let { "si_history?artistId=$it" } ?: "si_history"
+                                            nav.navigate(route) { launchSingleTop = true }
+                                        },
+                                    )
                                 }
                                 if (artistId == null) content()
                                 else FilteredDetail(remember(artistId) { vm.artistVisible(artistId) }, nav, content)
                             }
+                            siHistoryRoutes(nav)
                             composable("database_management") {
                                 val backLabel = remember(it) {
                                     if (nav.previousBackStackEntry?.destination?.route == "home") "返回首页" else "返回设置"

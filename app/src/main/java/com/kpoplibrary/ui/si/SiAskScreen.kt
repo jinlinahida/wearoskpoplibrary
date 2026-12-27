@@ -23,7 +23,7 @@ import com.kpoplibrary.ui.WearList
 import com.kpoplibrary.ui.WearTextField
 
 @Composable
-fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
+fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit, openHistory: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val capabilities by vm.capabilities.collectAsStateWithLifecycle()
     val providerChanged by vm.providerChanged.collectAsStateWithLifecycle()
@@ -33,7 +33,7 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
 
     val needsSettings = state is SiAskUiState.NoProfile || state is SiAskUiState.NeedsRepair
     if (vm.isGlobal && !needsSettings) {
-        SiChatScreen(vm, state, providerChanged, capabilities.searchSupported, openSiSettings)
+        SiChatScreen(vm, state, providerChanged, capabilities.searchSupported, openSiSettings, openHistory)
         return
     }
 
@@ -135,6 +135,11 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                 if (current.citations.isNotEmpty()) {
                     item(key = "si-ask-sources") { SiSourcesCard(current.citations) }
                 }
+                if (current.historySaveFailed) {
+                    item(key = "si-ask-save-error") {
+                        SiNoteText(stringResource(R.string.si_history_save_error), isError = true)
+                    }
+                }
                 item(key = "si-ask-actions") { SiAskActions(vm::retry, vm::newChat) }
             }
 
@@ -172,6 +177,13 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                     body = stringResource(R.string.si_needs_repair_body),
                     onOpenSettings = openSiSettings,
                 )
+            }
+        }
+        if (state !is SiAskUiState.Asking && state !is SiAskUiState.Streaming) {
+            item(key = "si-ask-open-history") {
+                KPopCardButton(modifier = Modifier.fillMaxWidth(), onClick = openHistory) {
+                    Text(stringResource(R.string.si_history_title))
+                }
             }
         }
     }

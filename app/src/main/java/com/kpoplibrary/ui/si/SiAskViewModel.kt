@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.kpoplibrary.R
 import com.kpoplibrary.data.LibraryDatabase
 import com.kpoplibrary.data.LibraryRepository
+import com.kpoplibrary.si.SiChatHistoryStore
 import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiContextBuilder
 import com.kpoplibrary.si.SiConversation
@@ -14,6 +15,7 @@ import com.kpoplibrary.si.SiErrorCode
 import com.kpoplibrary.si.SiEvent
 import com.kpoplibrary.si.SiFeature
 import com.kpoplibrary.si.SiFinishReason
+import com.kpoplibrary.si.SiHistoryTurn
 import com.kpoplibrary.si.SiProfile
 import com.kpoplibrary.si.SiPromptBuilder
 import com.kpoplibrary.si.SiProviderPresets
@@ -23,6 +25,8 @@ import com.kpoplibrary.si.SiRunSpec
 import com.kpoplibrary.si.SiSettingsRepository
 import com.kpoplibrary.si.SiTurn
 import com.kpoplibrary.si.SiUsageStore
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -42,6 +46,8 @@ data class SiAskCapabilities(
     val searchSupported: Boolean = true,
     val providerName: String? = null,
 )
+
+internal class SiAskArtist(val name: String, val context: String)
 
 /** 只记录已发送的问题和最终显示的答复。流式增量由 state 提供，不在这里存服务商原生状态。 */
 internal data class SiChatTurn(
@@ -63,10 +69,13 @@ sealed interface SiAskUiState {
     data class Completed(
         val text: String,
         val citations: List<SiCitation>,
-        val truncated: Boolean,
-        val filtered: Boolean,
-        val unfinished: Boolean,
-    ) : SiAskUiState
+        val finishReason: SiFinishReason,
+        val historySaveFailed: Boolean = false,
+    ) : SiAskUiState {
+        val truncated get() = finishReason == SiFinishReason.LENGTH
+        val filtered get() = finishReason == SiFinishReason.CONTENT_FILTER
+        val unfinished get() = finishReason == SiFinishReason.UNKNOWN
+    }
 
     data class Failed(val error: SiError) : SiAskUiState
     data object Cancelled : SiAskUiState
@@ -79,14 +88,14 @@ class SiAskViewModel internal constructor(
     private val artistId: Long?,
     private val runner: SiRequestRunner,
     private val settings: SiSettingsRepository = SiSettingsRepository(app),
-    private val artistContextLoader: suspend (Long) -> String?,
+    private val historyStore: SiChatHistoryStore = SiChatHistoryStore(app),
+    private val artistContextLoader: suspend (Long) -> SiAskArtist?,
 ) : AndroidViewModel(app) {
     constructor(app: Application, artistId: Long?) : this(
         app,
         artistId,
         SiRequestRunner(SiSettingsRepository(app), SiUsageStore(app)),
-        SiSettingsRepository(app),
-        { id -> loadArtistContext(app, id) },
+        artistContextLoader = { id -> loadArtistContext(app, id) },
     )
 
     private val _question = MutableStateFlow("")
@@ -111,6 +120,10 @@ class SiAskViewModel internal constructor(
     private var job: Job? = null
     private var conversation: SiConversation? = null
     private var beforeLastQuestion: SiConversation? = null
+    private var lastQuestion: String? = null
+    private var chatId = UUID.randomUUID()
+    // 重试会创建新的气泡，但沿用同一条历史记录。
+    private var historyTurnId = 0L
     private var nextTurnId = 0L
     private var activeProfile: SiProfile? = null
 
@@ -126,8 +139,10 @@ class SiAskViewModel internal constructor(
     fun submit() {
         val question = _question.value.trim()
         if (question.isBlank() || !canSend()) return
+        beforeLastQuestion = conversation
+        lastQuestion = question
+        historyTurnId++
         if (isGlobal) {
-            beforeLastQuestion = conversation
             _question.value = ""
             _chatTurns.value += SiChatTurn(++nextTurnId, question)
         }
@@ -135,14 +150,15 @@ class SiAskViewModel internal constructor(
     }
 
     fun retry() {
-        if (!isGlobal) return submit()
-        val turns = _chatTurns.value
-        val last = turns.lastOrNull() ?: return
+        val question = lastQuestion ?: return
+        if (!isGlobal && _question.value.trim() != question) return submit()
         if (!canSend()) return
         // 重新生成使用原请求发出前的上下文，即使上次回答挤掉了最早一轮也能复原。
         setConversation(beforeLastQuestion)
-        _chatTurns.value = turns.dropLast(1) + SiChatTurn(++nextTurnId, last.question)
-        send(last.question)
+        if (isGlobal) {
+            _chatTurns.value = _chatTurns.value.dropLast(1) + SiChatTurn(++nextTurnId, question)
+        }
+        send(question)
     }
 
     private fun canSend() = job?.isActive != true &&
@@ -189,6 +205,9 @@ class SiAskViewModel internal constructor(
         job = null
         setConversation(null)
         beforeLastQuestion = null
+        lastQuestion = null
+        chatId = UUID.randomUUID()
+        historyTurnId = 0L
         _chatTurns.value = emptyList()
         _providerChanged.value = false
         if (clearDraft) _question.value = ""
@@ -235,16 +254,11 @@ class SiAskViewModel internal constructor(
     }
 
     private suspend fun ask(question: String): SiAskUiState {
-        var artistContext: String? = null
-        if (artistId != null) {
-            artistContext = artistContextLoader(artistId)
-            if (artistContext == null) {
-                return SiAskUiState.Failed(
-                    SiError(SiErrorCode.INVALID_REQUEST, "未找到艺人资料")
-                )
-            }
+        val artist = artistId?.let { artistContextLoader(it) }
+        if (artistId != null && artist == null) {
+            return SiAskUiState.Failed(SiError(SiErrorCode.INVALID_REQUEST, "未找到艺人资料"))
         }
-        val prompts = SiPromptBuilder.chat(question, artistContext)
+        val prompts = SiPromptBuilder.chat(question, artist?.context)
         val text = StringBuilder()
         val citations = LinkedHashMap<String, SiCitation>()
         val profile = activeProfile
@@ -290,15 +304,37 @@ class SiAskViewModel internal constructor(
         currentCoroutineContext().ensureActive()
         return when (outcome) {
             is SiRunOutcome.Completed -> {
+                val sources = outcome.citations.distinctBy { it.url }
+                val saveFailed = try {
+                    historyStore.save(
+                        SiHistoryTurn(
+                            chatId = chatId,
+                            turnId = historyTurnId,
+                            savedAt = System.currentTimeMillis(),
+                            artistId = artistId,
+                            artistName = artist?.name,
+                            question = question,
+                            answer = outcome.text,
+                            finishReason = outcome.finishReason,
+                            citations = sources,
+                        )
+                    )
+                    false
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // 保存失败不影响已收到的答复，也绝不降级为明文或重新请求。
+                    true
+                }
+                currentCoroutineContext().ensureActive()
                 if (outcome.text.isNotBlank() && (!isGlobal || outcome.finishReason != SiFinishReason.CONTENT_FILTER)) {
                     appendTurn(question, outcome)
                 }
                 SiAskUiState.Completed(
                     text = outcome.text,
-                    citations = outcome.citations.distinctBy { it.url },
-                    truncated = outcome.finishReason == SiFinishReason.LENGTH,
-                    filtered = outcome.finishReason == SiFinishReason.CONTENT_FILTER,
-                    unfinished = outcome.finishReason == SiFinishReason.UNKNOWN,
+                    citations = sources,
+                    finishReason = outcome.finishReason,
+                    historySaveFailed = saveFailed,
                 )
             }
 
@@ -356,13 +392,13 @@ class SiAskViewModel internal constructor(
     }
 
     private companion object {
-        suspend fun loadArtistContext(app: Application, artistId: Long): String? {
+        suspend fun loadArtistContext(app: Application, artistId: Long): SiAskArtist? {
             val repository = LibraryRepository(LibraryDatabase.get(app).libraryDao())
             val artist = repository.artist(artistId).first() ?: return null
             val group = artist.groupId?.let { repository.group(it).first() }
             val company = repository.company(artist.companyId).first()
             val aliases = repository.artistAliases(artistId).first()
-            return SiContextBuilder.artistContext(artist, group, company, aliases)
+            return SiAskArtist(artist.name, SiContextBuilder.artistContext(artist, group, company, aliases))
         }
     }
 }

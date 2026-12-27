@@ -77,6 +77,7 @@ internal fun SiChatScreen(
     providerChanged: Boolean,
     searchSupported: Boolean,
     openSiSettings: () -> Unit,
+    openHistory: () -> Unit,
 ) {
     val turns by vm.chatTurns.collectAsStateWithLifecycle()
     val draft by vm.question.collectAsStateWithLifecycle()
@@ -121,7 +122,11 @@ internal fun SiChatScreen(
                 (available - anchor - if (small) 6.dp else 11.dp).coerceAtLeast(0.dp)
             } else 0.dp
             val animate = LocalAnimationsEnabled.current
+            var positionedId by rememberSaveable { mutableStateOf<Long?>(null) }
             LaunchedEffect(lastId) {
+                // 从历史记录返回时沿用列表的滚动位置。
+                if (positionedId == lastId) return@LaunchedEffect
+                positionedId = lastId
                 if (lastId == null) list.scrollToItem(0)
                 else with(density) {
                     list.showAnswer(turns.lastIndex * 2 + 1, anchor.roundToPx(), available.roundToPx(), animate)
@@ -137,6 +142,10 @@ internal fun SiChatScreen(
                         if (busy) vm.stop() else vm.retry()
                     },
                     onNewChat = vm::newChat,
+                    onHistory = {
+                        options = false
+                        openHistory()
+                    },
                     onDismiss = { options = false },
                 )
                 return@BoxWithConstraints
@@ -159,6 +168,7 @@ internal fun SiChatScreen(
                             providerChanged = providerChanged,
                             searchSupported = searchSupported,
                             onDismiss = vm::dismissProviderNotice,
+                            onHistory = openHistory,
                             error = (state as? SiAskUiState.Failed)?.error?.message,
                         )
                     }
@@ -166,16 +176,14 @@ internal fun SiChatScreen(
                 turns.forEachIndexed { index, turn ->
                     val latest = index == turns.lastIndex
                     item(key = "question-${turn.id}") {
-                        ChatBubble(outgoing = true, separate = index > 0) {
-                            Text(turn.question, style = messageStyle,
-                                color = MaterialTheme.colorScheme.onPrimary)
-                        }
+                        ChatQuestion(turn.question, messageStyle, separate = index > 0)
                     }
                     item(key = "answer-${turn.id}") {
                         // 只让最后一条答复接收流式更新，已结束的轮次保留各自的状态和来源。
                         Box(Modifier.heightIn(min = if (latest) replyHeight else 0.dp)) {
                             ChatReply(
-                                turn = if (latest && state is SiAskUiState.Streaming) turn.copy(reply = state) else turn,
+                                reply = if (latest && state is SiAskUiState.Streaming) state else turn.reply,
+                                interrupted = turn.interrupted,
                                 style = messageStyle,
                                 onRetry = if (latest && !busy) vm::retry else null,
                                 onOptions = if (latest && !busy) ({ options = true }) else null,
@@ -243,8 +251,12 @@ private fun ChatWelcome(
     providerChanged: Boolean,
     searchSupported: Boolean,
     onDismiss: () -> Unit,
+    onHistory: () -> Unit,
     error: String?,
 ) {
+    val buttonHeight = (height * .34f).coerceIn(34.dp, 40.dp)
+    val titleStyle = MaterialTheme.typography.titleMedium
+    val markSpace = height - buttonHeight - 8.dp - with(LocalDensity.current) { titleStyle.lineHeight.toDp() }
     Column(
         modifier = Modifier.fillMaxWidth().heightIn(min = height),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -264,11 +276,25 @@ private fun ChatWelcome(
             }
             error != null -> SiNoteText(error, isError = true)
             else -> {
-                SiWave(Modifier.size(64.dp, height * if (searchSupported) .43f else .29f))
-                Text(stringResource(R.string.si_ask_title), style = MaterialTheme.typography.titleMedium)
+                if (markSpace >= 30.dp && searchSupported) {
+                    SiChatMark(Modifier.size(markSpace.coerceAtMost(56.dp)))
+                    Text(stringResource(R.string.si_ask_title), style = titleStyle)
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SiChatMark(Modifier.size(29.dp))
+                        Text(stringResource(R.string.si_ask_title), style = titleStyle)
+                    }
+                }
                 if (!searchSupported) SiNoteText(stringResource(R.string.si_chat_offline), isError = false)
             }
         }
+        ChatOption(
+            ChatIcon.History, stringResource(R.string.si_history_title), onHistory,
+            height = buttonHeight,
+        )
     }
 }
 
@@ -303,10 +329,22 @@ private fun ChatBubble(
 }
 
 @Composable
-private fun ChatReply(turn: SiChatTurn, style: TextStyle, onRetry: (() -> Unit)?, onOptions: (() -> Unit)?) {
-    val reply = turn.reply
+internal fun ChatQuestion(question: String, style: TextStyle, separate: Boolean) {
+    ChatBubble(outgoing = true, separate = separate) {
+        Text(question, style = style, color = MaterialTheme.colorScheme.onPrimary)
+    }
+}
+
+@Composable
+internal fun ChatReply(
+    reply: SiAskUiState,
+    style: TextStyle,
+    interrupted: SiAskUiState.Streaming? = null,
+    onRetry: (() -> Unit)? = null,
+    onOptions: (() -> Unit)? = null,
+) {
     val completed = reply as? SiAskUiState.Completed
-    val streamed = reply as? SiAskUiState.Streaming ?: turn.interrupted
+    val streamed = reply as? SiAskUiState.Streaming ?: interrupted
     val text = completed?.text ?: streamed?.text.orEmpty()
     val citations = completed?.citations ?: streamed?.citations.orEmpty()
     val busy = reply is SiAskUiState.Asking || reply is SiAskUiState.Streaming
@@ -323,6 +361,9 @@ private fun ChatReply(turn: SiChatTurn, style: TextStyle, onRetry: (() -> Unit)?
             completed?.filtered == true -> SiNoteText(stringResource(R.string.si_ask_filtered), isError = true)
             completed?.truncated == true -> SiNoteText(stringResource(R.string.si_ask_truncated), isError = false)
             completed?.unfinished == true -> SiNoteText(stringResource(R.string.si_ask_unfinished), isError = false)
+        }
+        if (completed?.historySaveFailed == true) {
+            SiNoteText(stringResource(R.string.si_history_save_error), isError = true)
         }
         if (onRetry != null && (reply is SiAskUiState.Failed || reply is SiAskUiState.Cancelled)) {
             Row(

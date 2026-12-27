@@ -28,6 +28,7 @@ import androidx.wear.compose.material3.AppScaffold
 import com.kpoplibrary.data.LibraryRoomTestApplication
 import com.kpoplibrary.si.FakeSiTransport
 import com.kpoplibrary.si.SiCitation
+import com.kpoplibrary.si.SiChatHistoryStore
 import com.kpoplibrary.si.SiClient
 import com.kpoplibrary.si.SiEvent
 import com.kpoplibrary.si.SiFinishReason
@@ -41,6 +42,7 @@ import com.kpoplibrary.si.SiUsageStore
 import com.kpoplibrary.si.fakeSiClient
 import com.kpoplibrary.si.saveTestProfile
 import com.kpoplibrary.si.sseTextBody
+import com.kpoplibrary.si.testHistoryCipher
 import com.kpoplibrary.si.urlCitation
 import com.kpoplibrary.ui.KPopTheme
 import com.kpoplibrary.ui.LocalHapticEnabled
@@ -83,6 +85,7 @@ class SiChatScreenTest {
         client: SiClient,
         fontScale: Float = 1f,
         openSettings: () -> Unit = {},
+        openHistory: () -> Unit = {},
     ): SiAskViewModel {
         val app = compose.activity.application
         val settings = SiSettingsRepository(app)
@@ -90,14 +93,16 @@ class SiChatScreenTest {
         val runner = SiRequestRunner(
             settings, SiUsageStore(app), client = client, decryptKey = { "test" },
         )
-        val vm = SiAskViewModel(app, null, runner) { null }
+        val store = SiChatHistoryStore(app, testHistoryCipher())
+        runBlocking { store.clear(null) }
+        val vm = SiAskViewModel(app, null, runner, historyStore = store) { null }
         compose.setContent {
             CompositionLocalProvider(
                 LocalDensity provides Density(LocalDensity.current.density, fontScale),
                 LocalHapticEnabled provides false,
                 LocalRoundMode provides app.resources.configuration.isScreenRound,
             ) {
-                KPopTheme(ThemeColor.PURPLE) { AppScaffold { SiAskScreen(vm, openSiSettings = openSettings) } }
+                KPopTheme(ThemeColor.PURPLE) { AppScaffold { SiAskScreen(vm, openSettings, openHistory) } }
             }
         }
         compose.waitForIdle()

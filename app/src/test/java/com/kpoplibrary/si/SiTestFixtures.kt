@@ -4,8 +4,14 @@ import com.kpoplibrary.si.provider.DeepSeekSiProvider
 import java.io.ByteArrayInputStream
 import java.util.ArrayDeque
 import java.util.UUID
+import javax.crypto.KeyGenerator
 import org.json.JSONArray
 import org.json.JSONObject
+
+internal fun testHistoryCipher(): SiTextCipher {
+    val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+    return SiTextCipher { key }
+}
 
 internal class FakeSiTransport : SiTransport {
     private val responses = ArrayDeque<Pair<Int, String>>()

@@ -141,10 +141,10 @@ class SiScreensTest {
             val runner = SiRequestRunner(
                 settings, SiUsageStore(app), client = fakeSiClient(transport), decryptKey = { "test" },
             )
-            val vm = SiAskViewModel(app, artistId, runner) { "ARTIST-CONTEXT" }
+            val vm = SiAskViewModel(app, artistId, runner) { SiAskArtist("Artist", "ARTIST-CONTEXT") }
             compose.setContent {
                 KPopTheme(ThemeColor.PURPLE) {
-                    SiAskScreen(vm, openSiSettings = {})
+                    SiAskScreen(vm, openSiSettings = {}, openHistory = {})
                 }
             }
 
@@ -186,7 +186,7 @@ class SiScreensTest {
         val vm = SiAskViewModel(app, artistId = null)
         compose.setContent {
             KPopTheme(ThemeColor.PURPLE) {
-                SiAskScreen(vm, openSiSettings = {})
+                SiAskScreen(vm, openSiSettings = {}, openHistory = {})
             }
         }
 

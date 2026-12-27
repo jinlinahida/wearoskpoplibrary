@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.kpoplibrary.si.FakeSiTransport
+import com.kpoplibrary.si.SiChatHistoryStore
 import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiClient
 import com.kpoplibrary.si.SiConversation
@@ -17,6 +18,7 @@ import com.kpoplibrary.si.SiProviderId
 import com.kpoplibrary.si.SiRequest
 import com.kpoplibrary.si.SiRequestRunner
 import com.kpoplibrary.si.SiSettingsRepository
+import com.kpoplibrary.si.SiTextCipher
 import com.kpoplibrary.si.SiTransport
 import com.kpoplibrary.si.SiUsageStatus
 import com.kpoplibrary.si.SiUsageStore
@@ -24,6 +26,7 @@ import com.kpoplibrary.si.fakeAllSiClient
 import com.kpoplibrary.si.fakeSiClient
 import com.kpoplibrary.si.saveTestProfile
 import com.kpoplibrary.si.sseTextBody
+import com.kpoplibrary.si.testHistoryCipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -53,6 +56,7 @@ class SiAskViewModelTest {
     private lateinit var app: Application
     private lateinit var settings: SiSettingsRepository
     private lateinit var usageStore: SiUsageStore
+    private lateinit var archive: SiChatHistoryStore
 
     @Before
     fun setUp() = runBlocking {
@@ -60,6 +64,8 @@ class SiAskViewModelTest {
         app = ApplicationProvider.getApplicationContext()
         settings = SiSettingsRepository(app)
         usageStore = SiUsageStore(app)
+        archive = SiChatHistoryStore(app, testHistoryCipher())
+        archive.clear(null)
         settings.settings.first().profiles.forEach { settings.deleteProfile(it.id) }
     }
 
@@ -77,8 +83,10 @@ class SiAskViewModelTest {
             enqueue(body = sseTextBody("ANSWER-TWO"))
         }
         val runner = runner(transport)
-        val globalVm = SiAskViewModel(app, null, runner) { null }
-        val artistVm = SiAskViewModel(app, 7L, runner) { "ARTIST-CONTEXT" }
+        val globalVm = SiAskViewModel(app, null, runner, historyStore = archive) { null }
+        val artistVm = SiAskViewModel(app, 7L, runner, historyStore = archive) {
+            SiAskArtist("Artist", "ARTIST-CONTEXT")
+        }
 
         globalVm.updateQuestion("GLOBAL-QUESTION")
         globalVm.submit()
@@ -98,6 +106,12 @@ class SiAskViewModelTest {
         assertEquals("", globalVm.question.value)
         assertEquals("ARTIST-QUESTION", artistVm.question.value)
         assertTrue(artistVm.chatTurns.value.isEmpty())
+        val artistTurn = archive.chats(7).first().single().turns.single()
+        assertEquals("Artist", artistTurn.artistName)
+        assertEquals("ARTIST-QUESTION", artistTurn.question)
+        assertEquals("ANSWER-TWO", artistTurn.answer)
+        assertEquals(2, archive.chats(null).first().size)
+        assertTrue(archive.chats(8).first().isEmpty())
     }
 
     @Test
@@ -135,7 +149,7 @@ class SiAskViewModelTest {
             enqueue(body = sseTextBody("REPLACEMENT"))
             enqueue(body = sseTextBody("NEXT-ANSWER"))
         }
-        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+        val vm = SiAskViewModel(app, null, runner(transport), historyStore = archive) { null }
 
         for (index in 1..6) {
             vm.updateQuestion(" Q$index ")
@@ -150,6 +164,8 @@ class SiAskViewModelTest {
         assertEquals("NEXT", vm.question.value)
         assertEquals(6, vm.chatTurns.value.size)
         assertEquals("REPLACEMENT", (vm.chatTurns.value.last().reply as SiAskUiState.Completed).text)
+        val saved = archive.chats(null).first().single().turns
+        assertEquals(listOf("A1", "A2", "A3", "A4", "A5", "REPLACEMENT"), saved.map { it.answer })
         assertEquals(transport.requests[5].body, transport.requests[6].body)
 
         vm.submit()
@@ -167,7 +183,7 @@ class SiAskViewModelTest {
             enqueue(status = 503, body = "")
             enqueue(body = sseTextBody("A2"))
         }
-        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+        val vm = SiAskViewModel(app, null, runner(transport), historyStore = archive) { null }
         vm.updateQuestion("Q1")
         vm.submit()
         awaitState(vm.state) { it is SiAskUiState.Completed }
@@ -176,12 +192,14 @@ class SiAskViewModelTest {
         awaitState(vm.state) { it is SiAskUiState.Failed }
         assertEquals(1, vm.history.value.turns)
         assertTrue(vm.chatTurns.value.last().reply is SiAskUiState.Failed)
+        assertEquals("Q1", archive.chats(null).first().single().turns.single().question)
         vm.updateQuestion("DRAFT")
         vm.retry()
         awaitState(vm.state) { it is SiAskUiState.Completed }
         assertEquals(transport.requests[1].body, transport.requests[2].body)
         assertEquals("DRAFT", vm.question.value)
         assertEquals(listOf("Q1", "Q2"), vm.chatTurns.value.map { it.question })
+        assertEquals(listOf("Q1", "Q2"), archive.chats(null).first().single().turns.map { it.question })
         assertEquals(2, vm.history.value.turns)
     }
 
@@ -193,7 +211,7 @@ class SiAskViewModelTest {
             enqueue(body = sseTextBody("FILTERED-TEXT", finishReason = "content_filter"))
             enqueue(body = sseTextBody("A3"))
         }
-        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+        val vm = SiAskViewModel(app, null, runner(transport), historyStore = archive) { null }
         listOf("Q1", "FILTERED-QUESTION", "Q3").forEach { text ->
             vm.updateQuestion(text)
             vm.submit()
@@ -204,13 +222,14 @@ class SiAskViewModelTest {
         assertEquals(2, vm.history.value.turns)
         assertTrue(transport.requests.last().body.contains("A1"))
         assertFalse(transport.requests.last().body.contains("FILTERED"))
+        assertEquals(listOf("Q1", "Q3"), archive.chats(null).first().single().turns.map { it.question })
     }
 
     @Test
     fun `switching provider clears history and shows notice`() = runBlocking {
         settings.saveTestProfile()
         val transport = FakeSiTransport().apply { enqueue(body = sseTextBody("ANSWER")) }
-        val vm = SiAskViewModel(app, null, allRunner(transport)) { null }
+        val vm = SiAskViewModel(app, null, allRunner(transport), historyStore = archive) { null }
 
         vm.updateQuestion("QUESTION")
         vm.submit()
@@ -231,6 +250,7 @@ class SiAskViewModelTest {
         vm.retry()
         assertEquals(SiAskUiState.Idle, vm.state.value)
         assertEquals(1, transport.requestCount)
+        assertEquals("QUESTION", archive.chats(null).first().single().turns.single().question)
     }
 
     @Test
@@ -308,6 +328,7 @@ class SiAskViewModelTest {
                 client = SiClient(mapOf(SiProtocol.DEEPSEEK_CHAT to adapter)),
                 decryptKey = { "secret-key" },
             ),
+            historyStore = archive,
         ) { null }
 
         vm.updateQuestion("QUESTION")
@@ -330,6 +351,7 @@ class SiAskViewModelTest {
             usageStore.records.first()
         }
         assertEquals(SiUsageStatus.CANCELLED, records.single { it.model == model }.status)
+        assertTrue(archive.chats(null).first().isEmpty())
     }
 
     @Test
@@ -401,6 +423,50 @@ class SiAskViewModelTest {
         assertEquals("", vm.question.value)
         assertTrue(vm.chatTurns.value.isEmpty())
         vm.retry()
+        assertEquals(1, transport.requestCount)
+    }
+
+    @Test
+    fun `a new conversation or view model keeps the archive separate from requests`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply {
+            enqueue(body = sseTextBody("PREVIOUS-ANSWER"))
+            enqueue(body = sseTextBody("SECOND-ANSWER"))
+            enqueue(body = sseTextBody("NEW-ANSWER"))
+        }
+        fun create() = SiAskViewModel(app, null, runner(transport), historyStore = archive) { null }
+        val vm = create()
+        vm.updateQuestion("PREVIOUS-QUESTION")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        vm.newChat()
+        vm.updateQuestion("SECOND-QUESTION")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        val reopened = create()
+        reopened.updateQuestion("NEW-QUESTION")
+        reopened.submit()
+        awaitState(reopened.state) { it is SiAskUiState.Completed }
+        assertTrue("PREVIOUS" !in transport.requests[1].body)
+        assertTrue("PREVIOUS" !in transport.requests[2].body && "SECOND" !in transport.requests[2].body)
+        assertEquals(
+            listOf("NEW-ANSWER", "SECOND-ANSWER", "PREVIOUS-ANSWER"),
+            archive.chats(null).first().map { it.turns.single().answer },
+        )
+    }
+
+    @Test
+    fun `an unavailable keystore reports unsaved history without retrying or losing the answer`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply { enqueue(body = sseTextBody("ANSWER")) }
+        val failed = SiChatHistoryStore(app, SiTextCipher { error("Unavailable") })
+        val vm = SiAskViewModel(app, null, runner(transport), historyStore = failed) { null }
+        vm.updateQuestion("QUESTION")
+        vm.submit()
+        val reply = awaitState(vm.state) { it is SiAskUiState.Completed } as SiAskUiState.Completed
+        assertEquals("ANSWER", reply.text)
+        assertTrue(reply.historySaveFailed)
+        assertTrue(archive.chats(null).first().isEmpty())
         assertEquals(1, transport.requestCount)
     }
 
