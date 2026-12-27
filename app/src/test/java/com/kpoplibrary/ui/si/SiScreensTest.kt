@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -150,7 +151,7 @@ class SiScreensTest {
             val list = compose.onNode(hasScrollToIndexAction())
             val input = compose.onNode(hasSetTextAction())
             listOf("FIRST-QUESTION", "FOLLOW-UP").forEachIndexed { index, question ->
-                list.performScrollToNode(hasSetTextAction())
+                if (artistId != null) list.performScrollToNode(hasSetTextAction())
                 val beforeEditing = vm.state.value
                 input.performTextReplacement(question)
                 input.performImeAction()
@@ -160,14 +161,19 @@ class SiScreensTest {
                     assertEquals(index, transport.requestCount)
                 }
 
-                list.performScrollToNode(hasText("提问"))
-                compose.onNodeWithText("提问").performClick()
+                if (artistId == null) {
+                    compose.onNodeWithContentDescription("发送").assertIsDisplayed().performClick()
+                } else {
+                    list.performScrollToNode(hasText("提问"))
+                    compose.onNodeWithText("提问").performClick()
+                }
                 compose.waitUntil(10_000) {
                     compose.runOnIdle { vm.state.value is SiAskUiState.Completed }
                 }
                 assertEquals(index + 1, vm.history.value.turns)
                 assertEquals(index + 1, transport.requestCount)
                 assertTrue(transport.requests.last().body.contains(question))
+                assertEquals(if (artistId == null) "" else question, vm.question.value)
             }
         } finally {
             settings.deleteProfile(profileId)
@@ -188,5 +194,7 @@ class SiScreensTest {
             compose.onAllNodesWithText("尚未配置 SI").fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(0, compose.onAllNodesWithText("提问").fetchSemanticsNodes().size)
+        compose.onNodeWithContentDescription("发送").assertDoesNotExist()
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
     }
 }

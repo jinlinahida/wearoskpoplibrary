@@ -3,6 +3,7 @@ package com.kpoplibrary.ui.home
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +28,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 internal const val HERO_KEY = "greeting-hero"
+private const val MIN_ART_SCALE = .85f
 
 @Composable
 internal fun GreetingHero(
@@ -42,7 +44,8 @@ internal fun GreetingHero(
 
         // The list keeps its 10dp horizontal insets on both sides, including on square displays.
         val viewportHeight = maxHeight
-        val diameter = minOf(viewportHeight, maxWidth + 20.dp)
+        val viewportWidth = maxWidth + 20.dp
+        val diameter = minOf(viewportHeight, viewportWidth)
         val round = LocalRoundMode.current
         val layout = rememberGreetingLayout(visit, maxWidth, maxHeight, diameter, round)
         val scroll by remember(list) {
@@ -80,13 +83,15 @@ internal fun GreetingHero(
             animated = motion,
             modifier = Modifier
                 .offset(y = artTop)
-                .size(width = diameter * .665f, height = artHeight)
+                // Keep the translucent layer wide enough to cover both list insets even
+                // when scrolling scales it down. Only the height sets the motif size.
+                .requiredSize(width = viewportWidth / MIN_ART_SCALE, height = artHeight)
                 .testTag("greeting-lines")
                 .graphicsLayer {
                     val enter = smooth(intro / 320f)
                     alpha = (.3f + .7f * enter) * (1f - smooth(scroll / .65f))
                     translationY = (1f - enter) * 3.dp.toPx()
-                    scaleX = 1f - smooth(scroll / artBottom) * .15f
+                    scaleX = 1f - smooth(scroll / artBottom) * (1f - MIN_ART_SCALE)
                     scaleY = scaleX
                 }
         )

@@ -24,16 +24,22 @@ import com.kpoplibrary.ui.WearTextField
 
 @Composable
 fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
-    val question by vm.question.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
-    val history by vm.history.collectAsStateWithLifecycle()
     val capabilities by vm.capabilities.collectAsStateWithLifecycle()
     val providerChanged by vm.providerChanged.collectAsStateWithLifecycle()
-    val keyboard = LocalSoftwareKeyboardController.current
     DisposableEffect(vm) {
         onDispose { vm.cancel() }
     }
 
+    val needsSettings = state is SiAskUiState.NoProfile || state is SiAskUiState.NeedsRepair
+    if (vm.isGlobal && !needsSettings) {
+        SiChatScreen(vm, state, providerChanged, capabilities.searchSupported, openSiSettings)
+        return
+    }
+
+    val question by vm.question.collectAsStateWithLifecycle()
+    val history by vm.history.collectAsStateWithLifecycle()
+    val keyboard = LocalSoftwareKeyboardController.current
     WearList {
         item(key = "si-ask-header") {
             ListHeader { Text(stringResource(R.string.si_ask_title)) }
@@ -53,12 +59,12 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                 }
             }
         }
-        if (history.turns > 0) {
+        if (!vm.isGlobal && history.turns > 0) {
             item(key = "si-ask-history") {
                 SiHistoryCard(history)
             }
         }
-        item(key = "si-ask-field") {
+        if (!vm.isGlobal) item(key = "si-ask-field") {
             WearTextField(
                 value = question,
                 onValueChange = vm::updateQuestion,
@@ -67,7 +73,7 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                 imeAction = ImeAction.Done,
             )
         }
-        if (state !is SiAskUiState.NoProfile && state !is SiAskUiState.NeedsRepair) {
+        if (!needsSettings) {
             item(key = "si-ask-submit") {
                 KPopCardButton(
                     modifier = Modifier.fillMaxWidth(),
@@ -83,10 +89,7 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit) {
                 }
             }
         }
-        if (!capabilities.searchSupported &&
-            state !is SiAskUiState.NoProfile &&
-            state !is SiAskUiState.NeedsRepair
-        ) {
+        if (!capabilities.searchSupported && !needsSettings) {
             item(key = "si-ask-no-search") {
                 SiNoteText(stringResource(R.string.si_ask_no_search), isError = false)
             }
@@ -215,7 +218,7 @@ private fun SiAnswerCard(text: String, statusText: String? = null) {
 }
 
 @Composable
-private fun SiNoteText(text: String, isError: Boolean) {
+internal fun SiNoteText(text: String, isError: Boolean) {
     Text(
         text,
         style = MaterialTheme.typography.bodySmall,

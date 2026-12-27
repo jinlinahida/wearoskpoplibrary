@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.kpoplibrary.si.FakeSiTransport
+import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiClient
+import com.kpoplibrary.si.SiConversation
 import com.kpoplibrary.si.SiError
 import com.kpoplibrary.si.SiErrorCode
 import com.kpoplibrary.si.SiEvent
@@ -22,7 +24,6 @@ import com.kpoplibrary.si.fakeAllSiClient
 import com.kpoplibrary.si.fakeSiClient
 import com.kpoplibrary.si.saveTestProfile
 import com.kpoplibrary.si.sseTextBody
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +37,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -93,6 +95,9 @@ class SiAskViewModelTest {
         assertTrue(bodies[1].contains("ARTIST-QUESTION"))
         assertTrue(bodies[1].contains("ARTIST-CONTEXT"))
         assertFalse(bodies[1].contains("GLOBAL-QUESTION"))
+        assertEquals("", globalVm.question.value)
+        assertEquals("ARTIST-QUESTION", artistVm.question.value)
+        assertTrue(artistVm.chatTurns.value.isEmpty())
     }
 
     @Test
@@ -116,18 +121,102 @@ class SiAskViewModelTest {
         assertTrue(second.contains("FIRST-QUESTION"))
         assertTrue(second.contains("ANSWER-ONE"))
         assertEquals(2, vm.history.value.turns)
+        assertEquals(listOf("FIRST-QUESTION", "SECOND-QUESTION"), vm.chatTurns.value.map { it.question })
+        assertEquals(listOf("ANSWER-ONE", "ANSWER-TWO"), vm.chatTurns.value.map {
+            (it.reply as SiAskUiState.Completed).text
+        })
+    }
+
+    @Test
+    fun `regenerating restores the original bounded context and keeps the next draft`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply {
+            for (index in 1..6) enqueue(body = sseTextBody("A$index"))
+            enqueue(body = sseTextBody("REPLACEMENT"))
+            enqueue(body = sseTextBody("NEXT-ANSWER"))
+        }
+        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+
+        for (index in 1..6) {
+            vm.updateQuestion(" Q$index ")
+            vm.submit()
+            awaitState(vm.state) { it is SiAskUiState.Completed }
+        }
+        assertEquals(SiConversation.MAX_TURNS, vm.history.value.turns)
+        assertEquals(6, vm.chatTurns.value.size)
+        vm.updateQuestion("NEXT")
+        vm.retry()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertEquals("NEXT", vm.question.value)
+        assertEquals(6, vm.chatTurns.value.size)
+        assertEquals("REPLACEMENT", (vm.chatTurns.value.last().reply as SiAskUiState.Completed).text)
+        assertEquals(transport.requests[5].body, transport.requests[6].body)
+
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        val messages = JSONObject(transport.requests.last().body).getJSONArray("messages")
+        val context = (1 until messages.length()).map { messages.getJSONObject(it).getString("content") }
+        assertEquals(listOf("Q2", "A2", "Q3", "A3", "Q4", "A4", "Q5", "A5", "Q6", "REPLACEMENT", "NEXT"), context)
+    }
+
+    @Test
+    fun `failed send can be retried in place without resending the draft`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply {
+            enqueue(body = sseTextBody("A1"))
+            enqueue(status = 503, body = "")
+            enqueue(body = sseTextBody("A2"))
+        }
+        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+        vm.updateQuestion("Q1")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        vm.updateQuestion("Q2")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Failed }
+        assertEquals(1, vm.history.value.turns)
+        assertTrue(vm.chatTurns.value.last().reply is SiAskUiState.Failed)
+        vm.updateQuestion("DRAFT")
+        vm.retry()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertEquals(transport.requests[1].body, transport.requests[2].body)
+        assertEquals("DRAFT", vm.question.value)
+        assertEquals(listOf("Q1", "Q2"), vm.chatTurns.value.map { it.question })
+        assertEquals(2, vm.history.value.turns)
+    }
+
+    @Test
+    fun `a filtered reply remains visible but is skipped in the next request`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply {
+            enqueue(body = sseTextBody("A1"))
+            enqueue(body = sseTextBody("FILTERED-TEXT", finishReason = "content_filter"))
+            enqueue(body = sseTextBody("A3"))
+        }
+        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+        listOf("Q1", "FILTERED-QUESTION", "Q3").forEach { text ->
+            vm.updateQuestion(text)
+            vm.submit()
+            awaitState(vm.state) { it is SiAskUiState.Completed }
+        }
+
+        assertTrue((vm.chatTurns.value[1].reply as SiAskUiState.Completed).filtered)
+        assertEquals(2, vm.history.value.turns)
+        assertTrue(transport.requests.last().body.contains("A1"))
+        assertFalse(transport.requests.last().body.contains("FILTERED"))
     }
 
     @Test
     fun `switching provider clears history and shows notice`() = runBlocking {
         settings.saveTestProfile()
         val transport = FakeSiTransport().apply { enqueue(body = sseTextBody("ANSWER")) }
-        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+        val vm = SiAskViewModel(app, null, allRunner(transport)) { null }
 
         vm.updateQuestion("QUESTION")
         vm.submit()
         awaitState(vm.state) { it is SiAskUiState.Completed }
         assertEquals(1, vm.history.value.turns)
+        vm.updateQuestion("private draft")
 
         settings.saveTestProfile(
             providerId = SiProviderId.CLAUDE,
@@ -137,6 +226,36 @@ class SiAskViewModelTest {
 
         withTimeout(10_000) { vm.providerChanged.first { it } }
         assertEquals(0, vm.history.value.turns)
+        assertTrue(vm.chatTurns.value.isEmpty())
+        assertEquals("", vm.question.value)
+        vm.retry()
+        assertEquals(SiAskUiState.Idle, vm.state.value)
+        assertEquals(1, transport.requestCount)
+    }
+
+    @Test
+    fun `changing the endpoint of the same profile cannot forward an old question`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply {
+            enqueue(body = sseTextBody("PRIVATE-ANSWER"))
+            enqueue(body = sseTextBody("NEW-ANSWER"))
+        }
+        val vm = SiAskViewModel(app, null, runner(transport)) { null }
+        vm.updateQuestion("PRIVATE-QUESTION")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+
+        val profile = checkNotNull(settings.activeProfile())
+        settings.saveProfile(profile.copy(baseUrl = "https://example.com/v1", updatedAt = 3L))
+        awaitState(vm.providerChanged) { it }
+        vm.retry()
+        assertTrue(vm.chatTurns.value.isEmpty())
+        vm.updateQuestion("NEW-QUESTION")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertEquals(2, transport.requestCount)
+        assertFalse(transport.requests.last().body.contains("PRIVATE"))
+        assertFalse(vm.providerChanged.value)
     }
 
     @Test
@@ -171,12 +290,12 @@ class SiAskViewModelTest {
     @Test
     fun `stopping cancels the request and records cancelled`() = runBlocking {
         val model = settings.saveTestProfile()
-        val started = CompletableDeferred<Unit>()
+        val citation = SiCitation("https://example.com/", "source")
         val adapter = object : SiProviderAdapter {
             override val protocol: SiProtocol = SiProtocol.DEEPSEEK_CHAT
             override fun stream(request: SiRequest): Flow<SiEvent> = flow {
-                started.complete(Unit)
                 emit(SiEvent.TextDelta("partial"))
+                emit(SiEvent.Citation(citation))
                 awaitCancellation()
             }
         }
@@ -193,10 +312,18 @@ class SiAskViewModelTest {
 
         vm.updateQuestion("QUESTION")
         vm.submit()
-        withTimeout(10_000) { started.await() }
+        awaitState(vm.state) { it is SiAskUiState.Streaming && it.citations.isNotEmpty() }
+        vm.updateQuestion("NEXT")
+        vm.submit()
+        vm.retry()
+        assertEquals(1, vm.chatTurns.value.size)
         vm.stop()
 
         assertEquals(SiAskUiState.Cancelled, vm.state.value)
+        assertEquals("partial", vm.chatTurns.value.single().interrupted?.text)
+        assertEquals(listOf(citation), vm.chatTurns.value.single().interrupted?.citations)
+        assertEquals("NEXT", vm.question.value)
+        assertEquals(0, vm.history.value.turns)
         val records = withTimeout(10_000) {
             // 停止按钮会立即更新界面。等取消任务完成用量写入，再读取最终记录。
             vm.viewModelScope.coroutineContext.job.children.filter { it.isCancelled }.forEach { it.join() }
@@ -214,7 +341,8 @@ class SiAskViewModelTest {
 
             override fun stream(request: SiRequest): Flow<SiEvent> {
                 callCount++
-                return if (callCount == 1) {
+                return if (callCount != 2) {
+                    assertTrue(request.history.isEmpty())
                     flowOf(
                         SiEvent.Completed(
                             text = "ANSWER",
@@ -250,6 +378,12 @@ class SiAskViewModelTest {
 
         assertEquals(0, vm.history.value.turns)
         assertEquals("上下文已失效，请重试", (state as SiAskUiState.Failed).error.message)
+        assertEquals(2, vm.chatTurns.value.size)
+        vm.retry()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertEquals(3, callCount)
+        assertEquals(listOf("FIRST", "SECOND"), vm.chatTurns.value.map { it.question })
+        assertEquals(1, vm.history.value.turns)
     }
 
     @Test
@@ -265,6 +399,9 @@ class SiAskViewModelTest {
 
         assertEquals(SiAskUiState.Idle, vm.state.value)
         assertEquals("", vm.question.value)
+        assertTrue(vm.chatTurns.value.isEmpty())
+        vm.retry()
+        assertEquals(1, transport.requestCount)
     }
 
     @Test
@@ -275,6 +412,11 @@ class SiAskViewModelTest {
         val state = awaitState(vm.state) { it != SiAskUiState.Idle }
 
         assertEquals(SiAskUiState.NoProfile, state)
+        vm.updateQuestion("DRAFT")
+        vm.submit()
+        assertEquals("DRAFT", vm.question.value)
+        assertTrue(vm.chatTurns.value.isEmpty())
+        assertEquals(SiAskUiState.NoProfile, vm.state.value)
         assertEquals(0, transport.requestCount)
     }
 

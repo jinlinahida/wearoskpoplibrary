@@ -1,0 +1,336 @@
+package com.kpoplibrary.ui.si
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.Text
+import com.kpoplibrary.R
+import com.kpoplibrary.ui.AppHaptics
+import com.kpoplibrary.ui.KPopCard
+import com.kpoplibrary.ui.LocalAnimationsEnabled
+import com.kpoplibrary.ui.LocalHapticEnabled
+import com.kpoplibrary.ui.LocalHapticIntensity
+import com.kpoplibrary.ui.SearchIcon
+import com.kpoplibrary.ui.wearPressFeedback
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+
+private val InputSurface = Color(0xFF1C1C1F)
+
+// 圆形表盘按六点钟方向及其两侧各 37° 放置控件。用较大的触控范围计算半径。
+internal class ChatArc(diameter: Dp, screenHeight: Dp, hasDraft: Boolean) {
+    val target = (diameter * .215f).coerceIn(36.dp, 46.dp).coerceAtMost(diameter * .225f)
+    val button = (diameter * .17f).coerceIn(28.dp, 37.dp).coerceAtMost(target)
+    private val radius = (diameter - target) / 2 - 1.dp
+    private val angle = Math.toRadians(37.0)
+    val horizontal = radius * sin(angle).toFloat()
+    val lift = radius * (1f - cos(angle).toFloat())
+    val inset = (screenHeight - diameter) / 2 + 1.dp
+    val draftHeight = if (hasDraft) 32.dp else 0.dp
+    val height = inset + target + lift + draftHeight
+}
+
+@Composable
+internal fun Modifier.chatClick(label: String? = null, onClick: () -> Unit): Modifier {
+    val interactions = remember { MutableInteractionSource() }
+    val context = LocalContext.current
+    val intensity = LocalHapticIntensity.current
+    val haptic = LocalHapticEnabled.current
+    return wearPressFeedback(interactions, enabled = LocalAnimationsEnabled.current).clickable(
+        interactionSource = interactions, indication = null, role = Role.Button, onClickLabel = label,
+    ) {
+        if (haptic) AppHaptics.click(context, intensity = intensity, enabled = true)
+        onClick()
+    }
+}
+
+@Composable
+internal fun ChatComposer(
+    draft: String,
+    followUp: Boolean,
+    busy: Boolean,
+    control: Dp,
+    arc: ChatArc?,
+    onChange: (String) -> Unit,
+    onSend: () -> Unit,
+    onStop: () -> Unit,
+    onOptions: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
+    val colors = MaterialTheme.colorScheme
+    val hint = stringResource(if (followUp) R.string.si_chat_follow_up else R.string.si_ask_placeholder)
+    fun finishEditing() {
+        keyboard?.hide()
+        focus.moveFocus(FocusDirection.Exit)
+    }
+    fun invoke(icon: ChatIcon) {
+        finishEditing()
+        when (icon) {
+            ChatIcon.Send -> onSend()
+            ChatIcon.Stop -> onStop()
+            else -> onOptions()
+        }
+    }
+
+    @Composable
+    fun Field(modifier: Modifier, decoration: @Composable (@Composable () -> Unit) -> Unit) {
+        BasicTextField(
+            value = draft,
+            onValueChange = onChange,
+            modifier = modifier.semantics { contentDescription = hint },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { finishEditing() }),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                color = Color.White, fontSize = 13.sp, letterSpacing = 0.sp,
+            ),
+            cursorBrush = SolidColor(colors.primary),
+            decorationBox = decoration,
+        )
+    }
+
+    if (arc != null) {
+        Box(modifier.height(arc.height).padding(bottom = arc.inset)) {
+            // 草稿与键盘图标共用一个真实输入框，第一笔输入后仍保留焦点与光标。
+            val editing = draft.isNotEmpty()
+            val fieldSize = if (editing) Modifier.fillMaxWidth(.8f).height(arc.height - arc.inset)
+                else Modifier.size(arc.target)
+            Field(Modifier.align(Alignment.BottomCenter).then(fieldSize)) { editor ->
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    Box(
+                        if (editing) Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                            .height(arc.draftHeight - 3.dp).background(InputSurface, CircleShape)
+                            .padding(horizontal = 11.dp)
+                        else Modifier.size(arc.target),
+                        contentAlignment = Alignment.CenterStart,
+                    ) { editor() }
+                    Box(Modifier.size(arc.target), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier.size(arc.button).background(colors.primary.copy(alpha = .19f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) { ChatGlyph(ChatIcon.Keyboard, colors.primary, Modifier.size(arc.button * .63f)) }
+                    }
+                }
+            }
+            val side = Modifier.align(Alignment.BottomCenter)
+            ActionCircle(
+                icon = if (followUp) ChatIcon.More else ChatIcon.Settings,
+                diameter = arc.button,
+                modifier = side.offset(x = -arc.horizontal, y = -arc.lift).size(arc.target),
+                onAction = ::invoke,
+            )
+            ActionCircle(
+                icon = if (busy) ChatIcon.Stop else ChatIcon.Send,
+                diameter = arc.button,
+                enabled = busy || draft.isNotBlank(),
+                modifier = side.offset(x = arc.horizontal, y = -arc.lift).size(arc.target),
+                onAction = ::invoke,
+            )
+        }
+        return
+    }
+
+    Row(
+        modifier = modifier.height(control),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val surface = if (followUp && draft.isEmpty()) colors.primary.copy(alpha = .18f) else InputSurface
+        Field(Modifier.weight(1f).height(control).clip(CircleShape).background(surface)) { editor ->
+            Box(Modifier.fillMaxSize().padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
+                if (draft.isEmpty()) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ChatGlyph(ChatIcon.Keyboard, colors.primary, Modifier.size(if (followUp) 23.dp else 18.dp))
+                        if (!followUp) {
+                            val style = MaterialTheme.typography.labelMedium.copy(color = colors.onSurface)
+                            BasicText(hint, style = style, maxLines = 1,
+                                autoSize = TextAutoSize.StepBased(11.sp, style.fontSize, .5.sp))
+                        }
+                    }
+                }
+                editor()
+            }
+        }
+        val icon = when {
+            busy -> ChatIcon.Stop
+            draft.isNotBlank() -> ChatIcon.Send
+            followUp -> ChatIcon.More
+            else -> null
+        }
+        if (icon != null) ActionCircle(icon, control, Modifier.size(control), onAction = ::invoke)
+    }
+}
+
+@Composable
+private fun ActionCircle(
+    icon: ChatIcon,
+    diameter: Dp,
+    modifier: Modifier,
+    enabled: Boolean = true,
+    onAction: (ChatIcon) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val label = stringResource(when (icon) {
+        ChatIcon.Send -> R.string.si_chat_send
+        ChatIcon.Stop -> R.string.si_stop
+        ChatIcon.Settings -> R.string.si_settings_title
+        else -> R.string.si_chat_more
+    })
+    val status = stringResource(R.string.si_chat_replying)
+    val surface = when {
+        icon == ChatIcon.Send && enabled -> colors.primary
+        icon == ChatIcon.Stop -> colors.onSurface
+        else -> InputSurface
+    }
+    val tint = when {
+        !enabled -> colors.onSurface.copy(alpha = .48f)
+        icon == ChatIcon.Send -> colors.onPrimary
+        icon == ChatIcon.Stop -> colors.surfaceContainer
+        else -> colors.onSurface
+    }
+    Box(
+        modifier = modifier.semantics {
+            role = Role.Button
+            contentDescription = label
+            if (!enabled) disabled()
+            if (icon == ChatIcon.Stop) stateDescription = status
+        }.then(if (enabled) Modifier.chatClick { onAction(icon) } else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(diameter).background(surface, CircleShape), contentAlignment = Alignment.Center) {
+            ChatGlyph(icon, tint, Modifier.size(diameter * .55f))
+        }
+    }
+}
+
+@Composable
+internal fun ChatThinking(searching: Boolean) {
+    val accent = MaterialTheme.colorScheme.primary
+    val status = stringResource(if (searching) R.string.si_ask_searching else R.string.si_chat_waiting)
+    Row(
+        modifier = Modifier.height(18.dp).semantics { contentDescription = status },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (searching) SearchIcon(accent, Modifier.size(16.dp))
+        val step = if (LocalAnimationsEnabled.current) {
+            val transition = rememberInfiniteTransition(label = "reply pending")
+            transition.animateFloat(
+                initialValue = -1f, targetValue = 3f,
+                animationSpec = infiniteRepeatable(tween(1150, easing = FastOutSlowInEasing), RepeatMode.Restart),
+                label = "typing",
+            )
+        } else null
+        Canvas(Modifier.size(20.dp, 12.dp)) {
+            val phase = step?.value ?: 1f
+            repeat(3) { i ->
+                val amount = (1f - abs(phase - i)).coerceAtLeast(0f)
+                drawCircle(accent.copy(alpha = .55f + .45f * amount), 2.dp.toPx(),
+                    Offset((3 + 7 * i).dp.toPx(), center.y - 2.dp.toPx() * amount))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ChatOptions(
+    canRegenerate: Boolean,
+    busy: Boolean,
+    onRetry: () -> Unit,
+    onNewChat: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier.fillMaxSize().background(Color.Black).padding(top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (busy) ChatOption(ChatIcon.Stop, stringResource(R.string.si_stop), onRetry)
+        else ChatOption(ChatIcon.Retry,
+            stringResource(if (canRegenerate) R.string.si_chat_regenerate else R.string.si_retry), onRetry)
+        ChatOption(ChatIcon.New, stringResource(R.string.si_ask_new_chat), onNewChat)
+        KPopCard(
+            modifier = Modifier.height(36.dp), onClick = onDismiss, shape = CircleShape,
+            borderColor = Color.Transparent, backgroundColor = Color.Transparent,
+            innerPaddingValues = PaddingValues(horizontal = 15.dp), contentAlignment = Alignment.Center,
+        ) {
+            Text(stringResource(R.string.si_cancel),
+                style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun ChatOption(icon: ChatIcon, label: String, onClick: () -> Unit) {
+    KPopCard(
+        modifier = Modifier.fillMaxWidth(.72f).height(42.dp), onClick = onClick, shape = CircleShape,
+        borderColor = Color.Transparent, backgroundColor = InputSurface, contentAlignment = Alignment.Center,
+        innerPaddingValues = PaddingValues(horizontal = 10.dp),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ChatGlyph(icon, MaterialTheme.colorScheme.primary, Modifier.size(18.dp))
+            val style = MaterialTheme.typography.labelMedium.copy(color = Color.White)
+            BasicText(label, style = style, maxLines = 1,
+                autoSize = TextAutoSize.StepBased(10.sp, style.fontSize, .5.sp))
+        }
+    }
+}

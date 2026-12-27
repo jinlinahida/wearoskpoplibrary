@@ -1,6 +1,6 @@
 {
-  "databaseVersion": 30,
-  "lastUpdateDate": "2026-12-25",
+  "databaseVersion": 31,
+  "lastUpdateDate": "2026-12-27",
   "companies": [
     {
       "id": 1,
@@ -22837,7 +22837,7 @@
     },
     {
       "id": 805,
-      "name": "柳沇秀",
+      "name": "Yeonsu",
       "nationality": "Korea",
       "debutDate": "2023-05-09",
       "groupId": 135,
@@ -22848,11 +22848,14 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "柳沇秀",
+      "koreanName": "연수",
+      "birthName": "류연수"
     },
     {
       "id": 806,
-      "name": "郑曙元",
+      "name": "Seowon",
       "nationality": "Korea",
       "debutDate": "2023-05-09",
       "groupId": 135,
@@ -22863,11 +22866,14 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "郑曙元",
+      "koreanName": "서원",
+      "birthName": "정서원"
     },
     {
       "id": 807,
-      "name": "林汭拏",
+      "name": "Sena",
       "nationality": "Korea",
       "debutDate": "2023-05-09",
       "groupId": 135,
@@ -22878,11 +22884,14 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "林汭拏",
+      "koreanName": "세나",
+      "birthName": "임예나"
     },
     {
       "id": 808,
-      "name": "尹彩银",
+      "name": "Chaeeun",
       "nationality": "Korea",
       "debutDate": "2023-05-09",
       "groupId": 135,
@@ -22893,11 +22902,14 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "尹彩银",
+      "koreanName": "채은",
+      "birthName": "윤채은"
     },
     {
       "id": 809,
-      "name": "赵升彩",
+      "name": "Seungchae",
       "nationality": "Korea",
       "debutDate": "2023-05-09",
       "groupId": 135,
@@ -22908,7 +22920,10 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "赵升彩",
+      "koreanName": "승채",
+      "birthName": "조승채"
     },
     {
       "id": 810,
@@ -23119,7 +23134,7 @@
     },
     {
       "id": 822,
-      "name": "仁顺伊",
+      "name": "Insooni",
       "koreanName": "인순이",
       "nationality": "Korea",
       "position": "主唱",
@@ -23133,11 +23148,12 @@
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "funFacts": "韩国元老级女歌手，2023年参加JYP与KBS的综艺企划《Golden Girls》，与朴美京、申孝范、李恩美组成超龄女团，2023年12月出道。"
+      "funFacts": "韩国元老级女歌手，2023年参加JYP与KBS的综艺企划《Golden Girls》，与朴美京、申孝范、李恩美组成超龄女团，2023年12月出道。",
+      "chineseName": "仁顺伊"
     },
     {
       "id": 823,
-      "name": "朴美京",
+      "name": "Park Mi-kyung",
       "koreanName": "박미경",
       "nationality": "Korea",
       "position": "主唱",
@@ -23151,11 +23167,12 @@
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "funFacts": "韩国资深女歌手，2023年通过JYP企划的《Golden Girls》组成女团重新出道。"
+      "funFacts": "韩国资深女歌手，2023年通过JYP企划的《Golden Girls》组成女团重新出道。",
+      "chineseName": "朴美京"
     },
     {
       "id": 824,
-      "name": "愼孝范",
+      "name": "Shin Hyo-beom",
       "koreanName": "신효범",
       "nationality": "Korea",
       "position": "主唱",
@@ -23169,11 +23186,12 @@
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "funFacts": "韩国资深女歌手，2023年通过JYP企划的《Golden Girls》组成女团重新出道；中文媒体也写作“申孝范”。"
+      "funFacts": "韩国资深女歌手，2023年通过JYP企划的《Golden Girls》组成女团重新出道；中文媒体也写作“申孝范”。",
+      "chineseName": "愼孝范"
     },
     {
       "id": 825,
-      "name": "李银美",
+      "name": "Lee Eun-mi",
       "koreanName": "이은미",
       "nationality": "Korea",
       "position": "主唱",
@@ -23187,7 +23205,8 @@
       "statusDate": null,
       "statusNote": null,
       "sourceUrl": null,
-      "funFacts": "韩国资深女歌手，2023年通过JYP企划的《Golden Girls》组成女团重新出道；中文媒体也写作“李恩美”。"
+      "funFacts": "韩国资深女歌手，2023年通过JYP企划的《Golden Girls》组成女团重新出道；中文媒体也写作“李恩美”。",
+      "chineseName": "李银美"
     },
     {
       "id": 826,
@@ -23415,7 +23434,7 @@
     },
     {
       "id": 838,
-      "name": "曾雪瑶",
+      "name": "XUEYAO",
       "nationality": "Korea",
       "debutDate": "2024-04-06",
       "groupId": 140,
@@ -23426,11 +23445,12 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "曾雪瑶"
     },
     {
       "id": 839,
-      "name": "欧阳娣娣",
+      "name": "DIDI",
       "nationality": "Korea",
       "debutDate": "2024-04-06",
       "groupId": 140,
@@ -23441,11 +23461,12 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "欧阳娣娣"
     },
     {
       "id": 840,
-      "name": "朱奕萌",
+      "name": "EMMA",
       "nationality": "Korea",
       "debutDate": "2024-04-06",
       "groupId": 140,
@@ -23456,11 +23477,12 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "朱奕萌"
     },
     {
       "id": 841,
-      "name": "笠原桃奈",
+      "name": "MOMONA",
       "nationality": "Japan",
       "debutDate": "2024-04-17",
       "groupId": 141,
@@ -23471,11 +23493,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "笠原桃奈",
+      "birthName": "笠原桃奈"
     },
     {
       "id": 842,
-      "name": "村上璃杏",
+      "name": "RINON",
       "nationality": "Japan",
       "debutDate": "2024-04-17",
       "groupId": 141,
@@ -23486,11 +23510,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "村上璃杏",
+      "birthName": "村上璃杏"
     },
     {
       "id": 843,
-      "name": "高见文宁",
+      "name": "AYANE",
       "nationality": "Japan",
       "birthday": "2005-05-15",
       "debutDate": "2024-04-17",
@@ -23502,11 +23528,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "高见文宁",
+      "birthName": "高見文寧"
     },
     {
       "id": 844,
-      "name": "樱井美羽",
+      "name": "MIU",
       "nationality": "Japan",
       "debutDate": "2024-04-17",
       "groupId": 141,
@@ -23517,11 +23545,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "樱井美羽",
+      "birthName": "櫻井美羽"
     },
     {
       "id": 845,
-      "name": "山本铃",
+      "name": "SUZU",
       "nationality": "Japan",
       "birthday": "2006-12-16",
       "debutDate": "2024-04-17",
@@ -23533,11 +23563,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "山本铃",
+      "birthName": "山本すず"
     },
     {
       "id": 846,
-      "name": "佐佐木心菜",
+      "name": "KOKONA",
       "nationality": "Japan",
       "birthday": "2006-01-30",
       "debutDate": "2024-04-17",
@@ -23549,11 +23581,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "佐佐木心菜",
+      "birthName": "佐々木心菜"
     },
     {
       "id": 847,
-      "name": "饭田栞月",
+      "name": "SHIZUKU",
       "nationality": "Japan",
       "debutDate": "2024-04-17",
       "groupId": 141,
@@ -23564,11 +23598,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "饭田栞月",
+      "birthName": "飯田栞月"
     },
     {
       "id": 848,
-      "name": "清水惠子",
+      "name": "KEIKO",
       "nationality": "Japan",
       "birthday": "2005-11-27",
       "debutDate": "2024-04-17",
@@ -23580,11 +23616,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "清水惠子",
+      "birthName": "清水恵子"
     },
     {
       "id": 849,
-      "name": "石井兰",
+      "name": "RAN",
       "nationality": "Japan",
       "debutDate": "2024-04-17",
       "groupId": 141,
@@ -23595,11 +23633,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "石井兰",
+      "birthName": "石井蘭"
     },
     {
       "id": 850,
-      "name": "海老原鼓",
+      "name": "TSUZUMI",
       "nationality": "Japan",
       "debutDate": "2024-04-17",
       "groupId": 141,
@@ -23610,11 +23650,13 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "海老原鼓",
+      "birthName": "海老原鼓"
     },
     {
       "id": 851,
-      "name": "加藤心",
+      "name": "COCORO",
       "nationality": "Japan",
       "debutDate": "2024-04-17",
       "groupId": 141,
@@ -23625,7 +23667,9 @@
       "lifeStatus": "ALIVE",
       "statusDate": null,
       "statusNote": null,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "chineseName": "加藤心",
+      "birthName": "加藤心"
     },
     {
       "id": 852,
@@ -52513,6 +52557,296 @@
       "verified": true,
       "confidence": "HIGH",
       "source": "https://kprofiles.com/a2o-lite-members-profile/"
+    },
+    {
+      "artistId": 805,
+      "name": "류연수",
+      "kind": "KOREAN",
+      "language": "ko",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://zh.wikipedia.org/wiki/ADYA"
+    },
+    {
+      "artistId": 806,
+      "name": "정서원",
+      "kind": "KOREAN",
+      "language": "ko",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://zh.wikipedia.org/wiki/ADYA"
+    },
+    {
+      "artistId": 807,
+      "name": "임예나",
+      "kind": "KOREAN",
+      "language": "ko",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://zh.wikipedia.org/wiki/ADYA"
+    },
+    {
+      "artistId": 808,
+      "name": "윤채은",
+      "kind": "KOREAN",
+      "language": "ko",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://zh.wikipedia.org/wiki/ADYA"
+    },
+    {
+      "artistId": 809,
+      "name": "조승채",
+      "kind": "KOREAN",
+      "language": "ko",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://zh.wikipedia.org/wiki/ADYA"
+    },
+    {
+      "artistId": 838,
+      "name": "雪瑶",
+      "kind": "STAGE_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://kprofiles.com/xueyao-gen1es-profile/"
+    },
+    {
+      "artistId": 839,
+      "name": "娣娣",
+      "kind": "STAGE_CN",
+      "language": "zh",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.sina.cn/news/detail/5020532045253919.html"
+    },
+    {
+      "artistId": 841,
+      "name": "笠原桃奈",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 841,
+      "name": "Kasahara Momona",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 842,
+      "name": "村上璃杏",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 842,
+      "name": "Murakami Rinon",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 843,
+      "name": "高見文寧",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 843,
+      "name": "Takami Ayane",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 844,
+      "name": "櫻井美羽",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 844,
+      "name": "Sakurai Miu",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 845,
+      "name": "山本すず",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 845,
+      "name": "Yamamoto Suzu",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 846,
+      "name": "佐々木心菜",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 846,
+      "name": "Sasaki Kokona",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 847,
+      "name": "飯田栞月",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 847,
+      "name": "Iida Shizuku",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 848,
+      "name": "清水恵子",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 848,
+      "name": "Shimizu Keiko",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 849,
+      "name": "石井蘭",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 849,
+      "name": "Ishii Ran",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 850,
+      "name": "海老原鼓",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 850,
+      "name": "Ebihara Tsuzumi",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 851,
+      "name": "加藤心",
+      "kind": "JAPANESE",
+      "language": "ja",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
+    },
+    {
+      "artistId": 851,
+      "name": "Kato Cocoro",
+      "kind": "ROMANIZED",
+      "language": "en",
+      "isPrimary": false,
+      "verified": true,
+      "confidence": "HIGH",
+      "source": "https://www.youtube.com/watch?v=mcsObviJD2s"
     }
   ],
   "timelineEvents": [

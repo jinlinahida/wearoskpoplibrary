@@ -92,8 +92,12 @@ object SiPromptBuilder {
         return system to prompt
     }
 
-    const val CHAT_SYSTEM_PROMPT =
+    private const val BASE_CHAT_PROMPT =
         "你是 K-pop 资讯助手。请用简体中文回答，优先使用搜索结果核实信息，无法确认时说明不确定，不得编造。"
+
+    const val CHAT_SYSTEM_PROMPT = BASE_CHAT_PROMPT +
+        "结合前面的对话理解指代和省略的内容，追问时直接回答新问题，不重复整段上文。指代不清时先简短问清楚。" +
+        "在手表上阅读，先说结论，用简短的纯文本段落。"
 
     const val LOCAL_DATA_DISCLAIMER = "以下为本地资料，可能不完整或过时，请以搜索结果为准。"
 
@@ -103,7 +107,7 @@ object SiPromptBuilder {
         val system = if (artistContext.isNullOrBlank()) {
             CHAT_SYSTEM_PROMPT
         } else {
-            "$CHAT_SYSTEM_PROMPT\n$LOCAL_DATA_DISCLAIMER\n$artistContext"
+            "$BASE_CHAT_PROMPT\n$LOCAL_DATA_DISCLAIMER\n$artistContext"
         }
         return system to question
     }

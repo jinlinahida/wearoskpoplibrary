@@ -53,14 +53,18 @@ data class FavoriteTransferDecision(
 }
 
 internal fun compareFavorites(
-    favorites: List<Favorite>, old: List<LibraryIdentity>, new: List<LibraryIdentity>
+    favorites: List<Favorite>, old: List<LibraryIdentity>, new: List<LibraryIdentity>,
+    trustedBundledArtistCorrections: Map<Long, Long> = emptyMap(),
 ): List<FavoriteTransferDecision> {
     val source = LibraryIdentityIndex(old)
     val target = LibraryIdentityIndex(new)
     return favorites.map { favorite ->
         val key = favorite.targetType to favorite.targetId
         val previous = source.byId[key]
-        val match = previous?.takeIf { source.uniqueMatch(it) == it }?.let(target::uniqueMatch)
+        val corrected = previous?.takeIf { it.type == "artist" }
+            ?.let { trustedBundledArtistCorrections[it.id] }
+            ?.let { target.byId["artist" to it] }
+        val match = corrected ?: previous?.takeIf { source.uniqueMatch(it) == it }?.let(target::uniqueMatch)
         val reason = when {
             match != null -> null
             previous == null -> "原资料缺失"

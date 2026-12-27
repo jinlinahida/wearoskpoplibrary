@@ -15,7 +15,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -33,8 +32,9 @@ internal class LinePlayer(val program: LineProgram) {
 @Composable
 internal fun GenerativeLineCanvas(player: LinePlayer, animated: Boolean, modifier: Modifier) {
     Spacer(modifier.drawWithCache {
-        val geometry = if (animated) LineGeometry() else null
-        val radius = min(size.width / 4f, size.height / 2f).coerceAtLeast(1f)
+        val radius = (size.height * .5f).coerceAtLeast(1f)
+        val halfSpan = size.width * .5f / radius
+        val geometry = if (animated) LineGeometry(halfSpan) else null
         val gradient = LinearGradient(
             -radius * 1.32f, -radius * .6f, radius * 1.32f, radius * .6f,
             player.program.palette.colors, null, Shader.TileMode.MIRROR
@@ -47,7 +47,7 @@ internal fun GenerativeLineCanvas(player: LinePlayer, animated: Boolean, modifie
         val path = Path()
         val unit = 1.dp.toPx()
         val still = if (animated) null else LineFrame().apply {
-            sample(player.program.scenes.first().copy(form = LineForm.BLOOM, petals = 7, phase = .48f), 0)
+            sample(player.program.scenes.first().copy(form = LineForm.BLOOM, petals = 7, phase = .48f), 0, halfSpan)
         }
         onDrawBehind {
             val elapsed = if (animated) player.millis else 0L
@@ -55,7 +55,7 @@ internal fun GenerativeLineCanvas(player: LinePlayer, animated: Boolean, modifie
             val t = elapsed * .00056f
             // Offset the coordinate system, then compensate the path. The gradient moves
             // without changing its local matrix (which can invalidate the native shader).
-            val dx = radius * .73f * sin(t)
+            val dx = radius * (.73f * sin(t) + frame.sweep * 2.4f * sin(t * 3.1f))
             val dy = radius * .21f * cos(t)
 
             val canvas = drawContext.canvas.nativeCanvas

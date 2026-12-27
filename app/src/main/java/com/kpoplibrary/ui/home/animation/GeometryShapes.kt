@@ -5,9 +5,10 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** All outlines fit inside x = ±2, y = ±1. Motion is a function of scene time only. */
-internal fun LineFrame.sample(scene: LineScene, millis: Int) {
+/** Only open curves use the extra horizontal span. One unit is always the original radius. */
+internal fun LineFrame.sample(scene: LineScene, millis: Int, halfSpan: Float) {
     count = 0
+    sweep = if (scene.form in longLines) 1f else 0f
     val time = millis * .001f * scene.speed
     val t = scene.phase + time + .17f * sin(time * 1.7f)
     val breath = .5f + .5f * sin(t * 1.37f)
@@ -18,14 +19,15 @@ internal fun LineFrame.sample(scene: LineScene, millis: Int) {
         RIBBON -> {
             for (k in 0 until n) add(.92f - .31f * abs(lane(k, n)), .94f)
             for (i in 0..SEGMENTS) {
-                val z = axis(i)
+                val x = halfSpan * axis(i)
+                val z = x / 1.82f
                 val fold = z * 3.6f - t
                 val cross = .31f * cos(2.3f * z + t * .6f)
                 val tail = .14f * sin(z * 5f + t)
                 for (k in 0 until n) {
                     val v = lane(k, n)
                     val y = .39f * sin(fold + .67f * v) + v * cross + tail
-                    lines[k].point(i, z * (1.82f - .08f * v * v), amplitude * y)
+                    lines[k].point(i, x, amplitude * y)
                 }
             }
         }
@@ -34,29 +36,38 @@ internal fun LineFrame.sample(scene: LineScene, millis: Int) {
             val freq = 4.1f + 1.55f * k + .58f * sin(.72f * t)
             for (i in 0..SEGMENTS) {
                 val z = axis(i)
-                val wave = sin(freq * z + t * (1f + .52f * k) + 2.1f * k)
-                line.point(i, 1.84f * z, (.77f - .16f * k) * amplitude * wave * (1f - .64f * z * z))
+                val x = halfSpan * z
+                val wave = sin(freq * x / 1.84f + t * (1f + .52f * k) + 2.1f * k)
+                line.point(i, x, (.77f - .16f * k) * amplitude * wave * (1f - .64f * z * z))
             }
         }
         HELIX -> {
             val line = add(.98f, 1.09f)
-            val turns = n - 1.3f + .42f * sin(.85f * t)
+            // Continue the coils past each edge, including the part of a turn that
+            // doubles back. This keeps the cut at the bezel stable as the phase moves.
+            // Let the initially tight turns unwind from left to right.
+            val extra = 1.8f * (1f - smooth(millis / 1400f))
+            val turns = n + 2.1f + extra + .34f * sin(.85f * t)
+            val coil = 1.1f * halfSpan / (turns - 1.1f)
             for (i in 0..SEGMENTS) {
                 val z = axis(i)
-                val a = z * turns * TAU * .5f - t
-                line.point(i, 1.51f * z + .354f * cos(a), (.62f + .17f * breath) * sin(a))
+                val a = (z * turns + extra) * TAU * .5f - t
+                line.point(i, (halfSpan + coil) * z + coil * cos(a), (.62f + .17f * breath) * sin(a))
             }
         }
         DOUBLE_HELIX -> {
-            fun wave(z: Float) = .61f * amplitude * sin(z * 5.95f - t * 1.45f)
+            fun wave(x: Float) = .61f * amplitude * sin(x * (5.95f / 1.68f) - t * 1.45f)
             for (side in -1..1 step 2) {
                 val line = add(.98f, 1.12f)
-                for (i in 0..SEGMENTS) line.point(i, 1.68f * axis(i), side * wave(axis(i)))
+                for (i in 0..SEGMENTS) {
+                    val x = halfSpan * axis(i)
+                    line.point(i, x, side * wave(x))
+                }
             }
             for (i in 0..10) {
-                val z = lane(i, 11)
-                val y = wave(z)
-                add(.45f, .81f).segment(1.68f * z, -y, 1.68f * z, y)
+                val x = halfSpan * lane(i, 11)
+                val y = wave(x)
+                add(.45f, .81f).segment(x, -y, x, y)
             }
         }
         THREAD -> for (k in 0..2) {
@@ -66,19 +77,24 @@ internal fun LineFrame.sample(scene: LineScene, millis: Int) {
                 val z = axis(i)
                 val a = 5.4f * z + k * .71f - .75f * t
                 val gather = 1f - z * z
-                line.point(i, 1.77f * z - twist * gather * sin(a),
+                val x = 1.77f * z + (halfSpan - 1.77f) * z * z * z
+                line.point(i, x - twist * gather * sin(a),
                     .7f * gather * cos(a) + (k - 1) * .13f + .1f * sin(z * 3f + t))
             }
         }
         FAN -> for (k in 0 until n) {
             val v = lane(k, n)
             val line = add(.95f - .22f * abs(v), .93f, start = if (k == 0) 1.65f else 0f)
-            val length = 3.34f - .22f * v * v + .12f * sin(t + v * 3f)
+            // A shared origin travels off the left edge. The tips pass the opposite
+            // edge in succession, then the spacing opens back along the strands.
+            val open = smooth(millis / (scene.holdMs * .45f))
+            val tip = halfSpan * (1f + (.1f * sin(k * 2.4f) - .02f) * (1f - open))
+            val height = .68f + .15f * breath
             for (i in 0..SEGMENTS) {
                 val u = i.toFloat() / SEGMENTS
-                val spread = smooth(u) * (.57f + breath * .29f)
-                line.point(i, -1.61f + u * length,
-                    v * spread + .18f * sin(t + 3f * u) * (1f - u))
+                val bow = 1f - .22f * axis(i) * axis(i)
+                val spread = smooth(u + open * .88f) * height * bow
+                line.point(i, mix(-halfSpan, tip, u), v * spread + .07f * sin(t + 3f * u))
             }
         }
         ORBIT -> {
@@ -253,6 +269,7 @@ internal fun LineFrame.sample(scene: LineScene, millis: Int) {
         HEARTBEAT -> {
             val line = add(.98f, 1.18f)
             val fold = smooth((millis.toFloat() / scene.holdMs - .29f) / .5f)
+            sweep = 1f - fold
             val shift = .083f * sin(t * 2.1f)
             val scale = .87f + .062f * sin(3.28f * t)
             for (i in 0..SEGMENTS) {
@@ -260,13 +277,17 @@ internal fun LineFrame.sample(scene: LineScene, millis: Int) {
                 val x = z + shift
                 val pulse = .19f * peak(x + .34f, .1f) - .18f * peak(x + .105f, .055f) +
                     .85f * peak(x, .075f) - .54f * peak(x - .104f, .067f) + .21f * peak(x - .32f, .14f)
-                line.point(i, mix(z * 1.76f, scale * HEART_X[i], fold),
+                // Keep the pulse narrow. Only the flat leads extend out to the bezel.
+                val lead = z * (halfSpan - 1.76f) * smooth((abs(z) - .55f) / .45f)
+                line.point(i, mix(z * 1.76f + lead, scale * HEART_X[i], fold),
                     mix(-pulse * amplitude, scale * HEART_Y[i], fold))
             }
         }
         SOUND_WAVE -> {
             val bars = n * 2 + 1
-            for (k in 0 until bars) {
+            // The central bar is the strand that becomes the beam during a wave transition.
+            for (i in 0 until bars) {
+                val k = (i + n) % bars
                 val z = lane(k, bars)
                 val beat = .5f + .5f * sin(3.13f * t + k * 1.39f)
                 val h = .071f + (.4f + .38f * beat) * (1f - .76f * z * z) *

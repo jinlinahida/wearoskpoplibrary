@@ -1,0 +1,258 @@
+{
+  "databaseVersion": 30,
+  "artists": [
+    {
+      "id": 805,
+      "name": "柳沇秀",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2023-05-09",
+      "groupId": 135,
+      "companyId": 71,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 806,
+      "name": "郑曙元",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2023-05-09",
+      "groupId": 135,
+      "companyId": 71,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 807,
+      "name": "林汭拏",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2023-05-09",
+      "groupId": 135,
+      "companyId": 71,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 808,
+      "name": "尹彩银",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2023-05-09",
+      "groupId": 135,
+      "companyId": 71,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 809,
+      "name": "赵升彩",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2023-05-09",
+      "groupId": 135,
+      "companyId": 71,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 822,
+      "name": "仁顺伊",
+      "koreanName": "인순이",
+      "birthday": null,
+      "debutDate": "2023-12-01",
+      "groupId": 138,
+      "companyId": 3,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 823,
+      "name": "朴美京",
+      "koreanName": "박미경",
+      "birthday": null,
+      "debutDate": "2023-12-01",
+      "groupId": 138,
+      "companyId": 3,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 824,
+      "name": "愼孝范",
+      "koreanName": "신효범",
+      "birthday": null,
+      "debutDate": "2023-12-01",
+      "groupId": 138,
+      "companyId": 3,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 825,
+      "name": "李银美",
+      "koreanName": "이은미",
+      "birthday": null,
+      "debutDate": "2023-12-01",
+      "groupId": 138,
+      "companyId": 3,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 838,
+      "name": "曾雪瑶",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-06",
+      "groupId": 140,
+      "companyId": 74,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 839,
+      "name": "欧阳娣娣",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-06",
+      "groupId": 140,
+      "companyId": 74,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 840,
+      "name": "朱奕萌",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-06",
+      "groupId": 140,
+      "companyId": 74,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 841,
+      "name": "笠原桃奈",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 842,
+      "name": "村上璃杏",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 843,
+      "name": "高见文宁",
+      "koreanName": null,
+      "birthday": "2005-05-15",
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 844,
+      "name": "樱井美羽",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 845,
+      "name": "山本铃",
+      "koreanName": null,
+      "birthday": "2006-12-16",
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 846,
+      "name": "佐佐木心菜",
+      "koreanName": null,
+      "birthday": "2006-01-30",
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 847,
+      "name": "饭田栞月",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 848,
+      "name": "清水惠子",
+      "koreanName": null,
+      "birthday": "2005-11-27",
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 849,
+      "name": "石井兰",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 850,
+      "name": "海老原鼓",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    },
+    {
+      "id": 851,
+      "name": "加藤心",
+      "koreanName": null,
+      "birthday": null,
+      "debutDate": "2024-04-17",
+      "groupId": 141,
+      "companyId": 75,
+      "chineseName": null,
+      "birthName": null
+    }
+  ]
+}

@@ -1,7 +1,11 @@
 package com.kpoplibrary.ui.home
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
@@ -9,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -23,6 +28,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.foundation.LocalReduceMotion
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumnDefaults
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
@@ -34,6 +40,7 @@ import com.kpoplibrary.ui.KPopTheme
 import com.kpoplibrary.ui.LocalRoundMode
 import com.kpoplibrary.ui.ThemeColor
 import com.kpoplibrary.ui.createLibraryComposeRule
+import com.kpoplibrary.ui.home.animation.LineForm
 import com.kpoplibrary.ui.home.animation.LinePlayer
 import com.kpoplibrary.ui.home.animation.LineProgram
 import com.kpoplibrary.ui.home.greeting.GreetingContext
@@ -57,6 +64,53 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GreetingLayoutTest {
     @get:Rule val compose = createLibraryComposeRule()
+
+    @Test
+    fun longWavesReachBothScreenEdgesThroughListInsetsAndScrollFade() {
+        val base = LineProgram.create(Random(14))
+        val wave = base.scenes.first { it.form == LineForm.SINE }
+        val player = LinePlayer(LineProgram(listOf(wave), base.palette))
+        val visit = HomeVisit(player, 27, LocalDateTime.of(2026, 12, 20, 20, 15), null,
+            GreetingOptions(false, false, null))
+        lateinit var state: ScalingLazyListState
+        compose.setContent {
+            CompositionLocalProvider(LocalRoundMode provides false, LocalReduceMotion provides false) {
+                KPopTheme(ThemeColor.PURPLE) {
+                    state = rememberScalingLazyListState(initialCenterItemIndex = 0)
+                    ScalingLazyColumn(
+                        modifier = Modifier.fillMaxSize().background(Color.Black), state = state, autoCentering = null,
+                        scalingParams = ScalingLazyColumnDefaults.scalingParams(edgeScale = 1f, edgeAlpha = 1f),
+                        contentPadding = PaddingValues(horizontal = 10.dp)
+                    ) {
+                        item(key = HERO_KEY) {
+                            // Advance a fixed scene by hand so we can also inspect the translucent layer.
+                            GreetingHero(visit, { _, _ -> }, state, pageActive = false, animate = true,
+                                modifier = Modifier.fillMaxWidth().fillParentMaxHeight())
+                        }
+                        item { Spacer(Modifier.fillParentMaxHeight()) }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        fun checkEdges() {
+            val art = compose.onNodeWithTag("greeting-lines").fetchSemanticsNode().boundsInRoot
+            compose.runOnIdle { view.draw(Canvas(image)) }
+            for (x in listOf(0, image.width - 1)) {
+                val lit = art.top.toInt().coerceAtLeast(0) until art.bottom.toInt()
+                assertTrue("wave stopped before x=$x in $art",
+                    lit.any { y -> android.graphics.Color.blue(image.getPixel(x, y)) > 48 })
+            }
+        }
+        compose.runOnIdle { repeat(3) { player.advance(50) } }
+        checkEdges()
+        compose.runOnIdle { repeat(8) { player.advance(50) } }
+        checkEdges()
+        compose.runOnIdle { state.dispatchRawDelta(image.height * .18f) }
+        checkEdges()
+    }
 
     @Test
     fun measuredChineseNamesAndEmojiFitAsWholeLinesOnRoundAndSquareWatches() {

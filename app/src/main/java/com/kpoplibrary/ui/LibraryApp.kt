@@ -375,11 +375,17 @@ internal fun LibraryApp(
 }
 
 @Composable
-private fun FilteredDetail(visible: kotlinx.coroutines.flow.Flow<Boolean>, nav: NavHostController, content: @Composable () -> Unit) {
-    val allowed by visible.collectAsStateWithLifecycle(initialValue = false)
-    if (allowed) content() else WearList {
-        item { Text("当前内容被筛选隐藏") }
-        item { NavButton("返回") { nav.popBackStack() } }
+internal fun FilteredDetail(visible: kotlinx.coroutines.flow.Flow<Boolean>, nav: NavHostController, content: @Composable () -> Unit) {
+    val allowed by key(visible) {
+        visible.collectAsStateWithLifecycle(initialValue = null)
+    }
+    when (allowed) {
+        null -> WearList { item { WearLoadingIndicator("正在加载…") } }
+        true -> content()
+        false -> WearList {
+            item { Text("当前内容被筛选隐藏") }
+            item { NavButton("返回") { nav.popBackStack() } }
+        }
     }
 }
 

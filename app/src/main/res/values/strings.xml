@@ -120,4 +120,15 @@
     <string name="si_ask_provider_changed">已切换服务商，已开始新对话</string>
     <string name="si_ask_dismiss">知道了</string>
     <string name="si_ask_no_search">当前服务商不支持联网搜索</string>
+    <string name="si_chat_follow_up">继续提问</string>
+    <string name="si_chat_more">对话选项</string>
+    <string name="si_chat_offline">不支持联网搜索</string>
+    <string name="si_chat_send">发送</string>
+    <string name="si_chat_regenerate">重新生成</string>
+    <string name="si_chat_waiting">思考中</string>
+    <string name="si_chat_replying">回答中…</string>
+    <string name="si_chat_empty">未收到回答，请重试</string>
+    <string name="si_chat_sources">%1$d 个来源</string>
+    <string name="si_chat_show_sources">展开</string>
+    <string name="si_chat_hide_sources">收起</string>
 </resources>

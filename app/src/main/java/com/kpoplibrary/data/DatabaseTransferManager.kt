@@ -702,8 +702,10 @@ class DatabaseTransferManager(
 
     private suspend fun createPreview(snapshot: DatabaseSnapshot, custom: Boolean): DatabaseImportPreview {
         val old = readSnapshot()
-        return DatabaseImportPreview(snapshot, old, custom, dao.librarySource(),
-            compareFavorites(dao.allFavorites(), old?.identities().orEmpty(), snapshot.identities()))
+        val oldSource = dao.librarySource()
+        val corrections = trustedBundledArtistNameCorrections(old, snapshot, oldSource, custom)
+        return DatabaseImportPreview(snapshot, old, custom, oldSource,
+            compareFavorites(dao.allFavorites(), old?.identities().orEmpty(), snapshot.identities(), corrections))
     }
 
     internal suspend fun apply(preview: DatabaseImportPreview, confirmRemoval: Boolean): DatabaseImportResult =
