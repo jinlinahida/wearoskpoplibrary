@@ -75,7 +75,6 @@ import androidx.wear.compose.material3.ScrollIndicator
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
-import com.kpoplibrary.BuildConfig
 import com.kpoplibrary.R
 import com.kpoplibrary.data.AlbumCovers
 import com.kpoplibrary.data.Artist
@@ -1891,43 +1890,5 @@ fun DatabaseManagementScreen(vm: LibraryViewModel, backLabel: String, close: () 
             }
         }
         item(key = "database-back") { SettingsBackButton(backLabel, close) }
-    }
-}
-
-@Composable
-fun AboutScreen(close: () -> Unit) {
-    WearList {
-        item(key = "about-title") {
-            ListHeader { Text("关于", style = MaterialTheme.typography.titleMedium) }
-        }
-        item(key = "about-app") {
-            KPopCard(modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    Text("K-POP Library", style = MaterialTheme.typography.titleSmall, color = Color.White)
-                    Text("当前版本：${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("作者：Glorious Aster", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("开源许可：Apache 2.0", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-        item(key = "about-disclaimer") {
-            KPopCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "本应用为非官方粉丝制作的 K-pop 资料库项目。所有艺人名称、团体名称、公司名称、商标及相关资料归其各自权利方所有。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        item(key = "about-data-note") {
-            KPopCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "资料说明：艺人资料与时间线整理自公开百科及粉丝 wiki，部分内容（如 MBTI、身高、体重等）可能随本人更新或活动变化。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        item(key = "about-back") { SettingsBackButton("返回设置", close) }
     }
 }

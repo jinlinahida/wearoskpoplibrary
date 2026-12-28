@@ -90,6 +90,7 @@ private val filterChoices = listOf(null to "全部", "GIRL" to "仅女团", "BOY
 internal fun SettingsScreen(prefs: AppPreferences, groupType: String?, back: () -> Unit, open: (String) -> Unit) {
     val siTitle = stringResource(R.string.si_settings_title)
     val siSubtitle = stringResource(R.string.si_settings_subtitle)
+    val aboutTitle = stringResource(R.string.about_title)
     val scope = filterChoices.firstOrNull { it.first == groupType }?.second ?: "全部"
     WearList(state = rememberHeaderListState()) {
         item(key = "settings-title") { ListHeader { Text("设置", style = MaterialTheme.typography.titleMedium) } }
@@ -106,7 +107,7 @@ internal fun SettingsScreen(prefs: AppPreferences, groupType: String?, back: () 
         section("settings/interaction", R.drawable.ic_settings_haptics, "交互与触感", "表冠滚动与振动反馈")
         section("si_settings", R.drawable.ic_settings_si, siTitle, siSubtitle)
         section("database_management", R.drawable.ic_settings_data, "数据库管理", "导入或导出资料")
-        section("about", R.drawable.ic_settings_about, "关于应用", "版本与开源许可")
+        section("about", R.drawable.ic_settings_about, aboutTitle, "版本与开源许可")
         item(key = "settings-back") { SettingsBackButton("返回首页", back) }
     }
 }

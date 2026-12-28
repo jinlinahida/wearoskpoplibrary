@@ -6,6 +6,21 @@
     <string name="home_favorites">收藏夹</string>
     <string name="home_favorites_caption">本命与收藏</string>
     <string name="app_name">K-POP Library</string>
+    <string name="about_title">关于应用</string>
+    <string name="about_description">离线查阅团体、艺人和专辑，联网使用 SI。</string>
+    <string name="about_version">当前版本</string>
+    <string name="about_developer">开发者</string>
+    <string name="about_avatar">开发者头像</string>
+    <string name="about_developer_name" translatable="false">Glorious Aster</string>
+    <string name="about_developer_tagline" translatable="false">All for hearts2hearts</string>
+    <string name="about_disclaimer">免责声明</string>
+    <string name="about_disclaimer_body">K-POP Library 是粉丝制作的非官方资料库。SI 生成的内容可能有误，请以官方公告为准。</string>
+    <string name="about_licenses">数据与版权声明</string>
+    <string name="about_data">艺人资料和时间线整理自公开百科及粉丝 Wiki。MBTI、身高和体重等信息可能随时间变化。</string>
+    <string name="about_rights">艺人、团体和公司名称、商标、图片及相关资料的权利归各自权利人所有。</string>
+    <string name="about_code_license">应用代码采用 Apache 2.0 许可。</string>
+    <string name="about_font_license">首页问候字体采用 SIL 开源字体许可证 1.1。</string>
+    <string name="about_back">返回设置</string>
     <string name="si_settings_title">SI 设置</string>
     <string name="si_settings_subtitle">服务商、配对与用量</string>
     <string name="si_settings_empty_title">尚未配置 SI</string>

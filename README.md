@@ -30,9 +30,11 @@ Wear OS 上的 K-pop 资料库，主体功能完全离线，另提供可选的�
 | 交互与触感 | 表冠滚动、触觉反馈、振动强度预览 |
 | SI 设置 | 服务商配置、配对、用量 |
 | 数据库管理 | 导入和导出 JSON |
-| 关于应用 | 版本、项目与开源许可 |
+| 关于应用 | 应用与版本、开发者、免责声明、资料来源和开源许可 |
 
 屏幕形态默认跟随设备，升级后保留手动选过的圆屏或方屏。保持亮屏默认关闭，仅在使用应用时生效。
+
+「关于应用」的分卡布局参考 [WearOSzhouyi](https://github.com/jinlinahida/WearOSzhouyi/blob/55b6439/app/src/main/java/com/boompala/ui/AboutScreen.kt)，沿用同一开发者的头像和签名。头像随应用提供，查看时无需联网。
 
 在「首页管理 → 功能排序与显隐」中，点名称可隐藏或恢复搜索、SI 资讯、问 SI、纪念日和收藏夹。拖动右侧手柄可排序，屏幕阅读器支持「上移」和「下移」。设置入口始终保留，点「恢复默认布局」可恢复五个入口的显示和顺序。拖动使用 [Reorderable 3.1.0](https://github.com/Calvin-LL/Reorderable)（Calvin Liang，Apache 2.0）。
 
