@@ -3,6 +3,17 @@
     <string name="home_search_caption">团体、艺人或公司</string>
     <string name="home_days">纪念日</string>
     <string name="home_days_caption">艺人生日与出道日</string>
+    <string name="celebration_today">今日纪念日</string>
+    <string name="celebration_count">· %1$d</string>
+    <string name="celebration_birthdays">今日寿星</string>
+    <string name="celebration_debuts">出道纪念日</string>
+    <string name="celebration_bias">本命</string>
+    <string name="celebration_birthday">生日快乐！</string>
+    <string name="celebration_age">%1$d 岁生日快乐！</string>
+    <string name="celebration_debut">出道快乐！</string>
+    <string name="celebration_anniversary">出道 %1$d 周年快乐！</string>
+    <string name="celebration_view">去看看</string>
+    <string name="celebration_dismiss">知道了</string>
     <string name="home_favorites">收藏夹</string>
     <string name="home_favorites_caption">本命与收藏</string>
     <string name="app_name">K-POP Library</string>

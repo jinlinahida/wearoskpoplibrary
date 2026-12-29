@@ -1,7 +1,6 @@
 package com.kpoplibrary.ui
 import android.app.Application
 import android.content.Context
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -41,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -179,6 +179,7 @@ internal fun LibraryApp(
                     HierarchicalFocusCoordinator(requiresFocus = { favoriteAlert == null }) {
                         SwipeDismissableNavHost(
                             navController = nav,
+                            modifier = if (favoriteAlert == null) Modifier else Modifier.clearAndSetSemantics {},
                             state = rememberSwipeDismissableNavHostState(swipeState),
                             startDestination = "home",
                         ) {
@@ -1699,59 +1700,6 @@ fun DaysMatterScreen(vm: LibraryViewModel, nav: NavHostController) {
         }
     }
 }
-
-@Composable
-internal fun FavoriteAnniversaryDialog(
-    alert: FavoriteAlertInfo,
-    onGoToDaysMatter: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    BackHandler(onBack = onDismiss)
-    val biasSummary = remember(alert) { alert.summary(isBias = true) }
-    val favoriteSummary = remember(alert) { alert.summary(isBias = false) }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.92f))
-    ) {
-        WearList {
-            item(key = "alert-title") {
-                ListHeader {
-                    Text(
-                        text = if (biasSummary.isNotEmpty()) "♥ 本命纪念日" else "🎂 今日特别纪念",
-                        color = if (biasSummary.isNotEmpty()) ThemeColor.PINK.primary else Color.White,
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-            if (biasSummary.isNotEmpty()) {
-                item(key = "alert-bias") {
-                    KPopCard(modifier = Modifier.fillMaxWidth(), backgroundColor = ThemeColor.PINK.primaryContainer) {
-                        Text(biasSummary, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall,
-                            color = ThemeColor.PINK.onPrimaryContainer, textAlign = TextAlign.Center)
-                    }
-                }
-            }
-            if (favoriteSummary.isNotEmpty()) {
-                item(key = "alert-summary") {
-                    KPopCard(modifier = Modifier.fillMaxWidth()) {
-                        Text(favoriteSummary, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall,
-                            color = Color.White, textAlign = TextAlign.Center)
-                    }
-                }
-            }
-            item(key = "alert-confirm") {
-                NavButton("去看看", secondary = "查看今日纪念日", onClick = onGoToDaysMatter)
-            }
-            item(key = "alert-dismiss") {
-                NavButton("知道了", onClick = onDismiss)
-            }
-        }
-    }
-}
-
 
 @Composable
 internal fun LibraryStartupScreen(error: String?, retry: () -> Unit) {

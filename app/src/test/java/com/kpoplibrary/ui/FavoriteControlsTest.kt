@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -131,11 +132,17 @@ class FavoriteControlsTest {
                 FavoriteAnniversaryDialog(alert, onGoToDaysMatter = { opened++ }, onDismiss = {})
             }
         }
-        scrollTo("♥ 本命纪念日")
-        scrollTo("♥ Jiwoo 生日快乐！\n♥ aespa 出道纪念日快乐！")
-        scrollTo("今天是你收藏的 Carmen 的生日！\n今天是你收藏的 IVE 的出道纪念日！")
-        scrollTo("去看看")
-        compose.onNodeWithText("去看看").performClick()
+        compose.onNodeWithText("今日纪念日").assertIsDisplayed()
+        val actions = compose.onNodeWithText("去看看").assertIsDisplayed()
+        val position = actions.fetchSemanticsNode().boundsInRoot
+        scrollTo("Jiwoo")
+        compose.onNodeWithText("Jiwoo").assertContentDescriptionEquals("本命")
+        scrollTo("aespa")
+        compose.onNodeWithText("aespa").assertContentDescriptionEquals("本命")
+        scrollTo("Carmen")
+        scrollTo("IVE")
+        assertEquals(position, actions.assertIsDisplayed().fetchSemanticsNode().boundsInRoot)
+        actions.performClick()
         assertEquals(1, opened)
     }
 }

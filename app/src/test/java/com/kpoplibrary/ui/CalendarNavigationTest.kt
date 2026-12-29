@@ -19,6 +19,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.ViewModelProvider
 import com.kpoplibrary.data.DatabaseSeedLoader
 import com.kpoplibrary.data.LibraryDatabase
+import com.kpoplibrary.data.LibraryRepository
 import com.kpoplibrary.data.LibraryRoomTestApplication
 import com.kpoplibrary.data.LibraryStartupState
 import com.kpoplibrary.data.replaceAllDataWithSnapshot
@@ -27,6 +28,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -55,6 +57,48 @@ class CalendarNavigationTest {
             events.date == date && events.isLoaded
         }
         return vm.daysMatterState.value
+    }
+
+    @Test
+    fun favoriteBirthdayOpensTodayAndStaysDismissedOnReturn() {
+        val app = compose.activity.application
+        val dao = LibraryDatabase.get(app).libraryDao()
+        val repo = LibraryRepository(dao)
+        val factory = ViewModelProvider.AndroidViewModelFactory(app)
+        val vm = ViewModelProvider(compose.activity, factory)[LibraryViewModel::class.java]
+        val today = vm.daysMatterClock.read().date
+        val artist = DatabaseSeedLoader.loadSnapshot(app.assets).artists.first().copy(
+            name = "今日测试艺人", birthday = today.minusYears(20).toString(),
+        )
+        runBlocking {
+            dao.insertArtists(listOf(artist))
+            repo.setFavorite(artist.id, "artist", true)
+        }
+        try {
+            AppPreferences(app).apply {
+                persistHomeGreeting(false)
+                persistAnimations(false)
+                persistHapticEnabled(false)
+            }
+            vm.selectDaysMatterDate(today.minusDays(1))
+            compose.setContent { LibraryApp(vm, LibraryStartupState.Ready()) {} }
+            compose.waitUntil(15_000) {
+                compose.onAllNodes(hasText("去看看")).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(artist.name).assertIsDisplayed()
+            compose.onNodeWithText("纪念日").assertDoesNotExist()
+            compose.onNodeWithText("去看看").performTouchInput { click(center) }
+            find("今天 · 点击展开月历")
+            assertEquals(today, vm.daysMatterCalendar.value.selected)
+            assertTrue(awaitEvents(vm, today).favoriteBirthdays.any { it.id == artist.id })
+            compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+            find("纪念日")
+            compose.onNodeWithText("去看看").assertDoesNotExist()
+            assertFalse(AppPreferences(app).shouldShowAnniversaryAlert(today.toString()))
+            assertTrue(AppPreferences(app).shouldShowAnniversaryAlert(today.plusDays(1).toString()))
+        } finally {
+            runBlocking { repo.setFavorite(artist.id, "artist", false) }
+        }
     }
 
     @OptIn(ExperimentalTestApi::class)

@@ -396,13 +396,4 @@ data class FavoriteAlertInfo(
     val date: LocalDate = LocalDate.now()
 ) {
     val totalCount: Int get() = favoriteBirthdays.size + favoriteDebuts.size
-
-    fun summary(isBias: Boolean): String {
-        val artists = favoriteBirthdays.filter { it.isBias == isBias }.joinToString("、") { it.name }
-        val groups = favoriteDebuts.filter { it.isBias == isBias }.joinToString("、") { it.name }
-        return buildList {
-            if (artists.isNotEmpty()) add(if (isBias) "♥ $artists 生日快乐！" else "今天是你收藏的 $artists 的生日！")
-            if (groups.isNotEmpty()) add(if (isBias) "♥ $groups 出道纪念日快乐！" else "今天是你收藏的 $groups 的出道纪念日！")
-        }.joinToString("\n")
-    }
 }
