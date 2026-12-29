@@ -74,6 +74,7 @@ class SiNewsViewModelTest {
         var waitForBoth: CountDownLatch? = null
         var block: CountDownLatch? = null
         val cancelled = CountDownLatch(2)
+        val blockedBytesRead = CopyOnWriteArrayList<Int>()
 
         override fun newCall(request: SiHttpRequest): SiHttpCall {
             requests.add(request)
@@ -93,7 +94,11 @@ class SiNewsViewModelTest {
                         }
                         block?.let { it.await(8, TimeUnit.SECONDS) }
                     }
-                    return SiHttpResponse(status, "application/json", ByteArrayInputStream(body.toByteArray()), {})
+                    val bytes = body.toByteArray()
+                    val input = ByteArrayInputStream(bytes)
+                    return SiHttpResponse(status, "application/json", input) {
+                        if (search && block != null) blockedBytesRead.add(bytes.size - input.available())
+                    }
                 }
                 override fun cancel() {
                     cancelled.countDown()
@@ -554,9 +559,12 @@ class SiNewsViewModelTest {
         } finally {
             gate.countDown()
         }
-        withTimeout(10_000) {
-            usage.records.first { list -> list.count { it.model == model && it.status == SiUsageStatus.CANCELLED } == 2 }
+        val records = withTimeout(10_000) {
+            usage.records.first { list -> list.count { it.model == model && it.status != SiUsageStatus.STARTED } == 2 }
         }
+        assertEquals(listOf(SiUsageStatus.CANCELLED, SiUsageStatus.CANCELLED),
+            records.filter { it.model == model }.map { it.status })
+        assertEquals(listOf(0, 0), transport.blockedBytesRead)
         assertEquals(2, transport.requests.size)
         assertEquals(SiNewsUiState.Empty, vm.state.value)
         assertFalse(cache.loadToday(newsWindow)?.profileId == settings.activeProfile()!!.id)

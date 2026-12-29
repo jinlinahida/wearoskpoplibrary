@@ -137,11 +137,14 @@ internal class DeepSeekNewsSearch(private val transport: SiTransport = OkHttpSiT
             try {
                 currentCoroutineContext().ensureActive()
                 call.execute().use { response ->
+                    // 筛选切换时阻塞中的调用仍可能交回响应。只关闭它，避免解析旧筛选的结果。
+                    currentCoroutineContext().ensureActive()
                     if (response.status !in 200..299) {
                         val http = errorFromHttpResponse(response.status, response.body, apiKey)
                         throw SiError(http.code, "搜索失败（HTTP ${response.status}）")
                     }
                     val body = response.body.bufferedReader().use { it.readText() }
+                    currentCoroutineContext().ensureActive()
                     val results = JSONObject(body).getJSONArray("results")
                     var undated = false
                     var dated = 0
