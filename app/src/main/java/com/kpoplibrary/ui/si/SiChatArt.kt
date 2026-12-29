@@ -67,8 +67,8 @@ private fun Path.sparkle(x: Float, y: Float, r: Float) {
 internal enum class ChatIcon { Keyboard, More, Send, Stop, Retry, New, History, Sources, Expand, Collapse, Settings }
 
 @Composable
-internal fun ChatGlyph(icon: ChatIcon, tint: Color, modifier: Modifier = Modifier.size(20.dp)) {
-    Canvas(modifier) {
+internal fun ChatGlyph(icon: ChatIcon, tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(20.dp)) {
         scale(size.minDimension / 24f, pivot = Offset.Zero) {
             val stroke = Stroke(width = 2f, cap = StrokeCap.Round)
             fun line(x: Float, y: Float, x2: Float, y2: Float) {

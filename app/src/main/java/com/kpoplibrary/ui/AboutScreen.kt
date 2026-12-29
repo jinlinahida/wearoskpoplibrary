@@ -23,8 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -45,7 +45,7 @@ import kotlinx.coroutines.withContext
 fun AboutScreen(close: () -> Unit) {
     val round = LocalRoundMode.current
     // 原图为 1808 px。进入页面时在后台采样一次，滚动名片时无需反复读取或分配整张原图。
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     val avatar by produceState<ImageBitmap?>(null, resources) {
         value = withContext(Dispatchers.IO) {
             val options = BitmapFactory.Options().apply { inSampleSize = 8 }
