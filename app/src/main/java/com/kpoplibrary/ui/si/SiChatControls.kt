@@ -9,8 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,14 +28,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -54,16 +50,13 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import com.kpoplibrary.R
-import com.kpoplibrary.ui.AppHaptics
 import com.kpoplibrary.ui.CardBackgroundColor
 import com.kpoplibrary.ui.KPopCard
 import com.kpoplibrary.ui.KPopCardButton
 import com.kpoplibrary.ui.KPopCardDefaults
 import com.kpoplibrary.ui.LocalAnimationsEnabled
-import com.kpoplibrary.ui.LocalHapticEnabled
-import com.kpoplibrary.ui.LocalHapticIntensity
 import com.kpoplibrary.ui.SearchIcon
-import com.kpoplibrary.ui.wearPressFeedback
+import com.kpoplibrary.ui.wearClickable
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -79,20 +72,6 @@ internal class ChatArc(diameter: Dp, screenHeight: Dp, hasDraft: Boolean) {
     val inset = (screenHeight - diameter) / 2 + 1.dp
     val draftHeight = if (hasDraft) 32.dp else 0.dp
     val height = inset + target + lift + draftHeight
-}
-
-@Composable
-internal fun Modifier.chatClick(label: String? = null, onClick: () -> Unit): Modifier {
-    val interactions = remember { MutableInteractionSource() }
-    val context = LocalContext.current
-    val intensity = LocalHapticIntensity.current
-    val haptic = LocalHapticEnabled.current
-    return wearPressFeedback(interactions, enabled = LocalAnimationsEnabled.current).clickable(
-        interactionSource = interactions, indication = null, role = Role.Button, onClickLabel = label,
-    ) {
-        if (haptic) AppHaptics.click(context, intensity = intensity, enabled = true)
-        onClick()
-    }
 }
 
 @Composable
@@ -272,7 +251,7 @@ private fun ActionCircle(
             contentDescription = label
             if (!enabled) disabled()
             if (icon == ChatIcon.Stop) stateDescription = status
-        }.then(if (enabled) Modifier.chatClick { onAction(icon) } else Modifier),
+        }.then(if (enabled) Modifier.wearClickable { onAction(icon) } else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         ChatKeyFace(icon, diameter, tint, surface)

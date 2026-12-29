@@ -11,10 +11,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performRotaryScrollInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.ViewModelProvider
 import com.kpoplibrary.data.DatabaseSeedLoader
@@ -83,17 +85,19 @@ class CalendarNavigationTest {
             vm.selectDaysMatterDate(today.minusDays(1))
             compose.setContent { LibraryApp(vm, LibraryStartupState.Ready()) {} }
             compose.waitUntil(15_000) {
-                compose.onAllNodes(hasText("去看看")).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(hasText(artist.name)).fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithText(artist.name).assertIsDisplayed()
             compose.onNodeWithText("纪念日").assertDoesNotExist()
-            compose.onNodeWithText("去看看").performTouchInput { click(center) }
+            compose.onNodeWithText("查看纪念日").assertDoesNotExist()
+            compose.onRoot().performTouchInput { swipeDown() }
+            compose.onNodeWithText("查看纪念日").performTouchInput { click(center) }
             find("今天 · 点击展开月历")
             assertEquals(today, vm.daysMatterCalendar.value.selected)
             assertTrue(awaitEvents(vm, today).favoriteBirthdays.any { it.id == artist.id })
             compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
             find("纪念日")
-            compose.onNodeWithText("去看看").assertDoesNotExist()
+            compose.onNodeWithText("查看纪念日").assertDoesNotExist()
             assertFalse(AppPreferences(app).shouldShowAnniversaryAlert(today.toString()))
             assertTrue(AppPreferences(app).shouldShowAnniversaryAlert(today.plusDays(1).toString()))
         } finally {

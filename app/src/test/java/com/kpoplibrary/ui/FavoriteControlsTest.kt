@@ -11,8 +11,11 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.wear.compose.material3.AppScaffold
 import com.kpoplibrary.data.BirthdayUiModel
 import com.kpoplibrary.data.DebutUiModel
@@ -133,7 +136,9 @@ class FavoriteControlsTest {
             }
         }
         compose.onNodeWithText("今日纪念日").assertIsDisplayed()
-        val actions = compose.onNodeWithText("去看看").assertIsDisplayed()
+        compose.onNodeWithText("查看纪念日").assertDoesNotExist()
+        compose.onRoot().performTouchInput { swipeDown() }
+        val actions = compose.onNodeWithText("查看纪念日").assertIsDisplayed()
         val position = actions.fetchSemanticsNode().boundsInRoot
         scrollTo("Jiwoo")
         compose.onNodeWithText("Jiwoo").assertContentDescriptionEquals("本命")

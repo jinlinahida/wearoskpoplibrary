@@ -67,6 +67,7 @@ import com.kpoplibrary.ui.LocalAnimationsEnabled
 import com.kpoplibrary.ui.LocalHapticEnabled
 import com.kpoplibrary.ui.LocalRotaryEnabled
 import com.kpoplibrary.ui.LocalRoundMode
+import com.kpoplibrary.ui.wearClickable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -299,7 +300,7 @@ private fun ChatBubble(
     val colors = MaterialTheme.colorScheme
     val outline = if (outgoing) RoundedCornerShape(17.dp, 17.dp, 5.dp, 17.dp)
         else RoundedCornerShape(17.dp, 17.dp, 17.dp, 5.dp)
-    val action = if (onOptions == null) Modifier else Modifier.chatClick(
+    val action = if (onOptions == null) Modifier else Modifier.wearClickable(
         label = stringResource(R.string.si_chat_more), onClick = onOptions,
     )
     Box(
@@ -358,7 +359,7 @@ internal fun ChatReply(
         }
         if (onRetry != null && (reply is SiAskUiState.Failed || reply is SiAskUiState.Cancelled)) {
             Row(
-                Modifier.chatClick(onClick = onRetry).heightIn(min = 32.dp),
+                Modifier.wearClickable(onClick = onRetry).heightIn(min = 32.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 ChatGlyph(ChatIcon.Retry, MaterialTheme.colorScheme.primary, Modifier.size(15.dp))
@@ -381,7 +382,7 @@ private fun CitedAnswer(text: String, style: TextStyle, citations: List<SiCitati
     val badge = InlineTextContent(Placeholder(3.3.em, 1.25.em, PlaceholderVerticalAlign.TextCenter)) {
         Row(
             Modifier.fillMaxSize().semantics { contentDescription = label }
-                .chatClick(label = action) {
+                .wearClickable(label = action) {
                     expanded = !expanded
                     if (expanded) scope.launch {
                         withFrameNanos { }

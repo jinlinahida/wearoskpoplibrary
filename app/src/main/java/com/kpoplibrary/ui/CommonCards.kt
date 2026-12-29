@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -104,6 +105,21 @@ fun Modifier.wearPressFeedback(
     return this.graphicsLayer {
         scaleX = scale
         scaleY = scale
+    }
+}
+
+/** 无底色的文字和图标入口沿用应用按压、触感及无障碍反馈。 */
+@Composable
+internal fun Modifier.wearClickable(label: String? = null, onClick: () -> Unit): Modifier {
+    val interactions = remember { MutableInteractionSource() }
+    val context = LocalContext.current
+    val intensity = LocalHapticIntensity.current
+    val haptic = LocalHapticEnabled.current
+    return wearPressFeedback(interactions, enabled = LocalAnimationsEnabled.current).clickable(
+        interactionSource = interactions, indication = null, role = Role.Button, onClickLabel = label,
+    ) {
+        if (haptic) AppHaptics.click(context, intensity = intensity, enabled = true)
+        onClick()
     }
 }
 
