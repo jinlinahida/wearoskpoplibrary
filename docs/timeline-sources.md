@@ -1,0 +1,29 @@
+# 预置库时间线
+
+## v33 全库覆盖
+
+v33 为余下的 190 个组合和 1,205 条艺人档案补上时间线。组合的发行日期、标题和代表曲取自同库已关联的专辑记录。个人发行按专辑的艺人归属核对，成员资料用于查核出生、出道与阵容变更。已经确认出道阵容的档案显示个人出道，其余成员页以「团体动态」提供所属组合的历史背景。已知的入队和离队日期用于约束团体活动的选取。
+
+- 发行元数据可从现有目录按专辑 ID 核对。[专辑目录来源](album-catalog.md)
+- 成员公开顺序、组合前身、选拔名次和部分缺失的出生日期，可对照 [tripleS](https://kprofiles.com/triples-members-profile-and-facts/)、[LOONA](https://en.wikipedia.org/wiki/Loona)、[ZEROBASEONE](https://en.wikipedia.org/wiki/Zerobaseone)、[IZ*ONE](https://en.wikipedia.org/wiki/Iz%2AOne)、[cignature](https://kprofiles.com/cignature-members-profile/)、[EL7Z UP](https://kprofiles.com/el7z-up-members-profile/) 和 [IS:SUE](https://kprofiles.com/issue-members-profile/)。
+- 近期组合的出道与成员资料可对照 [AEN](https://kprofiles.com/aen-members-profile/)、[Splayit](https://kprofiles.com/school-band-members-profile/)、[KO1KEYZ](https://kprofiles.com/ko1keyz-members-profile/)、[A2O SOUL](https://kprofiles.com/a2o-soul-members-profile/) 和 [A2O LITE](https://kprofiles.com/a2o-lite-members-profile/)。
+- 较早的组合活动及重组可对照 [H1-KEY](https://en.wikipedia.org/wiki/H1-Key)、[Apink](https://en.wikipedia.org/wiki/Apink)、[AOA](https://en.wikipedia.org/wiki/AOA_(group))、[MOMOLAND](https://en.wikipedia.org/wiki/Momoland) 和 [fromis_9](https://en.wikipedia.org/wiki/Fromis_9)。
+
+## v32 四大社
+
+v32 按库内的 SM、YG、JYP、HYBE 及已标注的关联厂牌补齐历史，包括已解散组合、前成员和单独收录的艺人。一位艺人如果有个人、团体或分队的多个档案，事件分别关联相应档案。组合事件按活动阵容关联到相应成员。
+
+发行日期采用可确认的音源或实体发行日，并在两者容易混淆时注明。资料只明确到年或月时，沿用该精度。专辑和曲目信息也可与预置库中的 `albums` 目录互相核对。
+
+## Hearts2Hearts 和 TWICE
+
+- H2H 的出道、团综、巡演和奖项可对照 [Hearts2Hearts 中文资料](https://zh.wikipedia.org/zh-cn/Hearts2Hearts)、[演出日程和参考报道](https://en.wikipedia.org/wiki/Hearts2Hearts)。早期个人经历可对照 [KProfiles 成员档案](https://kprofiles.com/hearts2hearts-members-profile/)。
+- TWICE 的日本发行和公告可对照 [官方专辑目录](https://www.twicejapan.com/discography/) 和 [日本官网公告](https://www.twicejapan.com/news/)。榜单纪录、奖项和舞台可对照 [Billboard](https://www.billboard.com/artist/twice/)、[TWICE 活动资料](https://zh.wikipedia.org/zh-cn/TWICE)、[巡演日程](https://en.wikipedia.org/wiki/List_of_Twice_concert_tours) 和 [MISAMO](https://en.wikipedia.org/wiki/Misamo)。
+- TWICE 的个人创作、影视及主持经历可对照 [Fancy You 曲目署名](https://en.wikipedia.org/wiki/Fancy_You_(EP))、[Feel Special 曲目署名](https://en.wikipedia.org/wiki/Feel_Special)、[Dahyun 活动资料](https://en.wikipedia.org/wiki/Dahyun) 和 [Jeongyeon 活动资料](https://en.wikipedia.org/wiki/Jeongyeon)。
+
+## 其他组合与艺人
+
+- SM 及相关档案可对照 [aespa](https://en.wikipedia.org/wiki/Aespa)、[Red Velvet](https://en.wikipedia.org/wiki/Red_Velvet_(group))、[少女时代](https://en.wikipedia.org/wiki/Girls%27_Generation)、[EXO](https://en.wikipedia.org/wiki/Exo)、[Super Junior](https://en.wikipedia.org/wiki/Super_Junior)、[SHINee](https://en.wikipedia.org/wiki/Shinee)、[TVXQ!](https://en.wikipedia.org/wiki/TVXQ)、[NCT](https://en.wikipedia.org/wiki/NCT_(group))、[NCT 127](https://en.wikipedia.org/wiki/NCT_127)、[NCT DREAM](https://en.wikipedia.org/wiki/NCT_Dream)、[WayV](https://en.wikipedia.org/wiki/WayV)、[NCT WISH](https://en.wikipedia.org/wiki/NCT_Wish)、[RIIZE](https://en.wikipedia.org/wiki/Riize)、[Billlie](https://en.wikipedia.org/wiki/Billlie)、[f(x)](https://en.wikipedia.org/wiki/F(x)_(group))、[S.E.S.](https://en.wikipedia.org/wiki/S.E.S._(group))、[H.O.T.](https://en.wikipedia.org/wiki/H.O.T.) 和 [Shinhwa](https://en.wikipedia.org/wiki/Shinhwa)。
+- YG 的发行可对照 [BLACKPINK 官方专辑目录](https://ygfamily.com/en/artists/blackpink/discography) 和 [BABYMONSTER 官方专辑目录](https://ygfamily.com/en/artists/babymonster/discography)。公开活动和成员变动可对照 [BLACKPINK](https://zh.wikipedia.org/zh-cn/BLACKPINK)、[BABYMONSTER](https://zh.wikipedia.org/zh-cn/BABYMONSTER)、[BIGBANG](https://en.wikipedia.org/wiki/BigBang_(South_Korean_band))、[WINNER](https://zh.wikipedia.org/zh-cn/WINNER)、[TREASURE](https://zh.wikipedia.org/zh-cn/TREASURE_(%E7%B5%84%E5%90%88))、[AKMU](https://zh.wikipedia.org/zh-cn/AKMU)、[2NE1](https://zh.wikipedia.org/zh-cn/2NE1)、[1TYM](https://en.wikipedia.org/wiki/1TYM) 和 [iKON](https://zh.wikipedia.org/zh-cn/IKON)。
+- JYP 及相关档案可对照 [ITZY](https://en.wikipedia.org/wiki/Itzy)、[NMIXX](https://en.wikipedia.org/wiki/Nmixx)、[NiziU](https://en.wikipedia.org/wiki/NiziU)、[2PM](https://en.wikipedia.org/wiki/2PM)、[DAY6](https://en.wikipedia.org/wiki/Day6)、[Stray Kids](https://en.wikipedia.org/wiki/Stray_Kids)、[Xdinary Heroes](https://en.wikipedia.org/wiki/Xdinary_Heroes)、[NEXZ](https://en.wikipedia.org/wiki/Nexz)、[VCHA / GIRLSET](https://en.wikipedia.org/wiki/Girlset)、[KickFlip](https://en.wikipedia.org/wiki/KickFlip)、[BOY STORY](https://en.wikipedia.org/wiki/Boy_Story)、[Wonder Girls](https://en.wikipedia.org/wiki/Wonder_Girls)、[Miss A](https://en.wikipedia.org/wiki/Miss_A)、[g.o.d](https://en.wikipedia.org/wiki/G.o.d_(South_Korean_band))、[2AM](https://en.wikipedia.org/wiki/2AM_(band))、[GOT7](https://en.wikipedia.org/wiki/Got7)、[OURBIRTHDAY](https://kprofiles.com/ourbirthday-members-profile/) 和 [J.Y. Park](https://en.wikipedia.org/wiki/Park_Jin-young)。
+- HYBE 及相关档案可对照 [LE SSERAFIM](https://en.wikipedia.org/wiki/Le_Sserafim)、[ILLIT](https://en.wikipedia.org/wiki/Illit)、[KATSEYE](https://en.wikipedia.org/wiki/Katseye)、[NewJeans](https://en.wikipedia.org/wiki/NewJeans)、[BTS](https://en.wikipedia.org/wiki/BTS)、[SEVENTEEN](https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band))、[TXT](https://en.wikipedia.org/wiki/Tomorrow_X_Together)、[ENHYPEN](https://en.wikipedia.org/wiki/Enhypen)、[BOYNEXTDOOR](https://en.wikipedia.org/wiki/BoyNextDoor)、[TWS](https://en.wikipedia.org/wiki/TWS_(group))、[&TEAM](https://en.wikipedia.org/wiki/%26Team)、[CORTIS](https://en.wikipedia.org/wiki/Cortis)、[aoen](https://en.wikipedia.org/wiki/Aoen)、[TUIDE](https://en.wikipedia.org/wiki/Tuide)、[GFRIEND](https://en.wikipedia.org/wiki/GFriend)、[After School](https://en.wikipedia.org/wiki/After_School_(group))、[GLAM](https://en.wikipedia.org/wiki/Glam_(group))、[PRISTIN](https://en.wikipedia.org/wiki/Pristin)、[NU’EST](https://en.wikipedia.org/wiki/NU%27EST) 和 [ZICO](https://en.wikipedia.org/wiki/Zico_(rapper))。

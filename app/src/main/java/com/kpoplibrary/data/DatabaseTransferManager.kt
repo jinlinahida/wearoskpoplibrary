@@ -680,7 +680,7 @@ class DatabaseTransferManager(
                     if (count < 0) break
                     result.append(buffer, 0, count)
                     if (result.length > MAX_JSON_CHARS) {
-                        throw DatabaseImportException("文件超过 5 MB 限制")
+                        throw DatabaseImportException("文件正文超过 ${MAX_JSON_CHARS / 10_000} 万字符限制")
                     }
                 }
                 result.toString()
@@ -793,7 +793,7 @@ class DatabaseTransferManager(
         }
 
     companion object {
-        private const val MAX_JSON_CHARS = 5_000_000
+        internal const val MAX_JSON_CHARS = 8_000_000
     }
 }
 
