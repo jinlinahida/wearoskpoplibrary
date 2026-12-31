@@ -1,6 +1,7 @@
 package com.kpoplibrary.data
 
 import android.app.Application
+import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.first
@@ -17,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -241,6 +243,76 @@ class LibraryReliabilityRoomTest {
         assertEquals(DatabaseImportResult.Applied, manager.apply(update, false))
         assertEquals(1L, dao.allFavorites().single().targetId)
         assertEquals(LibrarySource(custom = false), dao.librarySource())
+    }
+
+    @Test
+    fun version31BundledUpgradeAddsTimelinesAndKeepsFavorites() = runBlocking {
+        val bundled = DatabaseSeedLoader.loadSnapshot(app.assets)
+        val original = bundled.copy(
+            databaseInfo = bundled.databaseInfo.copy(databaseVersion = 31),
+            timelineEvents = bundled.timelineEvents.filter {
+                (it.ownerType == "GROUP" && it.ownerId in setOf(1L, 4L)) ||
+                    (it.ownerType == "ARTIST" && it.ownerId in setOf(1L, 13L))
+            }.filter { it.category == "出道" }
+        )
+        install(original)
+        dao.saveLibrarySource(LibrarySource(custom = false))
+        dao.insertFavorite(Favorite(targetId = 9, targetType = "artist", createdTime = 10, isBias = true))
+        val favoritesBefore = dao.allFavorites()
+        val repo = LibraryRepository(dao)
+        assertTrue(repo.timelineEvents("ARTIST", 9).first().isEmpty())
+
+        assertNull(manager.syncBundledSeedIfNeeded())
+        assertEquals(bundled.databaseInfo, dao.databaseInfoValue())
+        assertEquals(favoritesBefore, dao.allFavorites())
+        for ((type, id) in listOf("GROUP" to 1L, "GROUP" to 4L, "GROUP" to 3L, "ARTIST" to 9L)) {
+            val expected = bundled.timelineEvents.filter { it.ownerType == type && it.ownerId == id }
+            val stored = repo.timelineEvents(type, id).first().map { it.copy(id = 0) }
+            assertTrue(expected.isNotEmpty())
+            assertEquals(expected, stored)
+        }
+    }
+
+    @Test
+    fun version32UpgradePopulatesFormerlyEmptyProfiles() = runBlocking {
+        val bundled = DatabaseSeedLoader.loadSnapshot(app.assets)
+        val artistId = 45L
+        val groupId = 9L
+        val original = bundled.copy(
+            databaseInfo = bundled.databaseInfo.copy(databaseVersion = 32),
+            timelineEvents = bundled.timelineEvents.filterNot {
+                (it.ownerType == "ARTIST" && it.ownerId == artistId) ||
+                    (it.ownerType == "GROUP" && it.ownerId == groupId)
+            },
+        )
+        install(original)
+        dao.saveLibrarySource(LibrarySource(custom = false))
+        dao.insertFavorite(Favorite(targetId = artistId, targetType = "artist", createdTime = 10, isBias = true))
+        val favoritesBefore = dao.allFavorites()
+        assertTrue(dao.timelineEvents("ARTIST", artistId).first().isEmpty())
+        assertTrue(dao.timelineEvents("GROUP", groupId).first().isEmpty())
+
+        assertNull(manager.syncBundledSeedIfNeeded())
+        assertEquals(bundled.databaseInfo, dao.databaseInfoValue())
+        assertEquals(favoritesBefore, dao.allFavorites())
+        assertEquals(bundled.timelineEvents.size, dao.allTimelineEvents().size)
+        assertTrue(dao.timelineEvents("ARTIST", artistId).first().any { it.category == "个人作品" })
+        assertTrue(dao.timelineEvents("GROUP", groupId).first().any { it.category == "巡演" })
+    }
+
+    @Test
+    fun expandedBundledJsonFitsFileImportLimit() = runBlocking {
+        val file = File.createTempFile("bundled-kpop-", ".json", app.cacheDir)
+        try {
+            app.assets.open("kpop_data.json").use { input ->
+                file.outputStream().use { output -> input.copyTo(output) }
+            }
+            val snapshot = manager.readAndValidate(Uri.fromFile(file))
+            assertEquals(DatabaseSeedLoader.version(app.assets), snapshot.databaseInfo.databaseVersion)
+            assertTrue(snapshot.timelineEvents.count { it.ownerType == "ARTIST" } >= snapshot.artists.size)
+        } finally {
+            file.delete()
+        }
     }
 
     @Test

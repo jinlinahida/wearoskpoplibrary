@@ -31,6 +31,7 @@ class DatabaseSnapshotValidatorTest {
             if (it.exists()) it else java.io.File("app/src/main/assets/kpop_data.json")
         }
         val jsonText = file.readText()
+        assertTrue("The seed must fit the import limit", jsonText.length <= DatabaseTransferManager.MAX_JSON_CHARS)
         val snapshot = DatabaseJsonCodec.decode(jsonText)
         DatabaseSnapshotValidator.validate(snapshot)
 
@@ -68,15 +69,14 @@ class DatabaseSnapshotValidatorTest {
         assertEquals(6, heartsAlbums.single { it.title == "Lemon Tang" }.tracks.size)
 
         val encoded = DatabaseJsonCodec.encode(snapshot)
-        assertTrue("The bundled export must fit the import limit", encoded.length <= 5_000_000)
+        assertTrue("The bundled export must fit the import limit", encoded.length <= DatabaseTransferManager.MAX_JSON_CHARS)
         val roundTrip = DatabaseJsonCodec.decode(encoded)
         assertEquals(snapshot.albums, roundTrip.albums)
         assertEquals(snapshot.companies.size, roundTrip.companies.size)
         assertEquals(snapshot.groups, roundTrip.groups)
         assertEquals(snapshot.artists, roundTrip.artists)
         assertEquals(snapshot.artistAliases.size, roundTrip.artistAliases.size)
-        assertTrue(snapshot.timelineEvents.isNotEmpty())
-        assertEquals(snapshot.timelineEvents.size, roundTrip.timelineEvents.size)
+        assertEquals(snapshot.timelineEvents, roundTrip.timelineEvents)
         val nayeon = snapshot.artists.single { it.id == 13L }
         assertEquals("Im Na-yeon (임나연)", nayeon.birthName)
         assertEquals(nayeon.birthName, roundTrip.artists.single { it.id == 13L }.birthName)
@@ -106,6 +106,65 @@ class DatabaseSnapshotValidatorTest {
         assertTrue(snapshot.artistTags.isNotEmpty())
         assertTrue(snapshot.artistAliases.isNotEmpty())
         assertTrue(snapshot.artistAliases.all { it.id == 0L })
+    }
+
+    @Test
+    fun bigFourProfilesHaveGroupAndIndividualMilestones() {
+        val file = java.io.File("src/main/assets/kpop_data.json").let {
+            if (it.exists()) it else java.io.File("app/src/main/assets/kpop_data.json")
+        }
+        val snapshot = file.inputStream().use { DatabaseSeedLoader.loadSnapshot(it) }
+        val companyIds = setOf(1L, 2L, 3L, 4L, 17L, 21L, 44L, 82L, 91L, 132L)
+        val groups = snapshot.groups.filter { it.companyId in companyIds }
+        val groupIds = groups.map { it.id }.toSet()
+        val artists = snapshot.artists.filter { it.groupId in groupIds || it.companyId in companyIds }
+        val eventsByOwner = snapshot.timelineEvents.groupBy { it.ownerType to it.ownerId }
+
+        groups.forEach { group ->
+            val timeline = eventsByOwner["GROUP" to group.id].orEmpty()
+            assertTrue("Missing milestones for ${group.name}", timeline.size >= 3)
+        }
+        artists.forEach { artist ->
+            val groupTitles = artist.groupId?.let { eventsByOwner["GROUP" to it] }
+                .orEmpty().map { it.title }.toSet()
+            assertTrue(
+                "Missing individual milestones for ${artist.name} (${artist.id})",
+                eventsByOwner["ARTIST" to artist.id].orEmpty().any { it.title !in groupTitles },
+            )
+        }
+        assertTrue(eventsByOwner.getValue("GROUP" to 1L).any { it.title.contains("Chat Hearts2Hearts") })
+        assertTrue(eventsByOwner.getValue("GROUP" to 4L).any { it.title.contains("Lollapalooza") })
+        assertTrue(eventsByOwner.getValue("ARTIST" to 15L).any { it.title.contains("MOVE LIKE THAT") })
+        assertTrue(eventsByOwner.getValue("ARTIST" to 90L).none { it.sortKey == 20231127 })
+        assertTrue(eventsByOwner.getValue("ARTIST" to 1312L).none { it.title.contains("《Take Off》") })
+    }
+
+    @Test
+    fun bundledTimelinesCoverEveryProfile() {
+        val file = java.io.File("src/main/assets/kpop_data.json").let {
+            if (it.exists()) it else java.io.File("app/src/main/assets/kpop_data.json")
+        }
+        val snapshot = file.inputStream().use { DatabaseSeedLoader.loadSnapshot(it) }
+        val events = snapshot.timelineEvents
+        val timelines = events.groupBy { it.ownerType to it.ownerId }
+        assertEquals(
+            snapshot.artists.map { "ARTIST" to it.id }.toSet() +
+                snapshot.groups.map { "GROUP" to it.id },
+            timelines.keys,
+        )
+        assertEquals(events.size, events.distinctBy {
+            Triple(it.ownerType to it.ownerId, it.sortKey, it.title)
+        }.size)
+        assertTrue(timelines.values.all { it.size >= 2 })
+        assertTrue(timelines.getValue("ARTIST" to 576L).any {
+            it.category == "成员变动" && it.sortKey == 20221125
+        })
+        assertTrue(timelines.getValue("ARTIST" to 852L).any {
+            it.category == "出道" && it.sortKey == 20240619
+        })
+        assertTrue(timelines.getValue("ARTIST" to 657L).none {
+            it.category == "出道" && it.sortKey == 20200204
+        })
     }
 
     @Test
