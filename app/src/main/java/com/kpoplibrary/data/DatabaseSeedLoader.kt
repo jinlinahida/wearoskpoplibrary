@@ -1,6 +1,7 @@
 package com.kpoplibrary.data
 
 import android.content.res.AssetManager
+import android.util.JsonReader
 import org.json.JSONObject
 
 data class DatabaseSeed(
@@ -11,10 +12,24 @@ data class DatabaseSeed(
     val artistAliases: List<ArtistAlias>,
     val artistTagNames: Map<Long, List<String>>,
     val legacyTags: List<Tag>,
-    val legacyArtistTags: List<ArtistTag>
+    val legacyArtistTags: List<ArtistTag>,
+    val timelineEvents: List<TimelineEvent> = emptyList(),
+    val albums: List<AlbumEntry>,
 )
 
 object DatabaseSeedLoader {
+    /** 日常启动仅读取版本号，避免重复解析整个曲库。 */
+    fun version(assets: AssetManager, fileName: String = "kpop_data.json"): Int {
+        JsonReader(assets.open(fileName).bufferedReader()).use { reader ->
+            reader.beginObject()
+            while (reader.hasNext()) {
+                if (reader.nextName() == "databaseVersion") return reader.nextInt()
+                reader.skipValue()
+            }
+            throw DatabaseImportException("预置库缺少 databaseVersion")
+        }
+    }
+
     fun loadSnapshot(assets: AssetManager, fileName: String = "kpop_data.json"): DatabaseSnapshot {
         return assets.open(fileName).use { loadSnapshot(it) }
     }
@@ -52,11 +67,15 @@ object DatabaseSeedLoader {
                     generationIntl = item.optString("generationIntl")
                         .takeIf { it.isNotBlank() }
                         ?: deriveIntlGeneration(item.optString("debutDate")),
-                    representativeWorks = item.optString("representativeWorks"),
+                    representativeWorks = DatabaseJsonCodec.readWorks(item, "Group[$index]"),
                     description = item.optString("description"),
                     careerStatus = item.optString("careerStatus", "ACTIVE"),
                     statusDate = item.nullableString("statusDate"),
-                    statusNote = item.nullableString("statusNote")
+                    statusNote = item.nullableString("statusNote"),
+                    fandomName1 = item.nullableString("fandomName1"),
+                    fandomName2 = item.nullableString("fandomName2"),
+                    fandomName3 = item.nullableString("fandomName3"),
+                    fandomName4 = item.nullableString("fandomName4")
                 )
             }
         }
@@ -91,7 +110,7 @@ object DatabaseSeedLoader {
                     debutDate = item.optString("debutDate"),
                     groupId = if (item.isNull("groupId")) null else item.getLong("groupId"),
                     companyId = item.getLong("companyId"),
-                    representativeWorks = item.optString("representativeWorks"),
+                    representativeWorks = DatabaseJsonCodec.readWorks(item, "Artist[$index]"),
                     description = item.optString("description"),
                     chineseName = item.nullableString("chineseName"),
                     nationality = item.nullableString("nationality"),
@@ -106,10 +125,37 @@ object DatabaseSeedLoader {
                     lifeStatus = item.optString("lifeStatus", "ALIVE"),
                     statusDate = item.nullableString("statusDate"),
                     statusNote = item.nullableString("statusNote"),
-                    sourceUrl = item.nullableString("sourceUrl")
+                    sourceUrl = item.nullableString("sourceUrl"),
+                    fandomName1 = item.nullableString("fandomName1"),
+                    fandomName2 = item.nullableString("fandomName2"),
+                    fandomName3 = item.nullableString("fandomName3"),
+                    fandomName4 = item.nullableString("fandomName4"),
+                    birthName = item.nullableString("birthName"),
+                    zodiac = item.nullableString("zodiac"),
+                    chineseZodiac = item.nullableString("chineseZodiac"),
+                    height = item.nullableString("height"),
+                    weight = item.nullableString("weight"),
+                    bloodType = item.nullableString("bloodType"),
+                    favoriteFruit = item.nullableString("favoriteFruit"),
+                    favoriteSnack = item.nullableString("favoriteSnack")
                 )
             }
         }
+        val timelineEvents = root.optJSONArray("timelineEvents")?.let { array ->
+            List(array.length()) { index ->
+                val item = array.getJSONObject(index)
+                TimelineEvent(
+                    id = 0,
+                    ownerType = item.getString("ownerType"),
+                    ownerId = item.getLong("ownerId"),
+                    dateText = item.getString("dateText"),
+                    sortKey = item.getInt("sortKey"),
+                    title = item.getString("title"),
+                    description = item.optString("description"),
+                    category = item.optString("category")
+                )
+            }
+        } ?: emptyList()
         val artistAliases = root.optJSONArray("artistAliases")?.let { array ->
             List(array.length()) { index ->
                 val item = array.getJSONObject(index)
@@ -137,7 +183,9 @@ object DatabaseSeedLoader {
             artistAliases = artistAliases,
             artistTagNames = artistTagNames,
             legacyTags = legacyTags,
-            legacyArtistTags = legacyArtistTags
+            legacyArtistTags = legacyArtistTags,
+            timelineEvents = timelineEvents,
+            albums = DatabaseJsonCodec.readAlbums(root),
         )
     }
 

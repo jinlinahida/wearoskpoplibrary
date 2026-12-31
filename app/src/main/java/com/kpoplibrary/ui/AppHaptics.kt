@@ -68,8 +68,8 @@ object AppHaptics {
 
     private fun vibrateEffect(v: Vibrator, effect: VibrationEffect) {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                Api30HapticsHelper.vibrateWithTouchAttributes(v, effect)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Api33HapticsHelper.vibrateWithTouchAttributes(v, effect)
             } else {
                 v.vibrate(effect)
             }
@@ -84,8 +84,8 @@ object AppHaptics {
 
     private fun vibratePhysical(v: Vibrator, effect: VibrationEffect) {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                Api30HapticsHelper.vibrateWithPhysicalAttributes(v, effect)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Api33HapticsHelper.vibrateWithPhysicalAttributes(v, effect)
             } else {
                 v.vibrate(effect)
             }
@@ -98,8 +98,9 @@ object AppHaptics {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
-    private object Api30HapticsHelper {
+    // VibrationAttributes 在 API 30 已存在，接收它的公开 vibrate 重载要到 API 33 才可用。
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private object Api33HapticsHelper {
         private val touchAttributes: VibrationAttributes by lazy {
             VibrationAttributes.Builder()
                 .setUsage(VibrationAttributes.USAGE_TOUCH)
@@ -107,13 +108,9 @@ object AppHaptics {
         }
 
         private val physicalAttributes: VibrationAttributes by lazy {
-            val builder = VibrationAttributes.Builder()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                builder.setUsage(VibrationAttributes.USAGE_PHYSICAL_EMULATION)
-            } else {
-                builder.setUsage(VibrationAttributes.USAGE_TOUCH)
-            }
-            builder.build()
+            VibrationAttributes.Builder()
+                .setUsage(VibrationAttributes.USAGE_PHYSICAL_EMULATION)
+                .build()
         }
 
         fun vibrateWithTouchAttributes(v: Vibrator, effect: VibrationEffect) {

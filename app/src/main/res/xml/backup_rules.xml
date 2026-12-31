@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  只备份用户资料库与显示设置；SI 配置、用量、问答历史与资讯缓存
+  不随云备份或换机迁移，恢复后按“需要重新配对”处理。
+-->
+<full-backup-content>
+    <exclude domain="file" path="datastore/si_settings.preferences_pb" />
+    <exclude domain="file" path="datastore/si_usage.preferences_pb" />
+    <exclude domain="file" path="datastore/si_news.preferences_pb" />
+    <exclude domain="file" path="datastore/si_chat_history.preferences_pb" />
+</full-backup-content>
