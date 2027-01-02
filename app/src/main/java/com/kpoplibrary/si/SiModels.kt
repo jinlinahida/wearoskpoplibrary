@@ -7,6 +7,9 @@ enum class SiProviderId(val id: String) {
     CLAUDE("claude"),
     OPENAI("openai"),
     GEMINI("gemini"),
+    MOONSHOT("moonshot"),
+    DASHSCOPE("dashscope"),
+    OPENROUTER("openrouter"),
     CUSTOM("custom");
 
     companion object {

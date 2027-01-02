@@ -142,6 +142,37 @@ class SiAskViewModelTest {
     }
 
     @Test
+    fun `search is opt in for one message and retry keeps the original mode`() = runBlocking {
+        settings.saveTestProfile()
+        val transport = FakeSiTransport().apply {
+            repeat(4) { enqueue(body = sseTextBody("ANSWER")) }
+        }
+        val vm = SiAskViewModel(app, null, runner(transport), historyStore = archive) { null }
+
+        vm.updateQuestion("你好，聊聊天吧")
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertFalse(JSONObject(transport.requests[0].body).has("tools"))
+
+        vm.updateQuestion("最近有什么新歌？")
+        vm.toggleSearch()
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertTrue(JSONObject(transport.requests[1].body).has("tools"))
+        assertFalse(vm.searchEnabled.value)
+
+        vm.updateQuestion("谢谢")
+        vm.retry()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertTrue(JSONObject(transport.requests[2].body).has("tools"))
+        assertEquals("谢谢", vm.question.value)
+
+        vm.submit()
+        awaitState(vm.state) { it is SiAskUiState.Completed }
+        assertFalse(JSONObject(transport.requests[3].body).has("tools"))
+    }
+
+    @Test
     fun `regenerating restores the original bounded context and keeps the next draft`() = runBlocking {
         settings.saveTestProfile()
         val transport = FakeSiTransport().apply {

@@ -47,25 +47,28 @@ fun WearTextField(
     imeAction: ImeAction = ImeAction.Search,
     onSubmit: () -> Unit = {},
     leadingIcon: (@Composable () -> Unit)? = null,
+    useGlassSurface: Boolean = false,
 ) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    val shape = RoundedCornerShape(24.dp)
+    val surface = if (useGlassSurface) {
+        Modifier.border(KPopCardDefaults.borderStroke, shape).background(CardBackgroundColor)
+    } else {
+        Modifier.background(Color(0xFF242424)).border(
+            width = 0.8.dp,
+            brush = Brush.horizontalGradient(
+                listOf(LocalThemeColor.current.primary.copy(alpha = 0.6f), Color(0xFF444444)),
+            ),
+            shape = shape,
+        )
+    }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFF242424))
-            .border(
-                width = 0.8.dp,
-                brush = Brush.horizontalGradient(
-                    listOf(
-                        LocalThemeColor.current.primary.copy(alpha = 0.6f),
-                        Color(0xFF444444)
-                    )
-                ),
-                shape = RoundedCornerShape(24.dp)
-            )
+            .clip(shape)
+            .then(surface)
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }

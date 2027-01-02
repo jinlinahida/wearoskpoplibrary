@@ -82,6 +82,7 @@ internal fun SiChatScreen(
 ) {
     val turns by vm.chatTurns.collectAsStateWithLifecycle()
     val draft by vm.question.collectAsStateWithLifecycle()
+    val searchEnabled by vm.searchEnabled.collectAsStateWithLifecycle()
     val lastId = turns.lastOrNull()?.id
     val busy = state is SiAskUiState.Asking || state is SiAskUiState.Streaming
     var options by remember(lastId) { mutableStateOf(false) }
@@ -200,6 +201,8 @@ internal fun SiChatScreen(
                 arc = arc,
                 onChange = vm::updateQuestion,
                 onSend = vm::submit,
+                searchEnabled = searchEnabled.takeIf { searchSupported && draft.isNotBlank() && !busy },
+                onToggleSearch = vm::toggleSearch,
                 onStop = vm::stop,
                 onOptions = { if (turns.isEmpty()) openSiSettings() else options = true },
                 onHistory = openHistory,

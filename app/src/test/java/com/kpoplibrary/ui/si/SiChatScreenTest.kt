@@ -6,7 +6,10 @@ import android.graphics.Color
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -188,6 +191,27 @@ class SiChatScreenTest {
         compose.onNode(hasSetTextAction()).performTextReplacement("   ")
         compose.onNodeWithContentDescription("发送").assertIsNotEnabled()
         assertEquals(0, transport.requestCount)
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w160dp-h160dp-round-xhdpi")
+    fun roundChatShowsPerMessageSearchBesideTheDraft() {
+        val transport = FakeSiTransport().apply { enqueue(body = sseTextBody("可以。")) }
+        val vm = openChat(fakeSiClient(transport))
+        val search = compose.onNodeWithContentDescription("联网搜索")
+        val input = compose.onNode(hasSetTextAction())
+        search.assertDoesNotExist()
+
+        input.performTextReplacement("最近有什么新歌？")
+        search.assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "关闭"))
+        search.performClick()
+        search.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "开启"))
+        compose.onNodeWithContentDescription("发送").performClick()
+        awaitReply(vm)
+
+        input.performTextReplacement("谢谢")
+        search.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "关闭"))
+        compose.onNodeWithContentDescription("对话选项").assertIsDisplayed()
     }
 
     @Test

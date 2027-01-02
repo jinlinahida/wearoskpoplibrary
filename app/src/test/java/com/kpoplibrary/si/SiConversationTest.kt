@@ -3,6 +3,7 @@ package com.kpoplibrary.si
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -73,6 +74,20 @@ class SiConversationTest {
         assertEquals(1, history.size)
         assertEquals(null, history.single().nativeState)
         assertEquals("A", history.single().answer)
+    }
+
+    @Test
+    fun `a plain follow up retains the previous search answer without its tool state`() {
+        val native = SiNativeState(profile.protocol, profileId, """[{"type":"server_tool_use"}]""")
+        val searched = turn("查消息", "有一张新专辑", native).copy(searchEnabled = true)
+        val ordinary = turn("聊聊吧", "你好", native)
+        val current = conversation.withTurn(searched).withTurn(ordinary)
+
+        val history = current.historyFor(profile, conversation.model)
+        assertEquals(searched.answer, history.first().answer)
+        assertNull(history.first().nativeState)
+        assertEquals(native, history.last().nativeState)
+        assertEquals(native, current.historyFor(profile, conversation.model, enableSearch = true).first().nativeState)
     }
 
     @Test

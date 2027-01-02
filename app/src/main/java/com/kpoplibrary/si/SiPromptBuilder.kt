@@ -96,22 +96,24 @@ object SiPromptBuilder {
         return system to prompt
     }
 
-    private const val BASE_CHAT_PROMPT =
-        "你是 K-pop 资讯助手。请用简体中文回答，优先使用搜索结果核实信息，无法确认时说明不确定，不得编造。"
-
-    const val CHAT_SYSTEM_PROMPT = BASE_CHAT_PROMPT +
+    const val CHAT_SYSTEM_PROMPT =
+        "你是 Wearfinder 的对话助手 SI，擅长 K-pop，也可以和用户日常聊天。请用简体中文自然回应，无法确认的事实不要编造。" +
         "结合前面的对话理解指代和省略的内容，追问时直接回答新问题，不重复整段上文。指代不清时先简短问清楚。" +
-        "在手表上阅读，先说结论，用简短的纯文本段落。"
+        "回答会显示在手表上，请使用简短的纯文本段落。"
 
-    const val LOCAL_DATA_DISCLAIMER = "以下为本地资料，可能不完整或过时，请以搜索结果为准。"
+    const val LOCAL_DATA_DISCLAIMER = "以下为本地资料，可能不完整或过时。"
 
     fun testConnection(): Pair<String, String> = TEST_SYSTEM_PROMPT to TEST_USER_PROMPT
 
-    fun chat(question: String, artistContext: String? = null): Pair<String, String> {
-        val system = if (artistContext.isNullOrBlank()) {
-            CHAT_SYSTEM_PROMPT
-        } else {
-            "$BASE_CHAT_PROMPT\n$LOCAL_DATA_DISCLAIMER\n$artistContext"
+    fun chat(question: String, artistContext: String? = null, enableSearch: Boolean = false): Pair<String, String> {
+        val system = buildString {
+            append(CHAT_SYSTEM_PROMPT)
+            if (enableSearch) {
+                append("\n本轮已开启联网搜索。需要最新消息或核对事实时使用搜索，并根据来源作答。")
+            }
+            if (!artistContext.isNullOrBlank()) {
+                append("\n$LOCAL_DATA_DISCLAIMER\n$artistContext")
+            }
         }
         return system to question
     }

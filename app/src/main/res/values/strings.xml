@@ -165,6 +165,10 @@
     <string name="si_ask_provider_changed">已切换服务商，已开始新对话</string>
     <string name="si_ask_dismiss">知道了</string>
     <string name="si_ask_no_search">当前服务商不支持联网搜索</string>
+    <string name="si_search">联网搜索</string>
+    <string name="si_search_on">开启</string>
+    <string name="si_search_off">关闭</string>
+    <string name="si_search_mode">联网搜索：%1$s</string>
     <string name="si_chat_follow_up">继续提问</string>
     <string name="si_chat_more">对话选项</string>
     <string name="si_chat_offline">不支持联网搜索</string>

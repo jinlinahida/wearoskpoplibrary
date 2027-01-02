@@ -24,6 +24,15 @@ object SiProviderPresets {
             usesNativeState = false,
         ),
         SiProviderPreset(
+            providerId = SiProviderId.MOONSHOT,
+            displayName = "Kimi（Moonshot）",
+            defaultBaseUrl = "https://api.moonshot.cn/v1",
+            protocol = SiProtocol.OPENAI_CHAT,
+            defaultModel = "kimi-k3.2-flash",
+            supportsSearch = false,
+            usesNativeState = true,
+        ),
+        SiProviderPreset(
             providerId = SiProviderId.CLAUDE,
             displayName = "Claude",
             defaultBaseUrl = "https://api.anthropic.com",
@@ -49,6 +58,22 @@ object SiProviderPresets {
             defaultModel = "gemini-3.6-flash",
             supportsSearch = true,
             usesNativeState = true,
+        ),
+        SiProviderPreset(
+            providerId = SiProviderId.DASHSCOPE,
+            displayName = "阿里云百炼（Qwen）",
+            defaultBaseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            protocol = SiProtocol.OPENAI_CHAT,
+            defaultModel = "qwen-plus",
+            supportsSearch = false,
+        ),
+        SiProviderPreset(
+            providerId = SiProviderId.OPENROUTER,
+            displayName = "OpenRouter",
+            defaultBaseUrl = "https://openrouter.ai/api/v1",
+            protocol = SiProtocol.OPENAI_CHAT,
+            defaultModel = "openrouter/auto",
+            supportsSearch = false,
         ),
         SiProviderPreset(
             providerId = SiProviderId.CUSTOM,

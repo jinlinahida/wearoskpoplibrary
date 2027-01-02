@@ -19,6 +19,7 @@ data class SiTurn(
     val answer: String,
     val citations: List<SiCitation> = emptyList(),
     val nativeState: SiNativeState? = null,
+    val searchEnabled: Boolean = false,
 )
 
 /**
@@ -44,12 +45,13 @@ data class SiConversation(
     fun matches(profile: SiProfile, model: String): Boolean =
         profileId == profile.id && protocol == profile.protocol && this.model == model
 
-    /** 返回可发送的历史；原生状态缺失或与当前配置不匹配时退化为纯文本轮次。 */
-    fun historyFor(profile: SiProfile, model: String): List<SiTurn> {
+    /** 关闭搜索时只回传搜索轮次的文字，避免重放依赖工具定义的原生调用。 */
+    fun historyFor(profile: SiProfile, model: String, enableSearch: Boolean = false): List<SiTurn> {
         if (!matches(profile, model)) return emptyList()
         return turns.map { turn ->
             val native = turn.nativeState
-            if (native != null && (native.protocol != protocol || native.profileId != profileId)) {
+            val searchToolsAllowed = enableSearch || !turn.searchEnabled
+            if (native != null && (!searchToolsAllowed || native.protocol != protocol || native.profileId != profileId)) {
                 turn.copy(nativeState = null)
             } else {
                 turn

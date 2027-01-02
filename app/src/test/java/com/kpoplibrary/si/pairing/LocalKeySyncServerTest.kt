@@ -2,6 +2,8 @@ package com.kpoplibrary.si.pairing
 
 import com.kpoplibrary.si.SiPairingPayload
 import com.kpoplibrary.si.SiPairingSaveResult
+import com.kpoplibrary.si.SiProviderId
+import com.kpoplibrary.si.SiProviderPresets
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -53,6 +55,27 @@ class LocalKeySyncServerTest {
         assertEquals(400, post(info.port, info.token, "{").status)
         assertEquals(200, post(info.port, info.token, validBody(info.token)).status)
         assertEquals(1, calls.get())
+    }
+
+    @Test
+    fun `pairing page exposes the same presets used to save Moonshot configuration`() = runBlocking {
+        val info = start { payload ->
+            val draft = SiProviderPresets.draftFrom(payload)
+            assertEquals(SiProviderId.MOONSHOT, draft.providerId)
+            assertEquals("https://api.moonshot.ai/v1", draft.baseUrl)
+            assertEquals("kimi-k3.1-pro", draft.model)
+            SiPairingSaveResult.Success
+        }
+        val page = get(info.port).body
+        SiProviderPresets.all.forEach { preset ->
+            assertTrue(page.contains("""value="${preset.providerId.id}" data-url="${preset.defaultBaseUrl}" data-model="${preset.defaultModel.orEmpty()}""""))
+        }
+
+        val body = JSONObject(validBody(info.token))
+            .put("providerId", "moonshot")
+            .put("baseUrl", "https://api.moonshot.ai/v1")
+            .put("model", "kimi-k3.1-pro")
+        assertEquals(200, post(info.port, info.token, body.toString()).status)
     }
 
     @Test

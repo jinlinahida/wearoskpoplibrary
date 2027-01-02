@@ -70,7 +70,7 @@ internal class ChatArc(diameter: Dp, screenHeight: Dp, hasDraft: Boolean) {
     val horizontal = radius * sin(angle).toFloat()
     val lift = radius * (1f - cos(angle).toFloat())
     val inset = (screenHeight - diameter) / 2 + 1.dp
-    val draftHeight = if (hasDraft) 32.dp else 0.dp
+    val draftHeight = if (hasDraft) 39.dp else 0.dp
     val height = inset + target + lift + draftHeight
 }
 
@@ -83,6 +83,8 @@ internal fun ChatComposer(
     arc: ChatArc?,
     onChange: (String) -> Unit,
     onSend: () -> Unit,
+    searchEnabled: Boolean?,
+    onToggleSearch: () -> Unit,
     onStop: () -> Unit,
     onOptions: () -> Unit,
     onHistory: () -> Unit,
@@ -110,6 +112,7 @@ internal fun ChatComposer(
             ChatIcon.Send -> onSend()
             ChatIcon.Stop -> onStop()
             ChatIcon.History -> onHistory()
+            ChatIcon.Sources -> onToggleSearch()
             else -> onOptions()
         }
     }
@@ -135,21 +138,35 @@ internal fun ChatComposer(
         Box(modifier.height(arc.height).padding(bottom = arc.inset)) {
             // 草稿与键盘图标共用一个真实输入框，第一笔输入后仍保留焦点与光标。
             val editing = draft.isNotEmpty()
+            val draftBarHeight = arc.draftHeight - 3.dp
             val fieldSize = if (editing) Modifier.fillMaxWidth(.8f).height(arc.height - arc.inset)
                 else Modifier.size(arc.target)
             Field(Modifier.align(Alignment.BottomCenter).then(fieldSize)) { editor ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                     Box(
                         if (editing) Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                            .height(arc.draftHeight - 3.dp)
+                            .height(draftBarHeight)
                             .border(KPopCardDefaults.borderStroke, CircleShape)
-                            .background(CardBackgroundColor, CircleShape).padding(horizontal = 11.dp)
+                            .background(CardBackgroundColor, CircleShape)
+                            .padding(start = if (searchEnabled == null) 11.dp else 40.dp, end = 11.dp)
                         else Modifier.size(arc.target),
                         contentAlignment = Alignment.CenterStart,
                     ) { editor() }
                     Box(Modifier.size(arc.target), contentAlignment = Alignment.Center) {
                         ChatKeyFace(ChatIcon.Keyboard, arc.button, colors.primary)
                     }
+                }
+            }
+            if (searchEnabled != null) {
+                Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(.8f).height(draftBarHeight)) {
+                    ActionCircle(
+                        icon = ChatIcon.Sources,
+                        diameter = 26.dp,
+                        modifier = Modifier.align(Alignment.CenterStart).padding(start = 2.dp)
+                            .size(36.dp, draftBarHeight),
+                        searchEnabled = searchEnabled,
+                        onAction = ::invoke,
+                    )
                 }
             }
             val side = Modifier.align(Alignment.BottomCenter)
@@ -175,6 +192,12 @@ internal fun ChatComposer(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (searchEnabled != null) {
+            ActionCircle(
+                ChatIcon.Sources, control, Modifier.size(control),
+                searchEnabled = searchEnabled, onAction = ::invoke,
+            )
+        }
         Field(Modifier.weight(1f).height(control)) { editor ->
             KPopCard(
                 modifier = Modifier.fillMaxSize(),
@@ -223,6 +246,7 @@ private fun ActionCircle(
     diameter: Dp,
     modifier: Modifier,
     enabled: Boolean = true,
+    searchEnabled: Boolean? = null,
     onAction: (ChatIcon) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -231,15 +255,19 @@ private fun ActionCircle(
         ChatIcon.Stop -> R.string.si_stop
         ChatIcon.Settings -> R.string.si_settings_title
         ChatIcon.History -> R.string.si_history_title
+        ChatIcon.Sources -> R.string.si_search
         else -> R.string.si_chat_more
     })
     val status = stringResource(R.string.si_chat_replying)
+    val searchStatus = searchEnabled?.let { stringResource(if (it) R.string.si_search_on else R.string.si_search_off) }
     val surface = when {
+        searchEnabled == true -> colors.primary
         icon == ChatIcon.Send && enabled -> colors.primary
         icon == ChatIcon.Stop -> colors.onSurface
         else -> CardBackgroundColor
     }
     val tint = when {
+        searchEnabled == true -> colors.onPrimary
         !enabled -> colors.onSurface.copy(alpha = .48f)
         icon == ChatIcon.Send -> colors.onPrimary
         icon == ChatIcon.Stop -> colors.surfaceContainer
@@ -251,6 +279,7 @@ private fun ActionCircle(
             contentDescription = label
             if (!enabled) disabled()
             if (icon == ChatIcon.Stop) stateDescription = status
+            if (searchStatus != null) stateDescription = searchStatus
         }.then(if (enabled) Modifier.wearClickable { onAction(icon) } else Modifier),
         contentAlignment = Alignment.Center,
     ) {

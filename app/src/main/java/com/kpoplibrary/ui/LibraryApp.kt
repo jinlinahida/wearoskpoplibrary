@@ -1073,10 +1073,7 @@ fun SearchScreen(vm: LibraryViewModel, prefs: AppPreferences, open: (String) -> 
                     key = { index -> "history-${prefs.searchHistory[index]}" }
                 ) { index ->
                     val keyword = prefs.searchHistory[index]
-                    NavButton(
-                        label = keyword,
-                        secondary = "点击快速搜索"
-                    ) {
+                    NavButton(label = keyword) {
                         vm.query.value = keyword
                     }
                 }
@@ -1159,6 +1156,7 @@ internal fun SearchField(
         value = query,
         onValueChange = onQueryChange,
         placeholder = "输入艺人/团体/公司",
+        useGlassSurface = true,
         leadingIcon = {
             SearchIcon(
                 tint = LocalThemeColor.current.primary.copy(alpha = 0.9f),

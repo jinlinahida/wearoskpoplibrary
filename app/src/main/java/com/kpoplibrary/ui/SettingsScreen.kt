@@ -161,8 +161,6 @@ internal fun SettingsBackButton(label: String, back: () -> Unit) {
                 AppHaptics.back(context, intensity, enabled)
                 back()
             },
-            colors = KPopCardDefaults.buttonColors(containerColor = Color.Transparent),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
             Text(label, style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

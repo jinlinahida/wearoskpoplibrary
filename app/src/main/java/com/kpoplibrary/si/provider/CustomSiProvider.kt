@@ -1,12 +1,13 @@
 package com.kpoplibrary.si.provider
 
-import com.kpoplibrary.si.SiCitation
 import com.kpoplibrary.si.SiError
 import com.kpoplibrary.si.SiErrorCode
 import com.kpoplibrary.si.SiEvent
 import com.kpoplibrary.si.SiFinishReason
 import com.kpoplibrary.si.SiHttpRequest
+import com.kpoplibrary.si.SiNativeState
 import com.kpoplibrary.si.SiProviderAdapter
+import com.kpoplibrary.si.SiProviderId
 import com.kpoplibrary.si.SiProviderPresets
 import com.kpoplibrary.si.SiProtocol
 import com.kpoplibrary.si.SiRequest
@@ -18,7 +19,6 @@ import com.kpoplibrary.si.mapProviderIOException
 import com.kpoplibrary.si.optLongOrNull
 import com.kpoplibrary.si.sanitizeProviderMessage
 import java.io.IOException
-import java.util.LinkedHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,7 +30,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 自定义服务商：OpenAI 兼容 Chat Completions，不支持内置搜索。
+ * 预设和自定义服务商共用的 OpenAI 兼容 Chat Completions 适配器。
  */
 class CustomSiProvider(
     private val transport: SiTransport,
@@ -39,7 +39,7 @@ class CustomSiProvider(
 
     override fun stream(request: SiRequest): Flow<SiEvent> = flow {
         if (request.profile.protocol != protocol) {
-            emit(SiEvent.Failed(SiError(SiErrorCode.UNSUPPORTED_PROVIDER, "当前配置不是自定义服务商")))
+            emit(SiEvent.Failed(SiError(SiErrorCode.UNSUPPORTED_PROVIDER, "当前配置不使用 Chat Completions")))
             return@flow
         }
         val baseUrl = SiProviderPresets.normalizeBaseUrl(request.profile.baseUrl)
@@ -47,11 +47,13 @@ class CustomSiProvider(
             emit(SiEvent.Failed(SiError(SiErrorCode.INVALID_REQUEST, "Base URL 必须为 HTTPS")))
             return@flow
         }
-        val model = request.profile.model
+        val model = request.profile.model ?: SiProviderPresets.find(request.profile.providerId).defaultModel
         if (model.isNullOrBlank()) {
-            emit(SiEvent.Failed(SiError(SiErrorCode.INVALID_REQUEST, "未配置自定义服务商模型")))
+            emit(SiEvent.Failed(SiError(SiErrorCode.INVALID_REQUEST, "未配置服务商模型")))
             return@flow
         }
+        val moonshot = request.profile.providerId == SiProviderId.MOONSHOT
+        val kimiK3 = moonshot && model.startsWith("kimi-k3")
         val endpoint = if (baseUrl.endsWith("/chat/completions")) {
             baseUrl
         } else {
@@ -68,19 +70,35 @@ class CustomSiProvider(
                             put(JSONObject().put("role", "user").put("content", turn.question))
                         }
                         if (turn.answer.isNotBlank()) {
-                            put(JSONObject().put("role", "assistant").put("content", turn.answer))
+                            val message = JSONObject().put("role", "assistant").put("content", turn.answer)
+                            val native = turn.nativeState
+                            if (kimiK3 && native?.profileId == request.profile.id && native.protocol == protocol) {
+                                message.put("reasoning_content", native.payload)
+                            }
+                            put(message)
                         }
                     }
                     put(JSONObject().put("role", "user").put("content", request.userPrompt))
                 },
             )
             put("stream", true)
-            put("temperature", 0.2)
-            put("max_tokens", request.maxOutputTokens.coerceIn(1, 4096))
+            if (moonshot) {
+                put("stream_options", JSONObject().put("include_usage", true))
+                if (kimiK3) {
+                    put("reasoning_effort", "low")
+                    // K3 的上限同时包含思考与回答，预留空间给思考。
+                    put("max_completion_tokens", request.maxOutputTokens.coerceIn(1, 4096) + 2048)
+                } else {
+                    put("max_tokens", request.maxOutputTokens.coerceIn(1, 4096))
+                }
+            } else {
+                put("temperature", 0.2)
+                put("max_tokens", request.maxOutputTokens.coerceIn(1, 4096))
+            }
         }
 
         val text = StringBuilder()
-        val citations = LinkedHashMap<String, SiCitation>()
+        val reasoning = StringBuilder()
         var usage: SiUsage? = null
         var finishReason = SiFinishReason.UNKNOWN
         var receivedDone = false
@@ -124,6 +142,9 @@ class CustomSiProvider(
                     usage = parseUsage(json.optJSONObject("usage")) ?: usage
                     val choice = json.optJSONArray("choices")?.optJSONObject(0) ?: return@collect
                     choice.optJSONObject("delta")?.let { delta ->
+                        if (kimiK3 && !delta.isNull("reasoning_content")) {
+                            reasoning.append(delta.optString("reasoning_content"))
+                        }
                         if (!delta.isNull("content")) {
                             val part = delta.optString("content")
                             if (part.isNotEmpty()) {
@@ -143,9 +164,11 @@ class CustomSiProvider(
             emit(
                 SiEvent.Completed(
                     text = text.toString(),
-                    citations = citations.values.toList(),
+                    citations = emptyList(),
                     usage = usage,
                     finishReason = finishReason,
+                    nativeState = if (reasoning.isEmpty()) null
+                    else SiNativeState(protocol, request.profile.id, reasoning.toString()),
                 )
             )
         } catch (error: CancellationException) {
@@ -168,6 +191,7 @@ class CustomSiProvider(
             outputTokens = usage.optLongOrNull("completion_tokens") ?: usage.optLongOrNull("output_tokens"),
             cachedInputTokens = usage.optJSONObject("prompt_tokens_details")?.optLongOrNull("cached_tokens")
                 ?: usage.optJSONObject("input_tokens_details")?.optLongOrNull("cached_tokens"),
+            cacheWriteTokens = usage.optJSONObject("prompt_tokens_details")?.optLongOrNull("cache_write_tokens"),
             reasoningTokens = usage.optJSONObject("completion_tokens_details")?.optLongOrNull("reasoning_tokens")
                 ?: usage.optJSONObject("output_tokens_details")?.optLongOrNull("reasoning_tokens"),
             totalTokens = usage.optLongOrNull("total_tokens"),

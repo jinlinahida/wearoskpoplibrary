@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,6 +41,8 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit, openHistory: () 
 
     val question by vm.question.collectAsStateWithLifecycle()
     val history by vm.history.collectAsStateWithLifecycle()
+    val searchEnabled by vm.searchEnabled.collectAsStateWithLifecycle()
+    val busy = state is SiAskUiState.Asking || state is SiAskUiState.Streaming
     val keyboard = LocalSoftwareKeyboardController.current
     WearList {
         item(key = "si-ask-header") {
@@ -74,12 +78,22 @@ fun SiAskScreen(vm: SiAskViewModel, openSiSettings: () -> Unit, openHistory: () 
             )
         }
         if (!needsSettings) {
+            if (capabilities.searchSupported) {
+                item(key = "si-ask-search-mode") {
+                    val mode = stringResource(if (searchEnabled) R.string.si_search_on else R.string.si_search_off)
+                    KPopCardButton(
+                        modifier = Modifier.fillMaxWidth().semantics { stateDescription = mode },
+                        enabled = !busy,
+                        onClick = vm::toggleSearch,
+                    ) {
+                        Text(stringResource(R.string.si_search_mode, mode))
+                    }
+                }
+            }
             item(key = "si-ask-submit") {
                 KPopCardButton(
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = question.isNotBlank() &&
-                        state !is SiAskUiState.Asking &&
-                        state !is SiAskUiState.Streaming,
+                    enabled = question.isNotBlank() && !busy,
                     onClick = {
                         keyboard?.hide()
                         vm.submit()

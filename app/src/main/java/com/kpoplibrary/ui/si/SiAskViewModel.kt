@@ -101,6 +101,9 @@ class SiAskViewModel internal constructor(
     private val _question = MutableStateFlow("")
     val question: StateFlow<String> = _question.asStateFlow()
 
+    private val _searchEnabled = MutableStateFlow(false)
+    internal val searchEnabled: StateFlow<Boolean> = _searchEnabled.asStateFlow()
+
     private val _state = MutableStateFlow<SiAskUiState>(SiAskUiState.Idle)
     val state: StateFlow<SiAskUiState> = _state.asStateFlow()
 
@@ -121,6 +124,7 @@ class SiAskViewModel internal constructor(
     private var conversation: SiConversation? = null
     private var beforeLastQuestion: SiConversation? = null
     private var lastQuestion: String? = null
+    private var lastSearchEnabled = false
     private var chatId = UUID.randomUUID()
     // 重试会创建新的气泡，但沿用同一条历史记录。
     private var historyTurnId = 0L
@@ -135,18 +139,24 @@ class SiAskViewModel internal constructor(
         _question.value = value.take(SiPromptBuilder.MAX_QUESTION_LENGTH)
     }
 
+    internal fun toggleSearch() {
+        if (_capabilities.value.searchSupported) _searchEnabled.value = !_searchEnabled.value
+    }
+
     /** 提交一次提问；携带当前会话的有界历史。 */
     fun submit() {
         val question = _question.value.trim()
         if (question.isBlank() || !canSend()) return
         beforeLastQuestion = conversation
         lastQuestion = question
+        lastSearchEnabled = _searchEnabled.value && _capabilities.value.searchSupported
+        _searchEnabled.value = false
         historyTurnId++
         if (isGlobal) {
             _question.value = ""
             _chatTurns.value += SiChatTurn(++nextTurnId, question)
         }
-        send(question)
+        send(question, lastSearchEnabled)
     }
 
     fun retry() {
@@ -158,18 +168,18 @@ class SiAskViewModel internal constructor(
         if (isGlobal) {
             _chatTurns.value = _chatTurns.value.dropLast(1) + SiChatTurn(++nextTurnId, question)
         }
-        send(question)
+        send(question, lastSearchEnabled)
     }
 
     private fun canSend() = job?.isActive != true &&
         _state.value !is SiAskUiState.NoProfile && _state.value !is SiAskUiState.NeedsRepair
 
-    private fun send(question: String) {
+    private fun send(question: String, enableSearch: Boolean) {
         _providerChanged.value = false
         _state.value = SiAskUiState.Asking
         // 先保存任务再允许请求开始，回复可见时立即允许追问。
         val request = viewModelScope.launch(start = CoroutineStart.LAZY) {
-            val result = ask(question)
+            val result = ask(question, enableSearch)
             ensureActive()
             job = null
             finishReply(result)
@@ -206,6 +216,8 @@ class SiAskViewModel internal constructor(
         setConversation(null)
         beforeLastQuestion = null
         lastQuestion = null
+        lastSearchEnabled = false
+        _searchEnabled.value = false
         chatId = UUID.randomUUID()
         historyTurnId = 0L
         _chatTurns.value = emptyList()
@@ -253,18 +265,18 @@ class SiAskViewModel internal constructor(
         }
     }
 
-    private suspend fun ask(question: String): SiAskUiState {
+    private suspend fun ask(question: String, enableSearch: Boolean): SiAskUiState {
         val artist = artistId?.let { artistContextLoader(it) }
         if (artistId != null && artist == null) {
             return SiAskUiState.Failed(SiError(SiErrorCode.INVALID_REQUEST, "未找到艺人资料"))
         }
-        val prompts = SiPromptBuilder.chat(question, artist?.context)
+        val prompts = SiPromptBuilder.chat(question, artist?.context, enableSearch)
         val text = StringBuilder()
         val citations = LinkedHashMap<String, SiCitation>()
         val profile = activeProfile
         val history = if (profile == null) emptyList() else {
             val model = profile.model ?: SiProviderPresets.find(profile.providerId).defaultModel ?: "未知"
-            conversation?.historyFor(profile, model).orEmpty()
+            conversation?.historyFor(profile, model, enableSearch).orEmpty()
         }
         val requestContext = currentCoroutineContext()
         val outcome = runner.run(
@@ -272,7 +284,7 @@ class SiAskViewModel internal constructor(
                 feature = SiFeature.CHAT,
                 systemPrompt = prompts.first,
                 userPrompt = prompts.second,
-                enableSearch = _capabilities.value.searchSupported,
+                enableSearch = enableSearch,
                 maxOutputTokens = SiPromptBuilder.CHAT_MAX_OUTPUT_TOKENS,
                 timeoutMs = SiPromptBuilder.REQUEST_TIMEOUT_MS,
                 history = history,
@@ -328,7 +340,7 @@ class SiAskViewModel internal constructor(
                 }
                 currentCoroutineContext().ensureActive()
                 if (outcome.text.isNotBlank() && (!isGlobal || outcome.finishReason != SiFinishReason.CONTENT_FILTER)) {
-                    appendTurn(question, outcome)
+                    appendTurn(question, outcome, enableSearch)
                 }
                 SiAskUiState.Completed(
                     text = outcome.text,
@@ -352,12 +364,13 @@ class SiAskViewModel internal constructor(
         }
     }
 
-    private fun appendTurn(question: String, outcome: SiRunOutcome.Completed) {
+    private fun appendTurn(question: String, outcome: SiRunOutcome.Completed, enableSearch: Boolean) {
         val turn = SiTurn(
             question = question,
             answer = outcome.text,
             citations = outcome.citations.distinctBy { it.url },
             nativeState = outcome.nativeState,
+            searchEnabled = enableSearch,
         )
         val current = conversation
         val base = if (
